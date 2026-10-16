@@ -1,0 +1,5 @@
+{
+  "plugins": {
+    "addyosmani/agent-skills@marketplace": true
+  }
+}

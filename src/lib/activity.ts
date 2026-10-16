@@ -1,4 +1,4 @@
-import { appendFile, mkdir, readFile } from "node:fs/promises";
+import { appendFile, mkdir, open } from "node:fs/promises";
 import path from "node:path";
 import type { ActivityEvent } from "@/lib/types";
 
@@ -17,13 +17,25 @@ export async function logActivity(event: Omit<ActivityEvent, "id" | "at"> & { at
 
 export async function readActivity(limit = 400) {
   try {
-    const raw = await readFile(FILE, "utf8");
+    const file = await open(FILE, "r");
+    const stats = await file.stat();
+    const size = stats.size;
+
+    // Читаем последние 64KB, если файл большой, чтобы найти последние N строк
+    const bufferSize = Math.min(size, 64 * 1024);
+    const buffer = Buffer.alloc(bufferSize);
+    await file.read(buffer, 0, bufferSize, size - bufferSize);
+    await file.close();
+
+    const raw = buffer.toString("utf8");
     const lines = raw
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
+
     const events: ActivityEvent[] = [];
-    for (const line of lines.slice(-Math.max(limit, 50))) {
+    // Берем последние limit строк
+    for (const line of lines.slice(-limit)) {
       try {
         events.push(JSON.parse(line) as ActivityEvent);
       } catch {
@@ -31,7 +43,8 @@ export async function readActivity(limit = 400) {
       }
     }
     return events.reverse();
-  } catch {
+  } catch (e) {
+    console.error("Ошибка чтения логов:", e);
     return [];
   }
 }

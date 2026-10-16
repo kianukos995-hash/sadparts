@@ -7,6 +7,7 @@ import { fail, requireUser } from "@/lib/session";
 import { readStore } from "@/lib/server-store";
 import { organizationOf, publicSettingsFor } from "@/lib/viewer-price";
 import { canSeeSettings } from "@/lib/scope";
+import { logActivity } from "@/lib/activity";
 
 export async function GET(request: Request) {
   try {
@@ -20,8 +21,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: NextRequest) {
+  let user;
   try {
-    const user = await requireUser(request);
+    user = await requireUser(request);
     if (!canSeeSettings(user.role)) {
       return fail(Object.assign(new Error("Недостаточно прав"), { status: 403 }));
     }
@@ -59,6 +61,11 @@ export async function POST(request: NextRequest) {
       telegramToken: "",
       telegramUsername: "",
       telegramOffset: 0,
+    });
+    await logActivity({
+      type: "settings_clear",
+      text: `Администратор ${user.email} сбросил настройки Telegram бота`,
+      actor: user.email,
     });
     const store = await readStore();
     return Response.json(publicSettingsFor({ id: "usr-admin", email: "", name: "", role: "admin", status: "active" }, next, organizationOf(null, store)));
@@ -103,7 +110,6 @@ export async function POST(request: NextRequest) {
     tradePatch.managerPriceBands = sanitizeBands(body.managerPriceBands);
   }
 
-  const user = await requireUser(request);
   const store = await readStore();
   const org = organizationOf(user, store);
 
@@ -120,6 +126,11 @@ export async function POST(request: NextRequest) {
         telegramPolling: body.polling ?? current.telegramPolling,
         telegramOffset: 0,
       });
+      await logActivity({
+        type: "settings_update",
+        text: `Администратор ${user.email} обновил настройки и подключил Telegram бота @${me.username}`,
+        actor: user.email,
+      });
       return Response.json(publicSettingsFor(user, next, org));
     } catch (error) {
       return Response.json(
@@ -133,5 +144,13 @@ export async function POST(request: NextRequest) {
     ...tradePatch,
     telegramPolling: body.polling ?? current.telegramPolling,
   });
+
+  await logActivity({
+    type: "settings_update",
+    text: `Администратор ${user.email} обновил системные настройки/ценовые коридоры`,
+    actor: user.email,
+  });
+
   return Response.json(publicSettingsFor(user, next, org));
 }
+
