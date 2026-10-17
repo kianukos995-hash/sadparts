@@ -179,7 +179,6 @@ export function RepriceBanner({
 export function RepriceQuickAccess({
   orderId,
   onPickSku,
-  onResolveByOffer,
   problems,
   loading,
   error,
@@ -187,7 +186,7 @@ export function RepriceQuickAccess({
 }: {
   orderId?: string;
   onPickSku: (sku: string) => void;
-  onResolveByOffer: (offer: Offer) => void;
+  onResolveByOffer?: (offer: Offer) => void;
   problems: RepriceChange[];
   loading: boolean;
   error: string;
@@ -196,16 +195,15 @@ export function RepriceQuickAccess({
   if (!orderId) return null;
 
   return (
-    <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-3">
-      <div className="flex items-start justify-between gap-2">
+    <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 backdrop-blur-xs">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 text-sm font-medium text-amber-950">
-            <AlertTriangle className="size-4 shrink-0" />
+          <p className="flex items-center gap-2 text-sm font-semibold text-amber-700 dark:text-amber-400">
+            <AlertTriangle className="size-4 shrink-0 text-amber-500" />
             Быстрый доступ — позиции на перепроценку
           </p>
-          <p className="mt-0.5 text-xs text-amber-900/80">
-            Нажмите артикул — он попадёт в поиск. После добавления живой строки с достаточным остатком позиция
-            исчезнет из ленты.
+          <p className="mt-1 text-xs text-muted-foreground">
+            Кликните артикул для автопоиска. После добавления подходящей строки позиция автоматически разрешится.
           </p>
         </div>
         {onClose ? (
@@ -213,33 +211,39 @@ export function RepriceQuickAccess({
             size="icon-sm"
             variant="ghost"
             type="button"
-            className="shrink-0"
+            className="shrink-0 text-muted-foreground hover:text-foreground"
             onClick={onClose}
             title="Скрыть ленту"
           >
-            <X />
+            <X className="size-4" />
           </Button>
         ) : null}
       </div>
-      {loading ? <p className="mt-2 text-sm text-muted-foreground">Сверяю с прайсом…</p> : null}
-      {error ? <p className="mt-2 text-sm text-amber-800">{error}</p> : null}
+      {loading ? <p className="mt-3 text-xs text-muted-foreground animate-pulse">Сверяю с прайсом…</p> : null}
+      {error ? <p className="mt-3 text-xs text-destructive">{error}</p> : null}
       {!loading && !error && problems.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">Все позиции совпадают с прайсом.</p>
+        <p className="mt-3 text-xs text-muted-foreground">Все позиции совпадают с актуальным прайсом.</p>
       ) : null}
       {problems.length > 0 ? (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+        <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1.5 scrollbar-thin">
           {problems.map((item) => (
             <button
               key={item.line.id}
               type="button"
               onClick={() => onPickSku(item.line.sku)}
-              className="min-w-40 shrink-0 rounded-lg border border-amber-400 bg-white px-3 py-2 text-left"
+              className="group min-w-44 shrink-0 rounded-lg border border-amber-500/20 bg-card p-2.5 text-left transition hover:border-amber-500/60 hover:shadow-xs focus-visible:outline-hidden"
             >
-              <p className="font-mono text-sm font-semibold">{item.line.sku}</p>
-              <p className="text-[11px] text-muted-foreground">
+              <div className="flex items-center justify-between gap-1">
+                <span className="font-mono text-xs font-bold tracking-tight text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-400">
+                  {item.line.sku}
+                </span>
+                <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                  {item.line.qty} шт.
+                </span>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
                 {(item.reasons ?? []).join(" · ") || "не совпадает с прайсом"}
               </p>
-              <p className="text-[11px] text-muted-foreground">нужно {item.line.qty} шт.</p>
             </button>
           ))}
         </div>

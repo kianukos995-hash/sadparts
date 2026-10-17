@@ -34,22 +34,17 @@ export default function SettingsPage() {
 
 function ClientSettings() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Настройки</h1>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <div className="border-b border-border/80 pb-5">
+        <h1 className="text-3xl font-extrabold tracking-tight">Настройки аккаунта</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          ФИО, контакты, автомобиль и как показывать цену. Закупочную цену не показываем, пока
-          администратор явно не включит её для вашего аккаунта.
+          Управление персональными данными, контактами и отображением цен.
         </p>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Профиль и автомобиль</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ProfileFields />
-        </CardContent>
-      </Card>
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
+        <h2 className="text-lg font-semibold mb-4">Профиль и автомобиль</h2>
+        <ProfileFields />
+      </div>
     </div>
   );
 }
@@ -132,13 +127,13 @@ function DeskSettingsInner() {
   if (!ready) return <p className="text-sm text-muted-foreground">Загружаю настройки…</p>;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Настройки</h1>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+      <div className="border-b border-border/80 pb-5">
+        <h1 className="text-3xl font-extrabold tracking-tight">Параметры и справочники</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {admin
-            ? "Коридоры, справочник, поставщики и прайсы. Добавление ключей API — во вкладке «Поставщики»."
-            : "Справочник поставщиков виден целиком. Нового поставщика заводит администратор по запросу."}
+            ? "Управление коридорами, ценообразованием, справочником и поставщиками системы."
+            : "Справочник поставщиков и параметры организации."}
         </p>
       </div>
 
@@ -150,11 +145,31 @@ function DeskSettingsInner() {
           next.set("tab", value);
           router.replace(`/settings?${next.toString()}`, { scroll: false });
         }}
+        className="w-full"
       >
-        <TabsList variant="line" className="flex-wrap justify-start">
-          <TabsTrigger value="general">Общие</TabsTrigger>
-          {canSuppliers ? <TabsTrigger value="suppliers">Поставщики</TabsTrigger> : null}
-          {canSuppliers ? <TabsTrigger value="prices">Прайсы</TabsTrigger> : null}
+        <TabsList className="w-full max-w-full justify-start border-b border-border/80 bg-transparent p-0 gap-2">
+          <TabsTrigger
+            value="general"
+            className="data-[state=active]:border-primary data-[state=active]:text-primary rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 font-semibold text-sm shadow-none hover:bg-muted/30"
+          >
+            Общие параметры
+          </TabsTrigger>
+          {canSuppliers ? (
+            <TabsTrigger
+              value="suppliers"
+              className="data-[state=active]:border-primary data-[state=active]:text-primary rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 font-semibold text-sm shadow-none hover:bg-muted/30"
+            >
+              Поставщики
+            </TabsTrigger>
+          ) : null}
+          {canSuppliers ? (
+            <TabsTrigger
+              value="prices"
+              className="data-[state=active]:border-primary data-[state=active]:text-primary rounded-none border-b-2 border-transparent bg-transparent px-4 py-2.5 font-semibold text-sm shadow-none hover:bg-muted/30"
+            >
+              Прайсы и импорт
+            </TabsTrigger>
+          ) : null}
         </TabsList>
 
         <TabsContent value="suppliers" className="mt-4">

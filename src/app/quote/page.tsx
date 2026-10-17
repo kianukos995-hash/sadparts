@@ -239,13 +239,20 @@ function QuotePageInner() {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Проценка</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {viewer.locked
-            ? "Цена продажная. Имя поставщика скрыто, видны логотип, срок и наличие. Ищите по артикулу, названию или категории — полный прайс закрыт."
-            : "Цена — продажная с наценкой категории. ПКМ открывает меню, а не новый заказ. Ноль на складе нельзя положить в корзину."}
-        </p>
+      <div className="flex items-center justify-between border-b pb-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Проценка запчастей</h1>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {viewer.locked
+              ? "Режим продажной цены. Наименования поставщиков скрыты. Ноль на складе нельзя положить в корзину."
+              : "Поиск по SKU, OEM, названию и брендам. ПКМ — меню действий. Ноль на складе нельзя положить в корзину."}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            ● База подключена
+          </span>
+        </div>
       </div>
 
       {targetOrder || draft ? (
@@ -312,121 +319,64 @@ function QuotePageInner() {
         />
       ) : null}
 
-      <div className="grid gap-3 rounded-xl border bg-card p-3">
-        <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_auto] md:items-end">
-          <Input
-            placeholder="Артикул / OEM"
-            value={sku}
-            onChange={(event) => {
-              setSku(event.target.value);
-              setPage(0);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") load();
-            }}
-          />
-          <Input
-            placeholder="Название"
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              setPage(0);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") load();
-            }}
-          />
-          {!viewer.locked ? (
-            <div>
-              <Label className="mb-1 block text-xs text-muted-foreground">Клиент</Label>
-              <SearchPick
-                value={clientId}
-                onChange={(id) => {
-                  setClientId(id);
-                  if (id) {
-                    const existing = findDraftForClient(drafts, id);
-                    if (existing) setActiveDraftId(existing.id);
-                  }
-                }}
-                placeholder="Найти клиента…"
-                emptyLabel="Все клиенты"
-                options={clients.map((item) => ({
-                  id: item.id,
-                  label: `${item.name} · ${item.discountPercent}%`,
-                }))}
-              />
-            </div>
-          ) : (
-            <div>
-              <Label className="mb-1 block text-xs text-muted-foreground">Клиент</Label>
-              <p className="flex h-9 items-center rounded-lg border px-3 text-sm">
-                {client?.name || "Гость"}
-              </p>
-            </div>
-          )}
-          <div className="flex flex-wrap items-end gap-2">
-            <SortToggle
-              label="Срок"
-              value={deliverySort}
-              onChange={setDeliverySort}
-              ascTitle="Сначала быстрые"
-              descTitle="Сначала долгие"
+      {/* Omnibar Search Panel */}
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+        <div className="flex flex-col gap-4">
+          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+            <Input
+              placeholder="Артикул или OEM…"
+              value={sku}
+              onChange={(e) => setSku(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && load()}
+              className="h-11 text-base shadow-inner bg-background"
             />
-            <Button
-              type="button"
-              variant={filtersOpen || extraFilterCount ? "default" : "outline"}
-              onClick={() => setFiltersOpen((open) => !open)}
-            >
-              <Filter />
-              Фильтры
-              {extraFilterCount ? (
-                <span className="rounded-full bg-background/20 px-1.5 text-[11px]">
-                  {extraFilterCount}
-                </span>
-              ) : null}
-              <ChevronDown className={cn("size-4 transition", filtersOpen && "rotate-180")} />
-            </Button>
-            <Button type="button" onClick={() => load()}>
-              <Search />
-              Искать
+            <Input
+              placeholder="Название или Бренд…"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && load()}
+              className="h-11 text-base shadow-inner bg-background"
+            />
+            <Button size="lg" onClick={load} className="h-11 px-8 font-semibold">
+              <Search className="mr-2 size-4" /> Найти
             </Button>
           </div>
-        </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            className={cn(
-              "rounded-full border px-3 py-1 text-xs",
-              !category ? "border-amber-400 bg-amber-50 font-medium" : "hover:bg-muted",
-            )}
-            onClick={() => {
-              setCategory("");
-              setPage(0);
-            }}
-          >
-            Все категории
-          </button>
-          {CATEGORIES.map((item) => (
+          {/* Categories Pill Grid */}
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-border/50">
             <button
-              key={item}
               type="button"
               className={cn(
-                "rounded-full border px-3 py-1 text-xs",
-                category === item ? "border-amber-400 bg-amber-50 font-medium" : "hover:bg-muted",
+                "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
+                !category
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-muted text-muted-foreground border-transparent hover:bg-muted/80",
               )}
-              onClick={() => {
-                setCategory(item);
-                setPage(0);
-              }}
+              onClick={() => { setCategory(""); setPage(0); }}
             >
-              {item}
+              Все товары
             </button>
-          ))}
+            {CATEGORIES.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={cn(
+                  "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
+                  category === item
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-muted text-muted-foreground border-transparent hover:bg-muted/80",
+                )}
+                onClick={() => { setCategory(item); setPage(0); }}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
         </div>
+      </div>
 
         {filtersOpen ? (
-          <div className="grid gap-3 rounded-lg border border-dashed bg-muted/20 p-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 rounded-xl border border-border bg-card/60 p-3 sm:grid-cols-2 lg:grid-cols-4">
             {!viewer.locked ? (
             <div className="sm:col-span-2 lg:col-span-4">
               <SupplierFilter
@@ -441,7 +391,7 @@ function QuotePageInner() {
             </div>
             ) : null}
             <div>
-              <Label className="mb-1 block text-xs text-muted-foreground">Бренд</Label>
+              <Label className="mb-1 block text-xs font-medium text-muted-foreground">Бренд</Label>
               <SearchPick
                 value={brand === "all" ? "" : brand}
                 onChange={(id) => {
@@ -457,7 +407,7 @@ function QuotePageInner() {
               />
             </div>
             <div>
-              <Label className="mb-1 block text-xs text-muted-foreground">Цена</Label>
+              <Label className="mb-1 block text-xs font-medium text-muted-foreground">Цена, ₽</Label>
               <div className="flex items-center gap-2">
                 <Input
                   placeholder="от"
@@ -467,6 +417,7 @@ function QuotePageInner() {
                     setMinPrice(event.target.value);
                     setPage(0);
                   }}
+                  className="bg-background"
                 />
                 <Input
                   placeholder="до"
@@ -476,6 +427,7 @@ function QuotePageInner() {
                     setMaxPrice(event.target.value);
                     setPage(0);
                   }}
+                  className="bg-background"
                 />
                 <SortToggle
                   value={priceSort}
@@ -493,6 +445,7 @@ function QuotePageInner() {
                   setMaxDays(event.target.value);
                   setPage(0);
                 }}
+                className="bg-background"
               />
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox

@@ -1,4 +1,3 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DEMO_KEYS, EXAMPLE_ORG_ID, ROSSKO_API_BASE, STORE_VERSION, DEMO_LOGIN_KEY } from "@/lib/constants";
 import { mergeCrosses } from "@/lib/cross-catalog";
@@ -48,10 +47,9 @@ import type {
 import { DEFAULT_COLUMN_MAP } from "@/lib/types";
 import { PINNED_PRICE_MAILBOX, overlayMailboxSettings } from "@/lib/price-mailbox";
 import { attachPresetMeta } from "@/lib/supplier-presets";
-import { expandDemoWarehouseCatalogs, expandDemoWarehouseOffers, mergeDemoRepriceOrders } from "@/lib/demo-warehouses";
+import { expandDemoWarehouseOffers, mergeDemoRepriceOrders } from "@/lib/demo-warehouses";
 
 const DATA_DIR = path.join(process.cwd(), "data");
-const STORE_FILE = path.join(DATA_DIR, "store.json");
 const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
 
 export const EMPTY_SETTINGS: AppSettings = {
@@ -357,42 +355,37 @@ function nextUniqueNumber(orders: Order[], used: Set<string>) {
   return value;
 }
 
-async function persistStore(store: StoreSnapshot) {
-  await mkdir(DATA_DIR, { recursive: true });
-  await writeFile(STORE_FILE, JSON.stringify(store, null, 2), "utf8");
-}
+import { prisma } from "@/lib/db";
 
 async function readStoreFile(): Promise<StoreSnapshot> {
-  try {
-    const raw = await readFile(STORE_FILE, "utf8");
-    const parsed: unknown = JSON.parse(raw);
+  const record = await prisma.storeData.findUnique({
+    where: { id: "default" },
+  });
+
+  if (record && record.data && typeof record.data === "object") {
+    const parsed = record.data as StoreSnapshot;
     if (isStore(parsed)) {
       const migrated = migrateStore(parsed);
       const versionChanged = parsed.version !== migrated.version;
-      if (
-        versionChanged ||
-        !Array.isArray(parsed.clients) ||
-        !Array.isArray(parsed.moneyMovements) ||
-        !Array.isArray(parsed.supplierBills) ||
-        !Array.isArray(parsed.organizations) ||
-        !Array.isArray(parsed.purchases) ||
-        !Array.isArray(parsed.warehouseLots) ||
-        !Array.isArray(parsed.warehouseDocs) ||
-        !Array.isArray(parsed.supplierRequests)
-      ) {
-        if (versionChanged && (parsed.version ?? 0) < 16) {
-          await expandDemoWarehouseCatalogs(migrated.suppliers);
-        }
+      if (versionChanged) {
         await persistStore(migrated);
       }
       return migrated;
     }
-  } catch {
-    // first run
   }
+
+  // Если БД пуста или данные некорректны — инициализируем начальным состоянием
   const initial = createInitialStore();
   await persistStore(initial);
   return initial;
+}
+
+async function persistStore(store: StoreSnapshot) {
+  await prisma.storeData.upsert({
+    where: { id: "default" },
+    create: { id: "default", data: store as any },
+    update: { data: store as any },
+  });
 }
 
 export function readStore() {
@@ -1078,10 +1071,14 @@ export function archiveScheduleYear(organizationId: string, year: number) {
 }
 
 async function readSettingsFile(): Promise<AppSettings> {
+  const currentModified = await getFileLastModified(SETTINGS_FILE);
+  if (cachedSettings && currentModified > 0 && currentModified === settingsFileLastModified) {
+    return cachedSettings;
+  }
   try {
     const raw = await readFile(SETTINGS_FILE, "utf8");
     const parsed = JSON.parse(raw) as Partial<AppSettings>;
-    return {
+    const result = {
       ...EMPTY_SETTINGS,
       ...parsed,
       priceBands: parsed.priceBands?.length ? parsed.priceBands : DEFAULT_PRICE_BANDS,
@@ -1102,6 +1099,9 @@ async function readSettingsFile(): Promise<AppSettings> {
       }),
       priceMailboxImapPass: parsed.priceMailboxImapPass ?? "",
     };
+    cachedSettings = result;
+    settingsFileLastModified = currentModified;
+    return result;
   } catch {
     return { ...EMPTY_SETTINGS };
   }
@@ -1121,6 +1121,8 @@ export function writeSettings(patch: Partial<AppSettings>) {
     });
     await mkdir(DATA_DIR, { recursive: true });
     await writeFile(SETTINGS_FILE, JSON.stringify(next, null, 2), "utf8");
+    cachedSettings = next;
+    settingsFileLastModified = await getFileLastModified(SETTINGS_FILE);
     return next;
   });
 }
