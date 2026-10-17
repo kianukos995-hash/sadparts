@@ -1,0 +1,53 @@
+// Схема базы данных для SadParts Prices
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model StoreSettings {
+  id        String   @id @default("default")
+  data      Json     // Хранение всех настроек в JSON
+  updatedAt DateTime @updatedAt
+}
+
+model StoreData {
+  id        String   @id @default("default")
+  data      Json     // Хранение основного store.json (пользователи, заказы, поставщики)
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  type      String
+  text      String
+  actor     String?
+  at        String
+  createdAt DateTime @default(now())
+
+  @@index([at])
+}
+
+model CatalogItem {
+  id          String   @id @default(uuid())
+  supplierId  String
+  sku         String
+  normalizedSku String @index // для быстрого поиска без пробелов и регистра
+  oem         String?  @index
+  brand       String   @index
+  name        String
+  price       Float
+  currency    String   @default("RUB")
+  stock       Int      @default(0)
+  warehouse   String?
+  deliveryDays Int     @default(1)
+  multiplicity Int     @default(1)
+  updatedAt   DateTime @updatedAt
+
+  @@index([supplierId, normalizedSku])
+  @@index([supplierId, brand])
+}

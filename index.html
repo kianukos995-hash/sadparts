@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code UI</title>
+<style>
+:root{--bg:#faf9f5;--panel:#fff;--text:#1f1e1d;--muted:#73726c;--line:#e5e3da;--accent:#c96442;--code:#f0eee6;--ok:#2f7d4f;--err:#b3382c}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1e1d;--panel:#2a2927;--text:#f0eee6;--muted:#a09e96;--line:#3d3b37;--accent:#e08a6b;--code:#161514;--ok:#6cc08f;--err:#e57b6f}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{margin-right:auto}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+#cwd{width:min(360px,100%)}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+#log{flex:1;overflow:auto;padding:16px;max-width:900px;width:100%;margin:0 auto}
+.msg{margin:0 0 14px;white-space:pre-wrap;word-wrap:break-word}
+.user{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.tool{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:0 0 10px;font-size:13px}
+.tool summary{padding:8px 12px;cursor:pointer;font-family:ui-monospace,monospace}
+.tool pre{margin:0;padding:10px 12px;background:var(--code);overflow:auto;max-height:260px;border-top:1px solid var(--line);white-space:pre-wrap}
+.meta{color:var(--muted);font-size:12px;margin-bottom:14px}
+.err{color:var(--err)}
+.approve{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.approve span{margin-right:auto}
+form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);max-width:900px;width:100%;margin:0 auto}
+textarea{flex:1;resize:none;height:56px}
+</style>
+</head>
+<body>
+<header>
+  <b>Claude Code</b>
+  <input id="cwd" placeholder="Папка проекта">
+  <select id="mode" title="Режим разрешений">
+    <option value="plan">План (ничего не меняет)</option>
+    <option value="default">Обычный (только чтение)</option>
+    <option value="acceptEdits">Авто-правки файлов</option>
+    <option value="bypassPermissions">Без ограничений ⚠</option>
+  </select>
+  <button id="new" type="button">Новая сессия</button>
+</header>
+<div id="log"></div>
+<form id="f">
+  <textarea id="p" placeholder="Задача для Claude Code… (Enter — отправить, Shift+Enter — перенос)"></textarea>
+  <button class="primary" id="send">Отправить</button>
+  <button id="stop" type="button" hidden>Стоп</button>
+</form>
+<script>
+const $ = id => document.getElementById(id);
+const log = $('log');
+let sessionId = null, ctrl = null, lastText = '';
+
+fetch('/api/cwd').then(r => r.json()).then(d => { if (!$('cwd').value) $('cwd').value = d.cwd; });
+
+function add(cls, text){ const d = document.createElement('div'); d.className = cls; d.textContent = text; log.appendChild(d); scroll(); return d; }
+function scroll(){ log.scrollTop = log.scrollHeight; }
+
+function toolCard(name, input){
+  const d = document.createElement('details'); d.className = 'tool'; d.dataset.id = '';
+  const s = document.createElement('summary');
+  const hint = input.command || input.file_path || input.pattern || input.path || input.url || '';
+  s.textContent = '🔧 ' + name + (hint ? ' — ' + String(hint).slice(0, 90) : '');
+  const pre = document.createElement('pre'); pre.textContent = JSON.stringify(input, null, 2);
+  d.append(s, pre); log.appendChild(d); scroll(); return d;
+}
+
+function handle(ev){
+  if (ev.type === 'system' && ev.session_id) sessionId = ev.session_id;
+  else if (ev.type === 'assistant') {
+    for (const b of ev.message.content || []) {
+      if (b.type === 'text' && b.text.trim()) { lastText = b.text; add('msg', b.text); }
+      else if (b.type === 'tool_use') { const c = toolCard(b.name, b.input); c.dataset.id = b.id; }
+    }
+  } else if (ev.type === 'user') {
+    for (const b of ev.message.content || []) {
+      if (b.type !== 'tool_result') continue;
+      const card = [...log.querySelectorAll('.tool')].find(c => c.dataset.id === b.tool_use_id);
+      let t = Array.isArray(b.content) ? b.content.map(x => x.text || '').join('\n') : String(b.content || '');
+      if (card) { const pre = document.createElement('pre'); pre.textContent = t.slice(0, 4000); card.appendChild(pre); }
+    }
+  } else if (ev.type === 'result') {
+    sessionId = ev.session_id || sessionId;
+    const cost = ev.total_cost_usd != null ? ' · $' + ev.total_cost_usd.toFixed(4) : '';
+    add('meta' + (ev.is_error ? ' err' : ''), (ev.is_error ? 'Ошибка' : 'Готово') + cost);
+    if ($('mode').value === 'plan' && !ev.is_error) offerApproval();
+  } else if (ev.type === 'error') add('msg err', ev.message);
+}
+
+function offerApproval(){
+  const box = document.createElement('div'); box.className = 'approve';
+  box.innerHTML = '<span>План готов. Выполнить?</span>';
+  const ok = document.createElement('button'); ok.className = 'primary'; ok.textContent = 'Одобрить и выполнить';
+  const no = document.createElement('button'); no.textContent = 'Отклонить';
+  ok.onclick = () => { box.remove(); $('mode').value = 'acceptEdits'; run('План одобрен. Выполняй его.'); };
+  no.onclick = () => box.remove();
+  box.append(ok, no); log.appendChild(box); scroll();
+}
+
+async function run(prompt){
+  add('msg user', prompt);
+  $('send').hidden = true; $('stop').hidden = false;
+  ctrl = new AbortController();
+  try {
+    const r = await fetch('/api/run', {
+      method: 'POST', signal: ctrl.signal, headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({prompt, mode: $('mode').value, cwd: $('cwd').value, session_id: sessionId})
+    });
+    if (!r.ok) throw new Error('Сервер ответил ' + r.status);
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const {value, done} = await rd.read(); if (done) break;
+      buf += dec.decode(value, {stream: true});
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (chunk.startsWith('data: ')) { try { handle(JSON.parse(chunk.slice(6))); } catch (e) {} }
+      }
+    }
+  } catch (e) { if (e.name !== 'AbortError') add('msg err', String(e.message || e)); else add('meta', 'Остановлено'); }
+  $('send').hidden = false; $('stop').hidden = true; ctrl = null;
+}
+
+$('f').onsubmit = e => { e.preventDefault(); const v = $('p').value.trim(); if (!v || ctrl) return; $('p').value = ''; run(v); };
+$('p').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('f').requestSubmit(); } };
+$('stop').onclick = () => ctrl && ctrl.abort();
+$('new').onclick = () => { if (ctrl) ctrl.abort(); sessionId = null; log.innerHTML = ''; };
+</script>
+</body>
+</html>

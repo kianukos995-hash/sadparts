@@ -307,6 +307,7 @@ function QuotePageInner() {
             setPage(0);
             setRepriceOpen(true);
           }}
+          onResolveByOffer={(offer) => reprice.resolveByOffer(offer)}
           onClose={() => setRepriceOpen(false)}
         />
       ) : null}

@@ -20,7 +20,7 @@ export async function addOfferToCart(
   addToDraft: ReturnType<typeof useAvtoPrice>["addToDraft"],
   orders: ReturnType<typeof useAvtoPrice>["orders"],
   qty: number,
-  options?: { clientId?: string; orderId?: string; newOrder?: boolean; onAdded?: (offer: Offer) => void },
+  options?: { clientId?: string; orderId?: string; newOrder?: boolean; onAdded?: (offer: Offer) => void; onRepriceResolved?: (offer: Offer) => void },
 ) {
   const step = qtyStep(offer);
   const count = Math.max(step, Math.ceil(qty / step) * step);
@@ -38,6 +38,7 @@ export async function addOfferToCart(
   const next = await addToDraft(offer, count, options);
   toast.success(`${offer.sku} → ${next.number} · ${count} шт.`);
   options?.onAdded?.(offer);
+  options?.onRepriceResolved?.(offer);
   return next;
 }
 

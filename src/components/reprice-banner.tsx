@@ -179,6 +179,7 @@ export function RepriceBanner({
 export function RepriceQuickAccess({
   orderId,
   onPickSku,
+  onResolveByOffer,
   problems,
   loading,
   error,
@@ -186,6 +187,7 @@ export function RepriceQuickAccess({
 }: {
   orderId?: string;
   onPickSku: (sku: string) => void;
+  onResolveByOffer: (offer: Offer) => void;
   problems: RepriceChange[];
   loading: boolean;
   error: string;
