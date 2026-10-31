@@ -21,8 +21,9 @@ function frozenBreakdown(sell: number): PriceBreakdown {
   };
 }
 
-function lineAlreadyPriced(line: OrderLine) {
-  return line.snapshotSell != null && Math.abs(line.snapshotSell - line.buyPrice) < 0.02;
+/** Цена в заказе зафиксирована снимком, пока менеджер не пересчитает наценку вручную. */
+function lineAlreadyPriced(line: OrderLine, markupOverride?: number | null) {
+  return line.snapshotSell != null && markupOverride == null;
 }
 
 export function priceOrder(
@@ -33,7 +34,7 @@ export function priceOrder(
   markupOverride?: number | null,
 ) {
   const lines: PricedLine[] = order.lines.map((line) => {
-    const breakdown = lineAlreadyPriced(line)
+    const breakdown = lineAlreadyPriced(line, markupOverride)
       ? frozenBreakdown(line.snapshotSell ?? line.buyPrice)
       : clientPriceBreakdown(line.buyPrice, bands, fallbackMarkup, client, markupOverride);
     const sell = breakdown.sell;

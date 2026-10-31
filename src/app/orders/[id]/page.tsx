@@ -30,7 +30,7 @@ export default function OrderDetailPage() {
   const listHref = order.status === "draft" ? "/cart" : "/orders";
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+    <div className="flex w-full min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" onClick={() => router.push(listHref)}>
           Назад
@@ -39,8 +39,8 @@ export default function OrderDetailPage() {
           {order.status === "draft" ? "Корзина" : "Список заказов"}
         </Link>
       </div>
-      <div className="grid items-start gap-4 xl:grid-cols-[1fr_20rem]">
-        <div className="grid gap-4">
+      <div className="grid w-full min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_13.5rem]">
+        <div className="grid min-w-0 gap-4">
           <OrderEditor
             order={order}
             listHref={listHref}
@@ -50,13 +50,15 @@ export default function OrderDetailPage() {
           />
           <RosskoCheckout order={order} />
         </div>
-        <OrderActionsSidebar
-          order={order}
-          onPosted={() => router.push(`/orders/${order.id}`)}
-          onSaved={(next) =>
-            router.push(next.status === "draft" ? `/cart?id=${next.id}` : `/orders/${next.id}`)
-          }
-        />
+        <div className="min-w-0 xl:sticky xl:top-20">
+          <OrderActionsSidebar
+            order={order}
+            onPosted={() => router.push(`/orders/${order.id}`)}
+            onSaved={(next) =>
+              router.push(next.status === "draft" ? `/cart?id=${next.id}` : `/orders/${next.id}`)
+            }
+          />
+        </div>
       </div>
     </div>
   );

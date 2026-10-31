@@ -41,6 +41,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [refresh]);
 
+  useEffect(() => {
+    if (loading) return;
+    const publicAuth = pathname.startsWith("/login") || pathname.startsWith("/register");
+    if (!user && !publicAuth) router.replace("/login");
+  }, [loading, pathname, router, user]);
+
   const login = useCallback(async (email: string, password: string) => {
     const response = await fetch("/api/auth/login", {
       method: "POST",
@@ -98,7 +104,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return <p className="p-6 text-sm text-muted-foreground">Проверяю сессию…</p>;
   }
   if (!user && !open) {
-    if (typeof window !== "undefined") router.replace("/login");
     return <p className="p-6 text-sm text-muted-foreground">Нужен вход…</p>;
   }
 

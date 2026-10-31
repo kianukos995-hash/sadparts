@@ -54,9 +54,18 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\start-windows.ps1
 ```
 
+## Порты на этом ПК
+
+| Что запускаете | Адрес |
+|----------------|--------|
+| `npm run dev` / `Run-SadParts.bat` | http://127.0.0.1:**8880** |
+| Docker / `start-windows.bat` (`npm start`) | http://127.0.0.1:**888** |
+
+Можно держать оба сразу: dev не занимает 888.
+
 ## Чтобы заходили люди из интернета
 
-1. Запустите `start-windows.bat` и не закрывайте окно.
+1. Запустите `start-windows.bat` (или Docker на 888) и не закрывайте окно.
 2. Поставьте [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) или ngrok.
 3. Пример:
 
@@ -65,6 +74,8 @@ cloudflared tunnel --url http://127.0.0.1:888
 ```
 
 Получите ссылку `https://….trycloudflare.com` — её можно слать клиентам. Компьютер должен быть включён.
+
+Свой домен вроде `sadpartsLive.ru`: DNS A → IP сервера + nginx/Caddy на `127.0.0.1:888`, либо Tunnel с привязкой домена. Без DNS/hosts имя локально не откроется — подробнее в DEPLOY.md.
 
 Надёжнее: свой VPS + Docker, см. DEPLOY.md. Тогда сайт не зависит от вашего ПК.
 

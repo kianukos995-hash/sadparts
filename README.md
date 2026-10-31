@@ -45,7 +45,7 @@
 
 Демо-склады: у Росско, Автопитера, Exist и «Прайс с диска» на те же артикулы каталога добавлены 6–10 складов с разными сроками, остатком и ценой (миграция store v16, пользовательские данные не стираются).
 
-Чтобы пускать людей с интернета на Windows 11: `start-windows.bat`, затем Cloudflare Tunnel или ngrok на порт 888. На своём VPS — Docker, см. DEPLOY.md.
+**Порты:** `npm run dev` → http://127.0.0.1:**8880**; Docker / `npm start` / bat → :**888**. Свой домен (DNS A + nginx/Caddy на 888 или Cloudflare Tunnel) — в DEPLOY.md. Интернет с Win11: `start-windows.bat` + Tunnel/ngrok на 888.
 
 ## Что внутри
 

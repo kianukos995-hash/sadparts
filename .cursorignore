@@ -1,0 +1,24 @@
+# Privacy Mode — secrets, credentials, local runtime data
+.env
+.env.*
+!.env.example
+.env.local
+credentials.json
+**/credentials.json
+**/*.pem
+**/*.key
+certs/
+certs/**/*.pem
+secrets/
+
+# Build / deps / logs
+node_modules/
+.next/
+dist/
+coverage/
+**/*.log
+
+# Local store & auth (runtime secrets)
+data/store.json
+data/auth.json
+data/**/*.json

@@ -75,9 +75,9 @@ export function OrderActionsSidebar({
   }
 
   return (
-    <aside className="grid gap-3 rounded-xl border bg-muted/20 p-4 xl:sticky xl:top-20">
+    <aside className="grid gap-3 rounded-xl border bg-muted/20 p-4 2xl:max-w-60">
       <p className="text-sm font-semibold">Документы и отправка</p>
-      <div className="grid gap-2">
+      <div className="flex flex-wrap gap-2 2xl:grid 2xl:gap-2">
         <Button
           disabled={busy}
           variant="outline"
@@ -115,7 +115,7 @@ export function OrderActionsSidebar({
           Провести заказ
         </Button>
       </div>
-      <div className="grid gap-2 border-t pt-3">
+      <div className="flex flex-wrap gap-2 border-t pt-3 2xl:grid 2xl:gap-2">
         <Button
           variant="outline"
           disabled={disabled}
@@ -144,8 +144,8 @@ export function OrderActionsSidebar({
           Скачать накладную
         </Button>
       </div>
-      <div className="grid gap-2 border-t pt-3">
-        <p className="text-xs font-medium text-muted-foreground">Отправить в</p>
+      <div className="flex flex-wrap gap-2 border-t pt-3 2xl:grid 2xl:gap-2">
+        <p className="w-full text-xs font-medium text-muted-foreground">Отправить в</p>
         <Button
           variant="outline"
           disabled={disabled}

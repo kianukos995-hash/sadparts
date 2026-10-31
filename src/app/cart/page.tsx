@@ -74,13 +74,13 @@ function CartPageInner() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
-      <div className="flex items-center justify-between border-b border-border/80 pb-5">
-        <div className="flex items-center gap-3">
+    <div className="flex w-full min-w-0 flex-col gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-5">
+        <div className="flex min-w-0 items-center gap-3">
           <div className="rounded-xl bg-primary/10 p-2 text-primary">
             <ShoppingBag className="size-6" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h1 className="text-3xl font-extrabold tracking-tight">Корзины клиентов</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Активные черновики заказов. У каждого клиента — своя корзина.
@@ -115,9 +115,9 @@ function CartPageInner() {
       )}
 
       {selected ? (
-        <div className="mt-4 grid items-start gap-6 xl:grid-cols-[1fr_22rem]">
-          <div className="grid gap-6">
-            <div className="rounded-2xl border border-border bg-card p-1 shadow-xs">
+        <div className="mt-4 grid w-full min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_13.5rem]">
+          <div className="grid min-w-0 gap-6">
+            <div className="min-w-0 overflow-visible rounded-2xl border border-border bg-card p-1 shadow-xs">
               <OrderEditor
                 order={selected}
                 listHref="/cart"
@@ -125,11 +125,11 @@ function CartPageInner() {
                 onDeleted={() => router.push("/cart")}
               />
             </div>
-            <div className="rounded-2xl border border-border bg-card shadow-xs">
+            <div className="min-w-0 rounded-2xl border border-border bg-card shadow-xs">
               <RosskoCheckout order={selected} />
             </div>
           </div>
-          <div className="sticky top-6">
+          <div className="min-w-0 xl:sticky xl:top-6">
             <OrderActionsSidebar
               order={selected}
               onPosted={(next) => router.push(`/orders/${next.id}`)}

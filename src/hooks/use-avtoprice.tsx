@@ -198,7 +198,9 @@ function mergeOrders(server: Order[], local: Order[]) {
   for (const order of server) map.set(order.id, order);
   for (const order of local) {
     const current = map.get(order.id);
-    if (!current || Date.parse(order.updatedAt) >= Date.parse(current.updatedAt)) {
+    // Do not resurrect orders that only exist in localStorage (e.g. after server demo reset).
+    if (!current) continue;
+    if (Date.parse(order.updatedAt) >= Date.parse(current.updatedAt)) {
       map.set(order.id, order);
     }
   }
@@ -214,7 +216,11 @@ async function mutate(body: unknown) {
     body: JSON.stringify(body),
   });
   const data = (await response.json()) as StoreSnapshot & { error?: string };
-  if (!response.ok) throw new Error(data.error || "Не удалось сохранить");
+  if (!response.ok) {
+    const error = new Error(data.error || "Не удалось сохранить") as Error & { status?: number };
+    error.status = response.status;
+    throw error;
+  }
   broadcastStoreChanged();
   return data;
 }
@@ -427,12 +433,39 @@ export function AvtoPriceProvider({ children }: { children: React.ReactNode }) {
   }, [applyStore, userId]);
 
   const removeOrder = useCallback(async (id: string) => {
+    let removed: Order | undefined;
     setStore((current) => {
+      removed = current.orders.find((item) => item.id === id);
       const orders = current.orders.filter((item) => item.id !== id);
       saveLocalOrders(orders, userId);
       return { ...current, orders };
     });
-    applyStore(await mutate({ action: "removeOrder", orderId: id }));
+    setActiveDraftIdState((current) => {
+      if (current !== id) return current;
+      if (typeof window !== "undefined") window.localStorage.removeItem(draftStorageKey(userId));
+      return "";
+    });
+    try {
+      applyStore(await mutate({ action: "removeOrder", orderId: id }));
+    } catch (err) {
+      const status = (err as Error & { status?: number }).status;
+      const message = err instanceof Error ? err.message : "";
+      if (status === 404 || message.includes("Заказ не найден")) {
+        return;
+      }
+      if (removed) {
+        const rollback = removed;
+        setStore((current) => {
+          if (current.orders.some((item) => item.id === id)) return current;
+          const orders = [rollback, ...current.orders].sort(
+            (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt),
+          );
+          saveLocalOrders(orders, userId);
+          return { ...current, orders };
+        });
+      }
+      throw err;
+    }
   }, [applyStore, userId]);
 
   const addToDraft = useCallback(

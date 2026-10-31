@@ -335,30 +335,38 @@ function CatalogInner() {
                           <div className="shrink-0">
                             <OfferMedia images={offer.images} sku={offer.sku} size="sm" />
                           </div>
-                          <button
-                            type="button"
-                            className="min-w-0 flex-1 text-left"
-                            onClick={() => setSelected(offer)}
-                          >
-                            <p className="font-mono text-xs">{offer.sku}</p>
+                          <div className="min-w-0 flex-1 text-left">
+                            <button
+                              type="button"
+                              className="w-full text-left"
+                              onClick={() => setSelected(offer)}
+                            >
+                              <p className="font-mono text-xs">{offer.sku}</p>
+                            </button>
                             <div className="mt-0.5">
                               <BrandMark brand={offer.brand} onOpen={(item) => setBrandInfo(item.name)} />
                             </div>
-                            <p className="text-sm">{offerTitle(offer)}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {names.get(offer.supplierId)} · {formatStock(offer.stock)} ·{" "}
-                              {formatDays(offer.deliveryDays)} до Москвы
-                              {offer.pairSide ? ` · ${pairLabel(offer.pairSide)} сторона` : ""}
-                            </p>
-                            {cars ? (
-                              <p className="mt-1 text-[11px] text-muted-foreground">Применимость: {cars}</p>
-                            ) : null}
-                            {offer.notes ? (
-                              <p className="text-[11px] text-amber-800">Заметка: {offer.notes}</p>
-                            ) : null}
-                            <PriceChange offer={offer} />
+                            <button
+                              type="button"
+                              className="w-full text-left"
+                              onClick={() => setSelected(offer)}
+                            >
+                              <p className="text-sm">{offerTitle(offer)}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {names.get(offer.supplierId)} · {formatStock(offer.stock)} ·{" "}
+                                {formatDays(offer.deliveryDays)} до Москвы
+                                {offer.pairSide ? ` · ${pairLabel(offer.pairSide)} сторона` : ""}
+                              </p>
+                              {cars ? (
+                                <p className="mt-1 text-[11px] text-muted-foreground">Применимость: {cars}</p>
+                              ) : null}
+                              {offer.notes ? (
+                                <p className="text-[11px] text-amber-800">Заметка: {offer.notes}</p>
+                              ) : null}
+                              <PriceChange offer={offer} />
+                            </button>
                             <OfferSpecs specs={offer.specs} compact />
-                          </button>
+                          </div>
                           <div className="flex flex-col items-stretch gap-2 sm:items-end">
                             <div className="text-right">
                               <p

@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AvtoPriceProvider } from "@/hooks/use-avtoprice";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
+import { CookieConsentBanner } from "@/components/cookie-consent-banner";
 import { TelegramBridge } from "@/components/telegram-bridge";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -14,7 +15,11 @@ import { toast } from "sonner";
 function AuthedApp({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const pathname = usePathname();
-  const open = pathname.startsWith("/login") || pathname.startsWith("/register");
+  const open =
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register") ||
+    pathname.startsWith("/privacy") ||
+    pathname.startsWith("/cookies");
   if (open || !user) return <>{children}</>;
   if (user.status === "pending_key") {
     return (
@@ -66,6 +71,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <TooltipProvider>
         <AuthProvider>
           <AuthedApp>{children}</AuthedApp>
+          <CookieConsentBanner />
         </AuthProvider>
         <Toaster richColors position="top-right" />
       </TooltipProvider>

@@ -8,8 +8,36 @@ import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Offer, OrderLine } from "@/lib/types";
 
+const REPRICE_MONEY_EPS = 0.009;
+
+function repriceMoneyEqual(a: number, b: number) {
+  return Math.abs(a - b) <= REPRICE_MONEY_EPS;
+}
+
 function skuKey(value: string) {
   return value.replace(/\s+/g, "").toUpperCase();
+}
+
+function isRepriceProblem(item: RepriceChange) {
+  if (item.problem === false) return false;
+  const reasons = (item.reasons ?? []).filter((entry) => entry.length > 0);
+  if (reasons.length > 0) return true;
+  if (item.missing || item.skuMismatch || item.offerMismatch || item.stockShortage || item.daysChanged) {
+    return true;
+  }
+  if (item.priceChanged) {
+    const was = item.line.snapshotSell ?? item.line.buyPrice;
+    const now =
+      item.line.snapshotSell != null
+        ? (item.currentSell ?? item.line.buyPrice)
+        : (item.currentBuy ?? item.line.buyPrice);
+    if (!repriceMoneyEqual(was, now)) return true;
+  }
+  if (item.stockShortage) return true;
+  if (item.stockChanged && item.line.snapshotStock != null) {
+    return item.line.snapshotStock !== (item.currentStock ?? 0);
+  }
+  return item.problem === true;
 }
 
 function matchesLive(offer: Offer, change: RepriceChange) {
@@ -45,6 +73,17 @@ type Fill = {
   shortage: number;
   offers: { offer: Offer; take: number; sell: number }[];
 };
+
+function fillRowKey(fill: Fill, index: number) {
+  const offersKey = fill.offers
+    .map((part) => `${part.offer.id}|${part.offer.brand}|${part.take}|${part.sell}`)
+    .join(";");
+  return `${fill.sku}::${index}::${fill.qty}::${fill.shortage}::${offersKey || "empty"}`;
+}
+
+function problemRowKey(item: RepriceChange, index: number) {
+  return `${item.line.id}::${item.line.sku}::${index}`;
+}
 
 export function useRepriceCheck(orderId?: string) {
   const [loading, setLoading] = useState(false);
@@ -94,16 +133,7 @@ export function useRepriceCheck(orderId?: string) {
     const skip = new Set(dismissed.map((sku) => sku.toLowerCase()));
     return (data?.changes ?? []).filter((item) => {
       if (skip.has(item.line.sku.toLowerCase())) return false;
-      return (
-        item.problem ||
-        item.missing ||
-        item.skuMismatch ||
-        item.offerMismatch ||
-        item.stockShortage ||
-        item.stockChanged ||
-        item.priceChanged ||
-        item.daysChanged
-      );
+      return isRepriceProblem(item);
     });
   }, [data, dismissed]);
 
@@ -142,22 +172,22 @@ export function RepriceBanner({
         Цены, наличие или артикул не совпадают с прайсом. Нужна перепроценка.
       </p>
       <ul className="mt-2 grid gap-1 text-xs">
-        {problems.slice(0, 8).map((item) => (
-          <li key={item.line.id} className="font-mono">
+        {problems.slice(0, 8).map((item, index) => (
+          <li key={problemRowKey(item, index)} className="font-mono">
             <span className="rounded bg-amber-200/80 px-1">{item.line.sku}</span>
             {" — "}
             {(item.reasons ?? []).join(", ") ||
               (item.missing
                 ? "позиции нет у прошлого поставщика"
-                : `было ${formatMoney(item.line.snapshotSell ?? item.line.buyPrice)}, сейчас ${formatMoney(item.currentSell ?? 0)}, остаток ${item.currentStock ?? 0}`)}
+                : `цена ${formatMoney(item.line.snapshotSell ?? item.line.buyPrice)} → ${formatMoney(item.currentSell ?? 0)}, наличие ${item.line.snapshotStock ?? "—"} → ${item.currentStock ?? 0}`)}
           </li>
         ))}
       </ul>
       {data.fills.some((item) => item.offers.length > 0) ? (
         <div className="mt-2 text-xs">
           <p className="font-medium">Добор по артикулу (до 2 складов, дешевле сначала):</p>
-          {data.fills.map((fill) => (
-            <p key={fill.sku}>
+          {data.fills.map((fill, index) => (
+            <p key={fillRowKey(fill, index)}>
               {fill.sku}:{" "}
               {fill.offers.map((part) => `${part.offer.brand} ${part.take} шт. по ${formatMoney(part.sell)}`).join(" + ") ||
                 "нет наличия"}
@@ -226,9 +256,9 @@ export function RepriceQuickAccess({
       ) : null}
       {problems.length > 0 ? (
         <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1.5 scrollbar-thin">
-          {problems.map((item) => (
+          {problems.map((item, index) => (
             <button
-              key={item.line.id}
+              key={problemRowKey(item, index)}
               type="button"
               onClick={() => onPickSku(item.line.sku)}
               className="group min-w-44 shrink-0 rounded-lg border border-amber-500/20 bg-card p-2.5 text-left transition hover:border-amber-500/60 hover:shadow-xs focus-visible:outline-hidden"

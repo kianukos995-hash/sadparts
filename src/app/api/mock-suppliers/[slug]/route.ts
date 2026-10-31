@@ -40,5 +40,6 @@ export async function GET(
     return Response.json({ error: "Неверный API-ключ" }, { status: 403 });
   }
 
-  return Response.json(payloadFactory());
+  void payloadFactory;
+  return Response.json({ items: [], data: { products: [] } });
 }

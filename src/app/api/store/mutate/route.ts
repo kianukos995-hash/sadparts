@@ -352,12 +352,14 @@ export async function POST(request: NextRequest) {
         const real =
           store.offers.find((item) => item.id === line.offerId) ??
           (await findPriceOffer(store.suppliers, store.offers, line.offerId));
-        const buy = real?.price ?? line.buyPrice;
+        const buy = line.buyPrice > 0 ? line.buyPrice : (real?.price ?? line.buyPrice);
+        const liveBuy = real?.price ?? buy;
         lines.push({
           ...line,
           buyPrice: buy,
           warehouse: line.warehouse || real?.warehouse || "",
-          snapshotSell: sellForViewer(buy, ctx, client),
+          // Снимки цены/остатка не перетираем при каждом save — иначе перепроценка «теряет» было/сейчас.
+          snapshotSell: line.snapshotSell ?? sellForViewer(liveBuy, ctx, client),
           snapshotStock: line.snapshotStock ?? real?.stock,
           snapshotAt: line.snapshotAt ?? now,
         });

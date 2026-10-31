@@ -107,3 +107,29 @@
     @apply font-sans;
   }
 }
+
+/* Login atmospheric plane */
+@keyframes login-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(36px, -28px, 0);
+  }
+}
+
+.login-grid {
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.12) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 75% 60% at 50% 40%, #000 20%, transparent 75%);
+}
+
+.login-drift {
+  animation: login-drift 18s ease-in-out infinite alternate;
+}
+
+.login-drift-slow {
+  animation: login-drift 26s ease-in-out infinite alternate-reverse;
+}

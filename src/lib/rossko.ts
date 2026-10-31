@@ -10,10 +10,8 @@ import {
   rosskoGetOrders,
   rosskoGetSearch,
   type RosskoCheckoutInput,
-  type RosskoCheckoutDetails,
   type RosskoPart,
 } from "@/lib/rossko-soap";
-import { CORE_PARTS, partPrice, partStock } from "@/lib/mock-parts";
 import type { Offer, Order, OrderLine, Supplier } from "@/lib/types";
 
 export function isRosskoSupplier(supplier: Supplier) {
@@ -36,53 +34,6 @@ function keys(supplier: Supplier) {
     throw new Error("Для Росско нужны оба ключа: KEY1 и KEY2 из личного кабинета.");
   }
   return { key1, key2, base: supplier.apiUrl || ROSSKO_API_BASE };
-}
-
-function mockDetails(): RosskoCheckoutDetails {
-  return {
-    success: true,
-    deliveries: [
-      { id: "000000001", name: "Самовывоз (демо)" },
-      { id: "000000002", name: "Курьер по Москве (демо)" },
-    ],
-    payments: [
-      { id: 1, name: "Безналичный расчёт" },
-      { id: 2, name: "Карта" },
-    ],
-    addresses: [{ id: 1, city: "Москва", street: "Склад Подольск", house: "1", office: "", deliveryIds: ["000000001"] }],
-    companies: [{ id: 1, name: "Демо-организация", requisites: "ИНН 0000000000" }],
-  };
-}
-
-function mockParts(query: string): RosskoPart[] {
-  const q = query.trim().toLowerCase();
-  const qSku = normalizeSku(query);
-  return CORE_PARTS.filter((part) => {
-    return (
-      normalizeSku(part.sku).includes(qSku) ||
-      normalizeSku(part.oem).includes(qSku) ||
-      part.brand.toLowerCase().includes(q) ||
-      part.name.toLowerCase().includes(q)
-    );
-  }).slice(0, 20).map((part, index) => ({
-    guid: `NSIN${String(1000000000 + index)}`,
-    brand: part.brand,
-    partnumber: part.sku.replace(/\s+/g, "").toUpperCase(),
-    name: part.name,
-    stocks: [
-      {
-        id: "HST-MSK",
-        price: partPrice(part.basePrice, 1),
-        count: partStock(index + 1),
-        multiplicity: 1,
-        type: 0,
-        delivery: 1,
-        extra: 0,
-        description: "МСК-Юг",
-      },
-    ],
-    crosses: [],
-  }));
 }
 
 export function rosskoPartsToOffers(supplier: Supplier, parts: RosskoPart[]): Offer[] {
@@ -136,8 +87,8 @@ export function rosskoPartsToOffers(supplier: Supplier, parts: RosskoPart[]): Of
 }
 
 export async function rosskoDetails(supplier: Supplier) {
-  if (isRosskoDemo(supplier) && supplier.apiKey === DEMO_KEYS.rossko) {
-    return mockDetails();
+  if (isRosskoDemo(supplier)) {
+    throw new Error("Демо-ключи Росско отключены. Укажите KEY1 и KEY2 из кабинета.");
   }
   const { key1, key2, base } = keys(supplier);
   return rosskoGetCheckoutDetails(key1, key2, base);
@@ -159,10 +110,12 @@ export async function ensureRosskoDelivery(supplier: Supplier) {
 
 export async function rosskoSearch(supplier: Supplier, query: string): Promise<{ offers: Offer[]; message?: string; live: boolean }> {
   const fileHits = await searchCatalog(supplier, query, 80);
-  if (isRosskoDemo(supplier) && supplier.apiKey === DEMO_KEYS.rossko) {
-    const demo = rosskoPartsToOffers(supplier, mockParts(query));
-    const merged = mergeOffers([...demo, ...fileHits]);
-    return { offers: merged, live: false, message: merged.length ? undefined : "В демо-каталоге нет совпадений" };
+  if (isRosskoDemo(supplier)) {
+    return {
+      offers: fileHits,
+      live: false,
+      message: fileHits.length ? undefined : "Нет рабочих ключей Росско и нет файла прайса",
+    };
   }
   try {
     const ready = await ensureRosskoDelivery(supplier);
@@ -240,20 +193,8 @@ export async function rosskoResolveLines(supplier: Supplier, lines: OrderLine[])
 }
 
 export async function rosskoCheckout(supplier: Supplier, input: RosskoCheckoutInput) {
-  if (isRosskoDemo(supplier) && supplier.apiKey === DEMO_KEYS.rossko) {
-    return {
-      success: true,
-      message: "Демо-заказ Росско (реальный GetCheckout не вызывался)",
-      orderIds: [`DEMO-${Date.now().toString().slice(-6)}`],
-      deliveryCosts: [] as string[],
-      items: input.parts.map((part) => ({
-        partnumber: part.partnumber,
-        brand: part.brand,
-        count: part.count,
-        stock: part.stock,
-      })),
-      errors: [] as { partnumber: string; brand: string; count: number; message: string }[],
-    };
+  if (isRosskoDemo(supplier)) {
+    throw new Error("Демо-ключи Росско отключены. Укажите KEY1 и KEY2 из кабинета.");
   }
   const ready = await ensureRosskoDelivery(supplier);
   const { key1, key2, base } = keys(ready);
@@ -266,8 +207,8 @@ export async function rosskoCheckout(supplier: Supplier, input: RosskoCheckoutIn
 }
 
 export async function rosskoOrders(supplier: Supplier, orderIds: string[] = []) {
-  if (isRosskoDemo(supplier) && supplier.apiKey === DEMO_KEYS.rossko) {
-    return { success: true, message: "", orders: [] };
+  if (isRosskoDemo(supplier)) {
+    return { success: false, message: "Демо-ключи Росско отключены", orders: [] };
   }
   const { key1, key2, base } = keys(supplier);
   return rosskoGetOrders(key1, key2, orderIds, 20, base);

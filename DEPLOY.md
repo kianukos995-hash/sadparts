@@ -16,7 +16,16 @@ npm run pack
 
 Исходники, `Dockerfile`, шаблоны накладных, демо-прайс. `node_modules` в архив не входит — коллега ставит зависимости у себя (или собирает Docker-образ).
 
-Нужны **Node.js 20+** и npm. Порт по умолчанию **888**. Для облака можно задать `PORT`.
+Нужны **Node.js 20+** и npm.
+
+**Порты (чтобы npm и Docker не дрались):**
+
+| Режим | Адрес |
+|-------|--------|
+| `npm run dev` | http://127.0.0.1:**8880** (Next внутри на 43218) |
+| Docker / `npm start` / `start-windows.bat` | http://127.0.0.1:**888** |
+
+Для облака у продакшна можно задать `PORT` (в compose по умолчанию 888).
 
 ---
 
@@ -35,7 +44,7 @@ npm run pack
 
 macOS / Linux: `npm install && npm run build && npm start`.
 
-Режим разработки (без `build`): `npm run dev`.
+Режим разработки (без `build`): `npm run dev` → http://127.0.0.1:8880
 
 Как отдельное окно Chrome: `npm run build` затем `npm run desktop`.
 
@@ -50,6 +59,17 @@ docker compose up -d --build
 ```
 
 Сайт: `http://IP-сервера:888`. Папка `data/` на диске — прайсы, заказы, фото.
+
+### Красивый домен вроде sadpartsLive.ru
+
+Локально имя `sadpartsLive.ru` **само не появится** — нужен DNS или запись в `hosts`. Схема:
+
+1. Купите/зарегистрируйте домен (REG.RU, Timeweb, Cloudflare…).
+2. DNS **A-запись** → публичный IP VPS (где крутится Docker на 888).
+3. На сервере nginx или Caddy: `proxy_pass http://127.0.0.1:888` + HTTPS (Certbot / авто-TLS Caddy).
+4. Без белого IP / с домашнего ПК: [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) привязывает ваш домен к `http://127.0.0.1:888` без проброса портов.
+
+Только для себя на одном ПК (не для интернета): в `C:\Windows\System32\drivers\etc\hosts` строка `127.0.0.1 sadpartslive.local` — браузер откроет имя, но HTTPS и «уникальная ссылка для клиентов» так не работают.
 
 Без Docker:
 

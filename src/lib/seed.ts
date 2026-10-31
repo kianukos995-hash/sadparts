@@ -1,8 +1,8 @@
-import { DEMO_KEYS, DEMO_LOGIN_KEY, EXAMPLE_ORG_ID, ROSSKO_API_BASE, STORE_VERSION } from "@/lib/constants";
+import { DEMO_KEYS, EXAMPLE_ORG_ID, ROSSKO_API_BASE, STORE_VERSION } from "@/lib/constants";
 import { plusAliasFor } from "@/lib/price-mailbox";
 import { mergeCrosses } from "@/lib/cross-catalog";
 import { offerKey } from "@/lib/format";
-import { buildDemoWarehouseOffers, mergeDemoRepriceOrders } from "@/lib/demo-warehouses";
+import { buildDemoWarehouseOffers } from "@/lib/demo-warehouses";
 import { CORE_PARTS, partPrice, partStock } from "@/lib/mock-parts";
 import type { Client, ColumnMap, Offer, Organization, StoreSnapshot, Supplier } from "@/lib/types";
 import { DEFAULT_COLUMN_MAP } from "@/lib/types";
@@ -39,115 +39,9 @@ function isoHoursAgo(hours: number) {
   return new Date(Date.now() - hours * 3_600_000).toISOString();
 }
 
-export const DEFAULT_CLIENTS: Client[] = [
-  {
-    id: "cli-cash",
-    name: "Розница",
-    fio: "Розничный покупатель",
-    phone: "",
-    inn: "",
-    discountPercent: 0,
-    notes: "Базовая цена склада с наценкой, скидка 0%.",
-    createdAt: "2026-03-01T09:00:00.000Z",
-    ownerUserId: "usr-admin",
-    issuedByUserId: "usr-admin",
-  },
-  {
-    id: "cli-sto",
-    name: "СТО Север",
-    fio: "Иванов Сергей Петрович",
-    phone: "+7 495 120-40-18",
-    inn: "7701234567",
-    discountPercent: 8,
-    markupPercent: 16,
-    email: "sto@sadparts.local",
-    accessKey: "SP-TEST-4812",
-    accountStatus: "active",
-    priceView: "clean",
-    notes: "Постоянный клиент, скидка 8% от цены с наценкой.",
-    createdAt: "2026-03-12T09:00:00.000Z",
-    telegramChatId: "",
-    car: "Audi A4",
-    carMake: "Audi",
-    carModel: "A4",
-    vin: "WAUZZZ8K9BA123456",
-    plate: "А123АА777",
-    year: "2012",
-    color: "чёрный",
-    ownerUserId: "usr-sto",
-    issuedByUserId: "usr-admin",
-  },
-  {
-    id: "cli-key-demo",
-    name: "Ключ-демо",
-    fio: "Клюева Дарья Игоревна",
-    phone: "+7 495 000-11-22",
-    inn: "",
-    discountPercent: 5,
-    markupPercent: 16,
-    email: "keydemo@sadparts.local",
-    accessKey: DEMO_LOGIN_KEY,
-    accountStatus: "active",
-    priceView: "clean",
-    notes: `Демо-вход по ключу ${DEMO_LOGIN_KEY}. Не гость по устройству.`,
-    createdAt: "2026-06-01T09:00:00.000Z",
-    car: "Kia Rio",
-    carMake: "Kia",
-    carModel: "Rio",
-    vin: "XWEPH81ABD0001234",
-    plate: "К001КК777",
-    year: "2019",
-    color: "белый",
-    ownerUserId: "usr-key-demo",
-    issuedByUserId: "usr-admin",
-  },
-  {
-    id: "cli-opt",
-    name: "Опт Юг",
-    fio: "Петрова Мария",
-    phone: "+7 495 331-09-44",
-    inn: "7720981120",
-    discountPercent: 15,
-    notes: "Оптовая скидка 15%. Карточка администратора, не организации.",
-    createdAt: "2026-04-02T09:00:00.000Z",
-    ownerUserId: "usr-admin",
-    issuedByUserId: "usr-admin",
-  },
-  {
-    id: "cli-guest",
-    name: "Гость",
-    phone: "",
-    inn: "",
-    email: "guest@sadparts.local",
-    discountPercent: 0,
-    priceView: "clean",
-    accountStatus: "active",
-    notes: "Шаблон гостевого входа. Живые гости получают отдельную карточку.",
-    createdAt: "2026-03-01T09:00:00.000Z",
-    ownerUserId: "usr-admin",
-  },
-];
+export const DEFAULT_CLIENTS: Client[] = [];
 
-export const DEFAULT_ORGANIZATIONS: Organization[] = [
-  {
-    id: EXAMPLE_ORG_ID,
-    name: "Пример организации",
-    inn: "",
-    phone: "",
-    email: "org@sadparts.local",
-    notes: "Пустой пример. Список клиентов организации специально пуст — можно удалить.",
-    createdAt: "2026-05-01T09:00:00.000Z",
-    createdByUserId: "usr-admin",
-    discountPercent: 5,
-    markupPercent: 14,
-    maxMarkup: 28,
-    accessKey: "SP-ORG-DEMO1",
-    accountStatus: "active",
-    priceView: "clean",
-    managersCanEditSuppliers: false,
-    adminControlsClients: false,
-  },
-];
+export const DEFAULT_ORGANIZATIONS: Organization[] = [];
 
 export function createDemoSuppliers(): Supplier[] {
   const createdAt = isoHoursAgo(72);
@@ -322,46 +216,20 @@ const EXTRA_ANALOGS: Offer[] = [
 ];
 
 export function createInitialStore(): StoreSnapshot {
-  const suppliers = createDemoSuppliers();
-  const offers = createDemoOffers(suppliers);
-  suppliers.forEach((supplier) => {
-    const count = offers.filter((offer) => offer.supplierId === supplier.id).length;
-    if (count) supplier.lastSyncCount = count;
-  });
   return {
     version: STORE_VERSION,
-    suppliers,
-    offers,
-    logs: suppliers
-      .filter((supplier) => supplier.lastSyncAt)
-      .map((supplier, index) => ({
-        id: `log-seed-${index}`,
-        supplierId: supplier.id,
-        at: supplier.lastSyncAt ?? new Date().toISOString(),
-        status: "ok" as const,
-        imported: supplier.lastSyncCount ?? 0,
-        source: supplier.source,
-      })),
-    clients: DEFAULT_CLIENTS,
-    orders: mergeDemoRepriceOrders([]),
+    suppliers: [],
+    offers: [],
+    logs: [],
+    clients: [],
+    orders: [],
     moneyMovements: [],
     supplierBills: [],
-    organizations: DEFAULT_ORGANIZATIONS,
+    organizations: [],
     purchases: [],
     warehouseLots: [],
     warehouseDocs: [],
-    managerMemberships: [
-      {
-        id: "mem-usr-manager",
-        userId: "usr-manager",
-        organizationId: EXAMPLE_ORG_ID,
-        incomePercent: 5,
-        incomeFixed: 50,
-        shiftRate: 2500,
-        createdAt: "2026-05-01T09:00:00.000Z",
-        updatedAt: "2026-05-01T09:00:00.000Z",
-      },
-    ],
+    managerMemberships: [],
     scheduleDays: [],
     scheduleArchives: [],
     supplierRequests: [],

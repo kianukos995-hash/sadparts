@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { PackageSearch, ShoppingCart, ClipboardList, Wallet, Sparkles, Database, ShieldCheck, ArrowRight } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { useAvtoPrice } from "@/hooks/use-avtoprice";
 import { useAuth } from "@/hooks/use-auth";
 import { ClientHome } from "@/components/client-home";
@@ -33,7 +33,7 @@ export default function HomePage() {
 }
 
 function HomeInner() {
-  const { ready, suppliers, offers, resetDemo } = useAvtoPrice();
+  const { ready, suppliers, offers } = useAvtoPrice();
   const { user } = useAuth();
   const admin = user?.role === "admin";
 
@@ -176,17 +176,10 @@ function HomeInner() {
             <h2 className="text-lg font-bold tracking-tight mb-2">Контур системы</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {admin
-                ? "Базовая поставка включает интеграции с Росско, Автопитер и Exist. Вы можете сбросить демо-данные в любой момент."
+                ? "Поставщики и прайсы задаются в настройках. Каталог пустой, пока не загрузите свой прайс."
                 : "Рабочий контур организации изолирован от системных настроек."}
             </p>
           </div>
-          {admin ? (
-            <div className="border-t border-border/60 pt-4 mt-6">
-              <Button variant="outline" size="sm" onClick={resetDemo} className="w-full text-xs">
-                Сбросить демо-данные
-              </Button>
-            </div>
-          ) : null}
         </div>
       </div>
     </div>

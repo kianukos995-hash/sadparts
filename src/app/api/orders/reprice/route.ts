@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { inspectOrderPrices, lineNeedsReprice, needsReprice, suggestFills } from "@/lib/reprice";
+import { inspectOrderPrices, lineNeedsReprice, suggestFills } from "@/lib/reprice";
 import { readSettings, readStore } from "@/lib/server-store";
 import { fail, requireUser } from "@/lib/session";
 import { bandsForRole } from "@/lib/roles";
@@ -33,8 +33,10 @@ export async function GET(request: NextRequest) {
       settings.markupPercent,
       client,
     );
+    const problemChanges = changes.filter(lineNeedsReprice);
+    const problemLines = problemChanges.map((item) => item.line);
     const fills = await suggestFills(
-      order.lines,
+      problemLines,
       store.suppliers,
       store.offers,
       bands,
@@ -42,7 +44,7 @@ export async function GET(request: NextRequest) {
       client,
     );
     return Response.json({
-      needsReprice: needsReprice(changes),
+      needsReprice: problemChanges.length > 0,
       changes: changes.map((item) => ({
         ...item,
         current: item.current

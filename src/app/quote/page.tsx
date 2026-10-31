@@ -472,7 +472,6 @@ function QuotePageInner() {
             </div>
           </div>
         ) : null}
-      </div>
 
       {!viewer.locked ? (
         <ClientCartBar clientId={quoteClientId} onClientId={setClientId} onSelectDraft={setOrderId} />

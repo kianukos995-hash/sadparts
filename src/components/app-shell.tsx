@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -62,7 +63,7 @@ const ALL_GROUPS = [
       { href: "/cart", label: "Корзина", icon: ShoppingCart },
       { href: "/orders", label: "Заказы", icon: ClipboardList },
       { href: "/clients", label: "Клиенты", icon: Users, roles: ["client"] as UserRole[] },
-      { href: "/settings", label: "Настройки", icon: Settings },
+      { href: "/settings", label: "Настройки", icon: Settings, roles: ["client"] as UserRole[] },
     ],
   },
   {
@@ -236,7 +237,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ProfileMenu />
           </div>
         </header>
-        <main className="flex-1 px-4 py-5 md:px-8 md:py-7">{children}</main>
+        <main className="min-w-0 flex-1 px-3 py-5 md:px-5 md:py-6">{children}</main>
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
@@ -288,18 +289,16 @@ function ProfileMenu() {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52">
-        <DropdownMenuLabel>
-          <p className="truncate text-sm text-foreground">{user?.fio || user?.name}</p>
-          <p className="truncate text-xs font-normal">{user?.email}</p>
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            <p className="truncate text-sm text-foreground">{user?.fio || user?.name}</p>
+            <p className="truncate text-xs font-normal">{user?.email}</p>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push("/profile")}>
           <UserRound />
           Профиль
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push("/settings")}>
-          <Settings />
-          Настройки
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={() => void logout()}>

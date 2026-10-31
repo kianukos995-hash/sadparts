@@ -4,9 +4,7 @@ import path from "node:path";
 import type { AccessKeyRecord, AccountStatus, KeyOwner, PriceView, PublicUser, UserRole } from "@/lib/types";
 import {
   DEMO_LOGIN_KEY,
-  DEMO_LOGIN_KEY_CLIENT_ID,
   DEMO_LOGIN_KEY_USER_ID,
-  EXAMPLE_ORG_ID,
   EXAMPLE_ORG_USER_ID,
 } from "@/lib/constants";
 import { keyedUserIdsFor, canEditAccessKey, visibleAccessKeys } from "@/lib/scope";
@@ -15,7 +13,6 @@ import {
   normalizeAccessKey,
   ownerFromProfile,
   ownerForRole,
-  ownerHasData,
 } from "@/lib/access-keys";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -223,357 +220,52 @@ function emptyAuth(): AuthFile {
         passwordHash: hashPassword("Admin12345"),
         createdAt: now,
       },
-      {
-        id: EXAMPLE_ORG_USER_ID,
-        email: "org@sadparts.local",
-        name: "Пример организации",
-        role: "organization",
-        status: "active",
-        passwordHash: hashPassword("Org12345"),
-        organizationId: EXAMPLE_ORG_ID,
-        issuedByUserId: "usr-admin",
-        createdAt: now,
-      },
-      {
-        id: "usr-manager",
-        email: "manager@sadparts.local",
-        name: "Менеджер организации",
-        role: "manager",
-        status: "active",
-        passwordHash: hashPassword("Manager12345"),
-        organizationId: EXAMPLE_ORG_ID,
-        issuedByUserId: EXAMPLE_ORG_USER_ID,
-        createdAt: now,
-      },
-      {
-        id: "usr-sto",
-        email: "sto@sadparts.local",
-        name: "СТО Север",
-        role: "client",
-        status: "active",
-        passwordHash: hashPassword("Client12345"),
-        clientId: "cli-sto",
-        issuedByUserId: "usr-admin",
-        createdAt: now,
-        lastLoginAt: now,
-        fio: "Иванов Сергей Петрович",
-        phone: "+7 495 120-40-18",
-        carMake: "Audi",
-        carModel: "A4",
-        vin: "WAUZZZ8K9BA123456",
-        plate: "А123АА777",
-        year: "2012",
-        color: "чёрный",
-      },
-      {
-        id: DEMO_LOGIN_KEY_USER_ID,
-        email: "keydemo@sadparts.local",
-        name: "Ключ-демо",
-        fio: "Клюева Дарья Игоревна",
-        phone: "+7 495 000-11-22",
-        role: "client",
-        status: "active",
-        passwordHash: hashPassword("KeyDemo12345"),
-        clientId: DEMO_LOGIN_KEY_CLIENT_ID,
-        issuedByUserId: "usr-admin",
-        createdAt: now,
-        carMake: "Kia",
-        carModel: "Rio",
-        vin: "XWEPH81ABD0001234",
-        plate: "К001КК777",
-        year: "2019",
-        color: "белый",
-      },
-      {
-        id: "usr-nova",
-        email: "nova@sadparts.local",
-        name: "ИП Новикова",
-        role: "client",
-        status: "pending_key",
-        passwordHash: hashPassword("Client12345"),
-        createdAt: now,
-      },
     ],
     sessions: [],
-    notices: [
-      {
-        id: crypto.randomUUID(),
-        at: now,
-        kind: "register",
-        title: "Тестовая заявка на ключ",
-        detail: "nova@sadparts.local подтвердила почту. Нужно выдать ключ, наценку и скидку.",
-        userId: "usr-nova",
-        read: false,
-      },
-    ],
-    mailbox: [
-      {
-        id: crypto.randomUUID(),
-        at: now,
-        to: "nova@sadparts.local",
-        subject: "Код регистрации SadParts",
-        body: "Тестовый аккаунт уже подтверждён. Для новых регистраций код придёт в это письмо и в админку.",
-      },
-    ],
+    notices: [],
+    mailbox: [],
     guests: [],
-    accessKeys: [
-      {
-        id: "key-org-demo",
-        key: "SP-ORG-DEMO1",
-        role: "organization",
-        status: "active",
-        issuedByUserId: "usr-admin",
-        issuedByRole: "admin",
-        organizationId: EXAMPLE_ORG_ID,
-        userId: EXAMPLE_ORG_USER_ID,
-        createdAt: now,
-        owner: {
-          name: "Пример организации",
-          fio: "Пример организации",
-          email: "org@sadparts.local",
-        },
-      },
-      {
-        id: "key-sto",
-        key: "SP-TEST-4812",
-        role: "client",
-        status: "active",
-        issuedByUserId: "usr-admin",
-        issuedByRole: "admin",
-        userId: "usr-sto",
-        clientId: "cli-sto",
-        createdAt: now,
-        markupPercent: 16,
-        discountPercent: 8,
-        owner: {
-          name: "СТО Север",
-          fio: "Иванов Сергей Петрович",
-          phone: "+7 495 120-40-18",
-          email: "sto@sadparts.local",
-          carMake: "Audi",
-          carModel: "A4",
-          vin: "WAUZZZ8K9BA123456",
-          plate: "А123АА777",
-          year: "2012",
-          color: "чёрный",
-        },
-      },
-      {
-        id: "key-manager",
-        key: "SP-MGR-DEMO1",
-        role: "manager",
-        status: "active",
-        issuedByUserId: EXAMPLE_ORG_USER_ID,
-        issuedByRole: "organization",
-        organizationId: EXAMPLE_ORG_ID,
-        userId: "usr-manager",
-        createdAt: now,
-        incomePercent: 5,
-        incomeFixed: 50,
-        shiftRate: 2500,
-        owner: {
-          name: "Менеджер организации",
-          email: "manager@sadparts.local",
-        },
-      },
-      {
-        id: "key-demo-login",
-        key: DEMO_LOGIN_KEY,
-        role: "client",
-        status: "active",
-        issuedByUserId: "usr-admin",
-        issuedByRole: "admin",
-        userId: DEMO_LOGIN_KEY_USER_ID,
-        clientId: DEMO_LOGIN_KEY_CLIENT_ID,
-        createdAt: now,
-        markupPercent: 16,
-        discountPercent: 5,
-        owner: {
-          name: "Ключ-демо",
-          fio: "Клюева Дарья Игоревна",
-          phone: "+7 495 000-11-22",
-          email: "keydemo@sadparts.local",
-          carMake: "Kia",
-          carModel: "Rio",
-          vin: "XWEPH81ABD0001234",
-          plate: "К001КК777",
-          year: "2019",
-          color: "белый",
-        },
-      },
-    ],
+    accessKeys: [],
   };
 }
 
+const DEMO_USER_IDS = new Set([
+  EXAMPLE_ORG_USER_ID,
+  "usr-manager",
+  "usr-sto",
+  DEMO_LOGIN_KEY_USER_ID,
+  "usr-nova",
+]);
+const DEMO_KEY_IDS = new Set(["key-org-demo", "key-sto", "key-manager", "key-demo-login"]);
+const DEMO_KEY_VALUES = new Set(["SP-ORG-DEMO1", "SP-TEST-4812", "SP-MGR-DEMO1", DEMO_LOGIN_KEY]);
+
 function migrateAuth(auth: AuthFile): { next: AuthFile; changed: boolean } {
   let changed = false;
-  const users = [...auth.users];
-  if (!users.some((item) => item.id === EXAMPLE_ORG_USER_ID)) {
-    const seed = emptyAuth();
-    const extra = seed.users.find((item) => item.id === EXAMPLE_ORG_USER_ID);
-    if (extra) {
-      users.push(extra);
-      changed = true;
-    }
-  }
-  const manager = users.find((item) => item.id === "usr-manager");
-  if (manager) {
-    if (!manager.organizationId) {
-      manager.organizationId = EXAMPLE_ORG_ID;
-      changed = true;
-    }
-    if (!manager.issuedByUserId) {
-      manager.issuedByUserId = EXAMPLE_ORG_USER_ID;
-      changed = true;
-    }
-  }
-  const sto = users.find((item) => item.id === "usr-sto");
-  if (sto && !sto.issuedByUserId) {
-    sto.issuedByUserId = "usr-admin";
+  let users = [...auth.users];
+  if (!users.some((item) => item.id === "usr-admin" || item.role === "admin")) {
+    users.push(...emptyAuth().users);
     changed = true;
   }
-  if (!users.some((item) => item.id === DEMO_LOGIN_KEY_USER_ID)) {
-    const seed = emptyAuth();
-    const extra = seed.users.find((item) => item.id === DEMO_LOGIN_KEY_USER_ID);
-    if (extra) {
-      users.push(extra);
-      changed = true;
-    }
-  }
-  const keyDemo = users.find((item) => item.id === DEMO_LOGIN_KEY_USER_ID);
-  if (keyDemo) {
-    if (keyDemo.role !== "client") {
-      keyDemo.role = "client";
-      changed = true;
-    }
-    if (keyDemo.clientId !== DEMO_LOGIN_KEY_CLIENT_ID) {
-      keyDemo.clientId = DEMO_LOGIN_KEY_CLIENT_ID;
-      changed = true;
-    }
-    if (keyDemo.status !== "active") {
-      keyDemo.status = "active";
-      changed = true;
-    }
-  }
-  const org = users.find((item) => item.id === EXAMPLE_ORG_USER_ID);
-  if (org) {
-    if (org.role !== "organization") {
-      org.role = "organization";
-      changed = true;
-    }
-    if (org.organizationId !== EXAMPLE_ORG_ID) {
-      org.organizationId = EXAMPLE_ORG_ID;
-      changed = true;
-    }
-    if (!org.issuedByUserId) {
-      org.issuedByUserId = "usr-admin";
-      changed = true;
-    }
-  }
-  const keys = Array.isArray(auth.accessKeys) ? [...auth.accessKeys] : [];
-  if (!Array.isArray(auth.accessKeys)) changed = true;
-  const needed = [
-    {
-      id: "key-org-demo",
-      key: "SP-ORG-DEMO1",
-      role: "organization" as const,
-      status: "active" as const,
-      issuedByUserId: "usr-admin",
-      issuedByRole: "admin" as const,
-      organizationId: EXAMPLE_ORG_ID,
-      userId: EXAMPLE_ORG_USER_ID,
-      createdAt: org?.createdAt || new Date().toISOString(),
-      owner: {
-        name: "Пример организации",
-        fio: "Пример организации",
-        email: "org@sadparts.local",
-      },
-    },
-    {
-      id: "key-sto",
-      key: "SP-TEST-4812",
-      role: "client" as const,
-      status: "active" as const,
-      issuedByUserId: "usr-admin",
-      issuedByRole: "admin" as const,
-      userId: "usr-sto",
-      clientId: "cli-sto",
-      createdAt: sto?.createdAt || new Date().toISOString(),
-      markupPercent: 16,
-      discountPercent: 8,
-      owner: {
-        name: "СТО Север",
-        fio: "Иванов Сергей Петрович",
-        phone: "+7 495 120-40-18",
-        email: "sto@sadparts.local",
-        carMake: "Audi",
-        carModel: "A4",
-        vin: "WAUZZZ8K9BA123456",
-        plate: "А123АА777",
-        year: "2012",
-        color: "чёрный",
-      },
-    },
-    {
-      id: "key-manager",
-      key: "SP-MGR-DEMO1",
-      role: "manager" as const,
-      status: "active" as const,
-      issuedByUserId: EXAMPLE_ORG_USER_ID,
-      issuedByRole: "organization" as const,
-      organizationId: EXAMPLE_ORG_ID,
-      userId: "usr-manager",
-      createdAt: manager?.createdAt || new Date().toISOString(),
-      incomePercent: 5,
-      incomeFixed: 50,
-      shiftRate: 2500,
-      owner: {
-        name: "Менеджер организации",
-        email: "manager@sadparts.local",
-      },
-    },
-    {
-      id: "key-demo-login",
-      key: DEMO_LOGIN_KEY,
-      role: "client" as const,
-      status: "active" as const,
-      issuedByUserId: "usr-admin",
-      issuedByRole: "admin" as const,
-      userId: DEMO_LOGIN_KEY_USER_ID,
-      clientId: DEMO_LOGIN_KEY_CLIENT_ID,
-      createdAt: keyDemo?.createdAt || new Date().toISOString(),
-      markupPercent: 16,
-      discountPercent: 5,
-      owner: {
-        name: "Ключ-демо",
-        fio: "Клюева Дарья Игоревна",
-        phone: "+7 495 000-11-22",
-        email: "keydemo@sadparts.local",
-        carMake: "Kia",
-        carModel: "Rio",
-        vin: "XWEPH81ABD0001234",
-        plate: "К001КК777",
-        year: "2019",
-        color: "белый",
-      },
-    },
-  ];
-  for (const extra of needed) {
-    const found = keys.find((item) => item.id === extra.id || item.key === extra.key);
-    if (!found) {
-      keys.push(extra);
-      changed = true;
-    } else if (!ownerHasData(found.owner) && extra.owner) {
-      found.owner = extra.owner;
-      changed = true;
-    }
-  }
+  const beforeUsers = users.length;
+  users = users.filter((item) => !DEMO_USER_IDS.has(item.id));
+  if (users.length !== beforeUsers) changed = true;
+
+  const keys = (Array.isArray(auth.accessKeys) ? auth.accessKeys : []).filter(
+    (item) => !DEMO_KEY_IDS.has(item.id) && !DEMO_KEY_VALUES.has(item.key),
+  );
+  if (!Array.isArray(auth.accessKeys) || keys.length !== (auth.accessKeys?.length ?? 0)) changed = true;
+
+  const notices = (auth.notices ?? []).filter((item) => item.userId !== "usr-nova");
+  if (notices.length !== (auth.notices?.length ?? 0)) changed = true;
+  const mailbox = (auth.mailbox ?? []).filter((item) => item.to !== "nova@sadparts.local");
+  if (mailbox.length !== (auth.mailbox?.length ?? 0)) changed = true;
+
   return {
     next: {
       users,
-      sessions: auth.sessions ?? [],
-      notices: auth.notices ?? [],
-      mailbox: auth.mailbox ?? [],
+      sessions: (auth.sessions ?? []).filter((item) => !DEMO_USER_IDS.has(item.userId)),
+      notices,
+      mailbox,
       guests: Array.isArray(auth.guests) ? auth.guests : [],
       accessKeys: keys,
     },

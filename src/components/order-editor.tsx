@@ -75,7 +75,7 @@ export function OrderEditor({
     order.status === "draft" ? `Черновик ${order.number}` : `Заказ ${order.number}`;
 
   return (
-    <Card>
+    <Card className="min-w-0 w-full overflow-visible">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription className="flex flex-wrap items-center gap-2">
@@ -87,21 +87,21 @@ export function OrderEditor({
           ) : null}
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4">
+      <CardContent className="grid min-w-0 gap-4">
         {order.status === "draft" || order.status === "assembled" ? (
           <RepriceBanner orderId={order.id} clientId={order.clientId} />
         ) : null}
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(14rem,1.4fr)_minmax(11rem,0.7fr)_minmax(8rem,0.5fr)]">
           {viewer.locked ? (
-            <div className="grid gap-1 text-sm">
+            <div className="grid min-w-0 gap-1 text-sm">
               <p className="text-muted-foreground">Клиент</p>
-              <p className="text-lg font-semibold">{client?.name || "Гость"}</p>
+              <p className="truncate text-lg font-semibold">{client?.name || "Гость"}</p>
             </div>
           ) : (
-          <label className="grid gap-1.5">
+          <label className="grid min-w-0 gap-1.5">
             <Label>Клиент</Label>
             <select
-              className="h-9 rounded-lg border bg-transparent px-3 text-sm"
+              className="h-9 w-full min-w-0 rounded-lg border bg-transparent px-3 text-sm"
               value={order.clientId}
               onChange={(event) => {
                 const id = event.target.value;
@@ -123,27 +123,32 @@ export function OrderEditor({
           </label>
           )}
           {viewer.locked ? null : (
-          <label className="grid gap-1.5">
+          <label className="grid min-w-0 gap-1.5">
             <Label>Наценка, %</Label>
             <Input
               type="number"
               min={0}
-              placeholder="по коридорам"
+              inputMode="decimal"
+              aria-describedby="order-markup-hint"
+              className="w-full min-w-0"
               value={markupOverride}
               onChange={(event) => setMarkupOverride(event.target.value)}
               onBlur={() => {
                 if (!useBands) void persist({ ...order, markupPercent: markup ?? 0 });
               }}
             />
+            <p id="order-markup-hint" className="text-[11px] leading-snug text-muted-foreground">
+              {useBands ? "по коридорам" : "ручная наценка"}
+            </p>
           </label>
           )}
-          <div className="grid gap-1 text-sm">
+          <div className="grid min-w-0 gap-1 text-sm">
             <p className="text-muted-foreground">Скидка клиента</p>
             <p className="text-lg font-semibold">{client?.discountPercent ?? 0}%</p>
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <Field
             label="Автомобиль"
             value={order.car ?? ""}
@@ -176,20 +181,23 @@ export function OrderEditor({
             Позиций нет. Откройте проценку и нажмите «В заказ».
           </p>
         ) : (
-          <Table>
+          <div className="min-w-0 w-full overflow-x-auto rounded-lg border">
+          <Table className="w-full min-w-[56rem] table-auto">
             <TableHeader>
               <TableRow>
-                <TableHead>Артикул</TableHead>
-                <TableHead className="hidden md:table-cell">OEM</TableHead>
-                {viewer.locked ? null : <TableHead>Поставщик</TableHead>}
-                <TableHead className="hidden lg:table-cell">{viewer.locked ? "Откуда" : "Откуда"}</TableHead>
-                <TableHead className="text-right">Кол-во</TableHead>
+                <TableHead className="min-w-[12rem] whitespace-normal">Артикул</TableHead>
+                <TableHead className="min-w-[7rem] whitespace-normal">OEM</TableHead>
+                {viewer.locked ? null : (
+                  <TableHead className="min-w-[8rem] whitespace-normal">Поставщик</TableHead>
+                )}
+                <TableHead className="min-w-[9rem] whitespace-normal">Откуда</TableHead>
+                <TableHead className="w-24 min-w-[5.5rem] whitespace-nowrap text-right">Кол-во</TableHead>
                 {viewer.showCost ? (
-                  <TableHead className="hidden text-right sm:table-cell">Закуп</TableHead>
+                  <TableHead className="min-w-[6.5rem] whitespace-nowrap text-right">Закуп</TableHead>
                 ) : null}
-                <TableHead className="text-right">Цена</TableHead>
-                <TableHead className="hidden text-right lg:table-cell">До Москвы</TableHead>
-                <TableHead />
+                <TableHead className="min-w-[10rem] whitespace-normal text-right">Цена</TableHead>
+                <TableHead className="min-w-[6.5rem] whitespace-nowrap text-right">До Москвы</TableHead>
+                <TableHead className="w-10 min-w-10" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -208,26 +216,28 @@ export function OrderEditor({
                     key={line.id}
                     className={problemSkus.has(line.sku.replace(/\s+/g, "").toUpperCase()) ? "bg-amber-50" : undefined}
                   >
-                    <TableCell>
-                      <p className={cn("font-mono text-xs", problemSkus.has(line.sku.replace(/\s+/g, "").toUpperCase()) && "font-semibold text-amber-900")}>{line.sku}</p>
-                      <p className="text-sm">
+                    <TableCell className="min-w-[12rem] whitespace-normal align-top">
+                      <p className={cn("break-all font-mono text-xs", problemSkus.has(line.sku.replace(/\s+/g, "").toUpperCase()) && "font-semibold text-amber-900")}>{line.sku}</p>
+                      <p className="text-sm leading-snug wrap-break-word">
                         {line.brand} · {line.name}
                       </p>
                     </TableCell>
-                    <TableCell className="hidden font-mono text-xs md:table-cell">
+                    <TableCell className="min-w-[7rem] whitespace-normal font-mono text-xs align-top">
                       {line.oem || "—"}
                     </TableCell>
                     {viewer.locked ? null : (
-                    <TableCell>{names.get(line.supplierId) ?? "—"}</TableCell>
+                    <TableCell className="min-w-[8rem] whitespace-normal align-top">
+                      {names.get(line.supplierId) ?? "—"}
+                    </TableCell>
                     )}
-                    <TableCell className="hidden lg:table-cell">
+                    <TableCell className="min-w-[9rem] whitespace-normal align-top">
                       {viewer.locked ? (
                         <p className="text-xs text-muted-foreground">
                           {(line.fulfillFrom ?? "supplier") === "own" ? "свой склад" : "поставка"}
                         </p>
                       ) : (
                         <select
-                          className="h-8 max-w-40 rounded-lg border bg-transparent px-2 text-xs"
+                          className="h-8 w-full max-w-[11rem] rounded-lg border bg-transparent px-2 text-xs"
                           value={line.fulfillFrom ?? "supplier"}
                           onChange={(event) => {
                             const fulfillFrom = event.target.value as FulfillFrom;
@@ -251,9 +261,9 @@ export function OrderEditor({
                         <p className="text-[11px] text-muted-foreground">у поставщика</p>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="w-24 min-w-[5.5rem] whitespace-nowrap text-right align-top">
                       <Input
-                        className="ml-auto h-8 w-20 text-right"
+                        className="ml-auto h-8 w-16 shrink-0 text-right sm:w-20"
                         type="number"
                         min={1}
                         value={line.qty}
@@ -269,12 +279,12 @@ export function OrderEditor({
                       />
                     </TableCell>
                     {viewer.showCost ? (
-                      <TableCell className="hidden text-right sm:table-cell">
+                      <TableCell className="min-w-[6.5rem] whitespace-nowrap text-right align-top">
                         {formatMoney(line.buyPrice, line.currency)}
                       </TableCell>
                     ) : null}
-                    <TableCell className="text-right font-medium">
-                      {formatMoney(sell, line.currency)}
+                    <TableCell className="min-w-[10rem] whitespace-normal text-right align-top font-medium">
+                      <p className="whitespace-nowrap">{formatMoney(sell, line.currency)}</p>
                       {viewer.locked ? null : (
                       <PriceFormula
                         breakdown={breakdown}
@@ -283,7 +293,7 @@ export function OrderEditor({
                         view={viewer.view}
                       />
                       )}
-                      <p className="text-[11px] font-normal text-muted-foreground">
+                      <p className="text-[11px] font-normal whitespace-nowrap text-muted-foreground">
                         × {line.qty} ={" "}
                         {formatMoney(
                           (pricedLine?.sum ?? breakdown.sell * line.qty),
@@ -291,13 +301,13 @@ export function OrderEditor({
                         )}
                       </p>
                     </TableCell>
-                    <TableCell className="hidden text-right lg:table-cell">
+                    <TableCell className="min-w-[6.5rem] whitespace-nowrap text-right align-top">
                       {formatDays(line.deliveryDays)}
                       {line.warehouse && !viewer.locked ? (
-                        <p className="text-[11px] text-muted-foreground">{line.warehouse}</p>
+                        <p className="text-[11px] whitespace-normal text-muted-foreground">{line.warehouse}</p>
                       ) : null}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="w-10 min-w-10 text-right align-top">
                       <Button
                         variant="ghost"
                         size="icon-sm"
@@ -316,6 +326,7 @@ export function OrderEditor({
               })}
             </TableBody>
           </Table>
+          </div>
         )}
 
         <label className="grid gap-1.5">
@@ -409,9 +420,9 @@ function Field({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="grid gap-1.5">
+    <label className="grid min-w-0 gap-1.5">
       <Label>{label}</Label>
-      <Input value={value} onChange={(event) => onChange(event.target.value)} />
+      <Input className="w-full min-w-0" value={value} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
 }

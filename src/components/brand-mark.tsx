@@ -15,25 +15,26 @@ export function BrandMark({
   brand,
   size = "sm",
   onOpen,
+  as = "button",
 }: {
   brand: string;
   size?: "sm" | "md";
+  /** Use `span` when nested inside another button/link to avoid invalid HTML. */
+  as?: "button" | "span";
   onOpen?: (profile: BrandProfile) => void;
 }) {
   const profile = resolveBrand(brand);
   const logo = brandLogoUrl(profile);
   const [failed, setFailed] = useState(false);
   const box = size === "md" ? "size-10 text-xs" : "size-7 text-[10px]";
-  return (
-    <button
-      type="button"
-      title={`${profile.name}: ${profile.country}`}
-      onClick={(event) => {
-        event.stopPropagation();
-        onOpen?.(profile);
-      }}
-      className="inline-flex max-w-full items-center gap-1.5 rounded-md text-left hover:bg-muted/60"
-    >
+  const interactive = Boolean(onOpen);
+  const className = cn(
+    "inline-flex max-w-full items-center gap-1.5 rounded-md text-left",
+    interactive && "hover:bg-muted/60",
+  );
+  const title = `${profile.name}: ${profile.country}`;
+  const content = (
+    <>
       <span
         className={cn(
           "relative flex shrink-0 items-center justify-center overflow-hidden rounded-md font-bold text-white",
@@ -54,6 +55,38 @@ export function BrandMark({
         )}
       </span>
       <span className="truncate text-sm font-medium">{brand}</span>
+    </>
+  );
+
+  if (as === "span") {
+    // Non-button host for nested contexts (button>button / a>button). Click still works;
+    // prefer a real <button> when BrandMark is not inside another interactive.
+    return (
+      <span
+        title={title}
+        onClick={(event) => {
+          if (!interactive) return;
+          event.stopPropagation();
+          onOpen?.(profile);
+        }}
+        className={className}
+      >
+        {content}
+      </span>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      title={title}
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpen?.(profile);
+      }}
+      className={className}
+    >
+      {content}
     </button>
   );
 }
@@ -73,7 +106,7 @@ export function BrandDialog({
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <BrandMark brand={profile.name} size="md" />
+                <BrandMark brand={profile.name} size="md" as="span" />
               </DialogTitle>
               <DialogDescription>
                 {profile.country} · на рынке с {profile.founded}

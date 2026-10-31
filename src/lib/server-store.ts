@@ -1,11 +1,10 @@
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DEMO_KEYS, EXAMPLE_ORG_ID, ROSSKO_API_BASE, STORE_VERSION, DEMO_LOGIN_KEY } from "@/lib/constants";
+import { DEMO_KEYS, EXAMPLE_ORG_ID, ROSSKO_API_BASE, STORE_VERSION } from "@/lib/constants";
 import { mergeCrosses } from "@/lib/cross-catalog";
 import type { OfferPatch } from "@/lib/offer-patches";
-import { normalizeSku } from "@/lib/format";
 import { removeCatalog } from "@/lib/file-catalog";
-import { CORE_PARTS } from "@/lib/mock-parts";
-import { createInitialStore, DEFAULT_CLIENTS, DEFAULT_ORGANIZATIONS } from "@/lib/seed";
+import { createInitialStore, DEFAULT_ORGANIZATIONS } from "@/lib/seed";
 import { DEFAULT_PRICE_BANDS, sanitizeBands } from "@/lib/price-bands";
 import { applyOrgCapsToClient, applyOrgCapsToClients, applyOrgCapsToOrg } from "@/lib/org-policy";
 import { defaultGuestBands } from "@/lib/roles";
@@ -47,10 +46,22 @@ import type {
 import { DEFAULT_COLUMN_MAP } from "@/lib/types";
 import { PINNED_PRICE_MAILBOX, overlayMailboxSettings } from "@/lib/price-mailbox";
 import { attachPresetMeta } from "@/lib/supplier-presets";
-import { expandDemoWarehouseOffers, mergeDemoRepriceOrders } from "@/lib/demo-warehouses";
+import { prisma } from "@/lib/db";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
+
+let cachedSettings: AppSettings | null = null;
+let settingsFileLastModified = 0;
+
+async function getFileLastModified(filePath: string): Promise<number> {
+  try {
+    const info = await stat(filePath);
+    return info.mtimeMs;
+  } catch {
+    return 0;
+  }
+}
 
 export const EMPTY_SETTINGS: AppSettings = {
   telegramToken: "",
@@ -109,7 +120,7 @@ function isStore(value: unknown): value is StoreSnapshot {
 function migrateStore(store: StoreSnapshot): StoreSnapshot {
   const from = store.version ?? 0;
   let organizations = Array.isArray(store.organizations) ? store.organizations : [];
-  if (from < 8 && !organizations.some((item) => item.id === EXAMPLE_ORG_ID)) {
+  if (from < 8 && DEFAULT_ORGANIZATIONS.length && !organizations.some((item) => item.id === EXAMPLE_ORG_ID)) {
     organizations = [...DEFAULT_ORGANIZATIONS, ...organizations];
   }
   organizations = organizations.map((org) => ({
@@ -126,7 +137,7 @@ function migrateStore(store: StoreSnapshot): StoreSnapshot {
       from < 10 && ownerRole === "admin" && !Array.isArray(supplier.sharedWithOrgIds);
     return attachPresetMeta({
       ...supplier,
-      apiKey2: supplier.apiKey2 ?? (rossko ? DEMO_KEYS.rossko2 : ""),
+      apiKey2: supplier.apiKey2 ?? "",
       adapter: rossko ? "rossko" : supplier.adapter,
       apiUrl: rossko ? ROSSKO_API_BASE : supplier.apiUrl,
       deliveryDaysMoscow: supplier.deliveryDaysMoscow ?? fallback?.days ?? 2,
@@ -143,11 +154,7 @@ function migrateStore(store: StoreSnapshot): StoreSnapshot {
     });
   });
   const supplierDays = new Map(suppliers.map((item) => [item.id, item.deliveryDaysMoscow]));
-  const demoPhotos = new Map(
-    CORE_PARTS.filter((part) => part.image).map((part) => [normalizeSku(part.sku), part.image!]),
-  );
   let offers: Offer[] = store.offers.map((offer) => {
-    const demoPhoto = demoPhotos.get(normalizeSku(offer.sku.split("@")[0] ?? offer.sku));
     return {
       ...offer,
       displayName: offer.displayName ?? "",
@@ -155,104 +162,24 @@ function migrateStore(store: StoreSnapshot): StoreSnapshot {
       deliveryDays: Number.isFinite(offer.deliveryDays)
         ? offer.deliveryDays
         : supplierDays.get(offer.supplierId) || 2,
-      images: offer.images?.length ? offer.images : demoPhoto ? [demoPhoto] : offer.images,
+      images: offer.images,
     };
   });
-  if (from < 16) {
-    offers = expandDemoWarehouseOffers(offers).offers;
-  }
   const moneyMovements = Array.isArray(store.moneyMovements)
     ? store.moneyMovements.map(normalizeMovement)
     : [];
   const supplierBills = Array.isArray(store.supplierBills)
     ? store.supplierBills.map(normalizeBill)
     : [];
-  const orders = mergeDemoRepriceOrders(dedupeOrders(Array.isArray(store.orders) ? store.orders : []));
-  let clients = Array.isArray(store.clients) ? store.clients : DEFAULT_CLIENTS;
-  if (!clients.some((item) => item.id === "cli-guest")) {
-    clients = [
-      ...clients,
-      {
-        id: "cli-guest",
-        name: "Гость",
-        phone: "",
-        inn: "",
-        email: "guest@sadparts.local",
-        discountPercent: 0,
-        priceView: "clean",
-        accountStatus: "active",
-        notes: "Гостевой вход: рыночная наценка без скидки.",
-        createdAt: "2026-03-01T09:00:00.000Z",
-      },
-    ];
-  }
-  if (!clients.some((item) => item.id === "cli-key-demo")) {
-    const demo = DEFAULT_CLIENTS.find((item) => item.id === "cli-key-demo");
-    if (demo) clients = [...clients, demo];
-  }
-  clients = clients.map((client) => {
-    if (client.id === "cli-sto") {
-      return {
-        ...client,
-        email: client.email || "sto@sadparts.local",
-        accessKey: client.accessKey || "SP-TEST-4812",
-        markupPercent: client.markupPercent ?? 16,
-        accountStatus: "active",
-        priceView: client.priceView ?? "clean",
-        ownerUserId: client.ownerUserId || "usr-sto",
-        issuedByUserId: client.issuedByUserId || "usr-admin",
-        fio: client.fio || client.name,
-      };
-    }
-    if (client.id === "cli-key-demo") {
-      return {
-        ...client,
-        email: client.email || "keydemo@sadparts.local",
-        accessKey: client.accessKey || DEMO_LOGIN_KEY,
-        markupPercent: client.markupPercent ?? 16,
-        discountPercent: client.discountPercent ?? 5,
-        accountStatus: "active",
-        priceView: client.priceView ?? "clean",
-        ownerUserId: client.ownerUserId || "usr-key-demo",
-        issuedByUserId: client.issuedByUserId || "usr-admin",
-        fio: client.fio || client.name,
-      };
-    }
-    if (client.id === "cli-cash" || client.id === "cli-opt" || client.id === "cli-guest") {
-      return {
-        ...client,
-        ownerUserId: client.ownerUserId || "usr-admin",
-        issuedByUserId: client.issuedByUserId || "usr-admin",
-      };
-    }
-    return {
-      ...client,
-      ownerUserId: client.ownerUserId,
-      issuedByUserId: client.issuedByUserId,
-    };
-  });
-  let managerMemberships = Array.isArray(store.managerMemberships) ? store.managerMemberships : [];
-  if (
-    from < 10 &&
-    organizations.some((item) => item.id === EXAMPLE_ORG_ID) &&
-    !managerMemberships.some((item) => item.userId === "usr-manager")
-  ) {
-    const now = new Date().toISOString();
-    managerMemberships = [
-      {
-        id: "mem-usr-manager",
-        userId: "usr-manager",
-        organizationId: EXAMPLE_ORG_ID,
-        incomePercent: 5,
-        incomeFixed: 50,
-        shiftRate: 2500,
-        createdAt: now,
-        updatedAt: now,
-      },
-      ...managerMemberships,
-    ];
-  }
-  return {
+  const orders = dedupeOrders(Array.isArray(store.orders) ? store.orders : []);
+  let clients = Array.isArray(store.clients) ? store.clients : [];
+  clients = clients.map((client) => ({
+    ...client,
+    ownerUserId: client.ownerUserId,
+    issuedByUserId: client.issuedByUserId,
+  }));
+  const managerMemberships = Array.isArray(store.managerMemberships) ? store.managerMemberships : [];
+  const next: StoreSnapshot = {
     ...store,
     version: STORE_VERSION,
     suppliers,
@@ -269,6 +196,42 @@ function migrateStore(store: StoreSnapshot): StoreSnapshot {
     scheduleDays: Array.isArray(store.scheduleDays) ? store.scheduleDays : [],
     scheduleArchives: Array.isArray(store.scheduleArchives) ? store.scheduleArchives : [],
     supplierRequests: Array.isArray(store.supplierRequests) ? store.supplierRequests : [],
+  };
+  return from < 17 ? stripDemoSnapshot(next) : next;
+}
+
+const DEMO_SUPPLIER_IDS = new Set(["sup-rossko", "sup-autopiter", "sup-exist", "sup-file"]);
+const DEMO_CLIENT_IDS = new Set(["cli-cash", "cli-sto", "cli-key-demo", "cli-opt", "cli-guest"]);
+const DEMO_ORDER_IDS = new Set(["ord-reprice-sto", "ord-reprice-org", "ord-reprice-mgr"]);
+const DEMO_KEY_VALUES = new Set<string>(Object.values(DEMO_KEYS));
+
+function isDemoSupplier(supplier: Supplier) {
+  if (DEMO_SUPPLIER_IDS.has(supplier.id) || supplier.id.startsWith("sup-test")) return true;
+  if (supplier.adapter === "demo" || Boolean(supplier.demoSlug)) return true;
+  if (supplier.apiUrl?.includes("/api/mock-suppliers")) return true;
+  if (DEMO_KEY_VALUES.has(supplier.apiKey) || DEMO_KEY_VALUES.has(supplier.apiKey2)) return true;
+  return false;
+}
+
+function stripDemoSnapshot(store: StoreSnapshot): StoreSnapshot {
+  const suppliers = store.suppliers.filter((item) => !isDemoSupplier(item));
+  const keepSupplier = new Set(suppliers.map((item) => item.id));
+  const organizations = store.organizations.filter((item) => item.id !== EXAMPLE_ORG_ID);
+  const clients = store.clients.filter((item) => !DEMO_CLIENT_IDS.has(item.id));
+  const offers = store.offers.filter((item) => keepSupplier.has(item.supplierId));
+  const orders = store.orders.filter(
+    (item) => !DEMO_ORDER_IDS.has(item.id) && !item.comment?.startsWith("Демо:"),
+  );
+  return {
+    ...store,
+    suppliers,
+    organizations,
+    clients,
+    offers,
+    orders,
+    logs: store.logs.filter((item) => keepSupplier.has(item.supplierId) && !item.id.startsWith("log-seed-")),
+    managerMemberships: store.managerMemberships.filter((item) => item.userId !== "usr-manager"),
+    supplierRequests: (store.supplierRequests ?? []).filter((item) => keepSupplier.has(item.supplierId)),
   };
 }
 
@@ -354,8 +317,6 @@ function nextUniqueNumber(orders: Order[], used: Set<string>) {
   }
   return value;
 }
-
-import { prisma } from "@/lib/db";
 
 async function readStoreFile(): Promise<StoreSnapshot> {
   const record = await prisma.storeData.findUnique({
