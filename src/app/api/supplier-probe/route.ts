@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { fail, requireUser } from "@/lib/session";
 import { readStore, upsertSupplier } from "@/lib/server-store";
 import { canEditSupplier, supplierVisibleTo } from "@/lib/suppliers-scope";
+import { ensureAutoeuroDelivery, isAutoeuroSupplier } from "@/lib/autoeuro";
 import { probeSupplier } from "@/lib/supplier-probe";
 import { ensureRosskoDelivery, isRosskoSupplier } from "@/lib/rossko";
 
@@ -48,6 +49,20 @@ export async function POST(request: NextRequest) {
         ready.rosskoDeliveryId !== supplier.rosskoDeliveryId ||
         ready.rosskoAddressId !== supplier.rosskoAddressId ||
         ready.apiUrl !== supplier.apiUrl
+      ) {
+        await upsertSupplier(ready);
+      }
+    } catch {
+      // probe already succeeded; persist is best-effort
+    }
+  }
+  if (result.ok && isAutoeuroSupplier(supplier)) {
+    try {
+      const ready = await ensureAutoeuroDelivery(supplier);
+      if (
+        ready.deliveryKey !== supplier.deliveryKey ||
+        ready.apiUrl !== supplier.apiUrl ||
+        ready.adapter !== supplier.adapter
       ) {
         await upsertSupplier(ready);
       }

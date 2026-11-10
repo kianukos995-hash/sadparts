@@ -1,7 +1,7 @@
 export type SupplierSource = "api" | "file" | "url" | "paste" | "manual" | "email";
 export type ImportMode = "replace" | "merge";
 export type AuthMode = "bearer" | "header" | "query";
-export type AdapterKind = "generic" | "demo" | "rossko";
+export type AdapterKind = "generic" | "demo" | "rossko" | "autoeuro";
 export type SupplierApiKind =
   | "file"
   | "email"
@@ -10,7 +10,8 @@ export type SupplierApiKind =
   | "header"
   | "query"
   | "two-key"
-  | "rossko-soap";
+  | "rossko-soap"
+  | "autoeuro-json";
 export type SyncStatus = "ok" | "error";
 export type OrderStatus = "draft" | "assembled" | "sent";
 export type PaymentMethod = "cash" | "card" | "cashless";
@@ -113,6 +114,10 @@ export interface Supplier {
   catalogCount?: number;
   rosskoDeliveryId?: string;
   rosskoAddressId?: string;
+  /** АвтоЕвро delivery_key из get_deliveries (нужен для search_items). */
+  deliveryKey?: string;
+  /** АвтоЕвро payer_key из get_payers (для create_order). */
+  payerKey?: string;
   ownerRole?: SupplierOwnerRole;
   ownerId?: string;
   lockedByAdmin?: boolean;

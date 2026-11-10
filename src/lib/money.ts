@@ -242,7 +242,12 @@ export function syncOrderPaidAmounts(orders: Order[], movements: MoneyMovement[]
 }
 
 export function isApiSupplier(supplier: Pick<Supplier, "source" | "adapter">) {
-  return supplier.source === "api" || supplier.adapter === "rossko" || supplier.adapter === "demo";
+  return (
+    supplier.source === "api" ||
+    supplier.adapter === "rossko" ||
+    supplier.adapter === "autoeuro" ||
+    supplier.adapter === "demo"
+  );
 }
 
 export function isFileSupplier(supplier: Pick<Supplier, "source" | "catalogCount">) {

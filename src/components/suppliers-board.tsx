@@ -28,6 +28,9 @@ import type { Supplier, SupplierSource } from "@/lib/types";
 import { canDeleteSupplier, canEditSupplier, isAdminOwnedSupplier } from "@/lib/suppliers-scope";
 
 function keySummary(supplier: Supplier) {
+  if (supplier.adapter === "autoeuro") {
+    return `key ${maskKey(supplier.apiKey)}`;
+  }
   if (supplier.adapter === "rossko") {
     return `KEY1 ${maskKey(supplier.apiKey)} · KEY2 ${maskKey(supplier.apiKey2)}`;
   }
@@ -96,7 +99,7 @@ export function SuppliersBoard({ kind }: { kind: "file" | "api" }) {
       toast.error("Поставщика закрепил администратор");
       return;
     }
-    if (supplier.adapter === "rossko") {
+    if (supplier.adapter === "rossko" || supplier.adapter === "autoeuro") {
       setSyncingId(supplier.id);
       try {
         const response = await fetch("/api/supplier-probe", {
@@ -105,10 +108,16 @@ export function SuppliersBoard({ kind }: { kind: "file" | "api" }) {
           body: JSON.stringify({ supplierId: supplier.id }),
         });
         const data = (await response.json()) as { ok?: boolean; message?: string; error?: string };
-        if (!response.ok || !data.ok) throw new Error(data.message || data.error || "Ключи Росско не приняты");
-        toast.success(data.message || "Live OK: KEY1/KEY2");
+        if (!response.ok || !data.ok) {
+          throw new Error(
+            data.message ||
+              data.error ||
+              (supplier.adapter === "autoeuro" ? "Ключ АвтоЕвро не принят" : "Ключи Росско не приняты"),
+          );
+        }
+        toast.success(data.message || "Live OK");
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Ошибка Росско");
+        toast.error(err instanceof Error ? err.message : "Ошибка проверки");
       } finally {
         setSyncingId(null);
       }

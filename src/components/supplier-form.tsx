@@ -22,7 +22,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { KeyField } from "@/components/key-field";
 import { SupplierLogo } from "@/components/supplier-logo";
-import { AUTH_MODE_LABELS, ADAPTER_LABELS, FIELD_LABELS, ROSSKO_API_BASE } from "@/lib/constants";
+import {
+  AUTH_MODE_LABELS,
+  ADAPTER_LABELS,
+  AUTOEURO_API_BASE,
+  FIELD_LABELS,
+  ROSSKO_API_BASE,
+} from "@/lib/constants";
 import {
   ALL_PRESETS,
   API_KIND_HINTS,
@@ -122,10 +128,11 @@ function SupplierFormFields({
   }
 
   const rossko = draft.adapter === "rossko" || draft.apiKind === "rossko-soap";
+  const autoeuro = draft.adapter === "autoeuro" || draft.apiKind === "autoeuro-json";
   const fileOnly = draft.source === "file" || draft.source === "email" || draft.apiKind === "file" || draft.apiKind === "email";
   const canSave =
     draft.name.trim().length > 1 &&
-    (fileOnly || rossko || Boolean(draft.apiUrl.trim()));
+    (fileOnly || rossko || autoeuro || Boolean(draft.apiUrl.trim()));
 
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -181,7 +188,8 @@ function SupplierFormFields({
     );
   }
 
-  const kind = (draft.apiKind || (rossko ? "rossko-soap" : fileOnly ? "file" : "generic-json")) as SupplierApiKind;
+  const kind = (draft.apiKind ||
+    (rossko ? "rossko-soap" : autoeuro ? "autoeuro-json" : fileOnly ? "file" : "generic-json")) as SupplierApiKind;
 
   return (
     <>
@@ -287,11 +295,39 @@ function SupplierFormFields({
                 setDraft((prev) => ({
                   ...prev,
                   apiKind,
-                  adapter: apiKind === "rossko-soap" ? "rossko" : prev.adapter === "rossko" ? "generic" : prev.adapter,
-                  source: apiKind === "email" ? "email" : apiKind === "file" ? "file" : prev.source === "email" || prev.source === "file" ? "api" : prev.source,
-                  apiUrl: apiKind === "rossko-soap" ? ROSSKO_API_BASE : prev.apiUrl,
+                  adapter:
+                    apiKind === "rossko-soap"
+                      ? "rossko"
+                      : apiKind === "autoeuro-json"
+                        ? "autoeuro"
+                        : prev.adapter === "rossko" || prev.adapter === "autoeuro"
+                          ? "generic"
+                          : prev.adapter,
+                  source:
+                    apiKind === "email"
+                      ? "email"
+                      : apiKind === "file"
+                        ? "file"
+                        : prev.source === "email" || prev.source === "file"
+                          ? "api"
+                          : prev.source,
+                  apiUrl:
+                    apiKind === "rossko-soap"
+                      ? ROSSKO_API_BASE
+                      : apiKind === "autoeuro-json"
+                        ? AUTOEURO_API_BASE
+                        : prev.apiUrl,
                   authMode:
-                    apiKind === "bearer" ? "bearer" : apiKind === "query" ? "query" : apiKind === "header" || apiKind === "two-key" ? "header" : prev.authMode,
+                    apiKind === "bearer"
+                      ? "bearer"
+                      : apiKind === "query"
+                        ? "query"
+                        : apiKind === "header" ||
+                            apiKind === "two-key" ||
+                            apiKind === "autoeuro-json"
+                          ? "header"
+                          : prev.authMode,
+                  authHeaderName: apiKind === "autoeuro-json" ? "key" : prev.authHeaderName,
                 }));
               }}
             >
@@ -318,8 +354,21 @@ function SupplierFormFields({
                   setDraft((prev) => ({
                     ...prev,
                     adapter,
-                    apiKind: adapter === "rossko" ? "rossko-soap" : prev.apiKind === "rossko-soap" ? "generic-json" : prev.apiKind,
-                    apiUrl: adapter === "rossko" ? ROSSKO_API_BASE : prev.apiUrl,
+                    apiKind:
+                      adapter === "rossko"
+                        ? "rossko-soap"
+                        : adapter === "autoeuro"
+                          ? "autoeuro-json"
+                          : prev.apiKind === "rossko-soap" || prev.apiKind === "autoeuro-json"
+                            ? "generic-json"
+                            : prev.apiKind,
+                    apiUrl:
+                      adapter === "rossko"
+                        ? ROSSKO_API_BASE
+                        : adapter === "autoeuro"
+                          ? AUTOEURO_API_BASE
+                          : prev.apiUrl,
+                    authHeaderName: adapter === "autoeuro" ? "key" : prev.authHeaderName,
                   }));
                 }}
               >
@@ -331,6 +380,7 @@ function SupplierFormFields({
                 <SelectContent>
                   <SelectItem value="generic">{ADAPTER_LABELS.generic}</SelectItem>
                   <SelectItem value="rossko">{ADAPTER_LABELS.rossko}</SelectItem>
+                  <SelectItem value="autoeuro">{ADAPTER_LABELS.autoeuro}</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
@@ -346,12 +396,18 @@ function SupplierFormFields({
         </TabsContent>
 
         <TabsContent value="api" className="mt-4 grid gap-3">
-          <Field label={rossko ? "Базовый URL SOAP v2.1" : "URL прайс-листа"}>
+          <Field
+            label={
+              rossko ? "Базовый URL SOAP v2.1" : autoeuro ? "Базовый URL JSON v2" : "URL прайс-листа"
+            }
+          >
             <Input
               value={draft.apiUrl}
               onChange={(event) => update("apiUrl", event.target.value)}
-              placeholder={rossko ? ROSSKO_API_BASE : "https://api.supplier.ru/v1/prices"}
-              disabled={fileOnly && !rossko}
+              placeholder={
+                rossko ? ROSSKO_API_BASE : autoeuro ? AUTOEURO_API_BASE : "https://api.supplier.ru/v1/prices"
+              }
+              disabled={fileOnly && !rossko && !autoeuro}
             />
           </Field>
           {rossko ? (
@@ -388,6 +444,37 @@ function SupplierFormFields({
               <p className="text-xs text-muted-foreground">
                 GetSearch ищет по артикулу, названию или GUID. Полный прайс (ZIP/CSV Росско) грузите
                 в «Прайсы» — это ~190 тыс. строк, они не едут в браузер целиком.
+              </p>
+            </>
+          ) : autoeuro ? (
+            <>
+              <Field label="API-ключ (header key)">
+                <KeyField
+                  value={draft.apiKey}
+                  onChange={(value) => update("apiKey", value)}
+                  placeholder="Ключ из ЛК shop.autoeuro.ru"
+                />
+              </Field>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="delivery_key (get_deliveries)">
+                  <Input
+                    value={draft.deliveryKey ?? ""}
+                    onChange={(event) => update("deliveryKey", event.target.value)}
+                    placeholder="подставится при «Проверить»"
+                  />
+                </Field>
+                <Field label="payer_key (get_payers, заказ)">
+                  <Input
+                    value={draft.payerKey ?? ""}
+                    onChange={(event) => update("payerKey", event.target.value)}
+                    placeholder="для create_order"
+                  />
+                </Field>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Документация: api.autoeuro.ru/doc/v2. Auth: header key. Поиск: search_brands →
+                search_items (нужен delivery_key). Лимит ~3000 search/сутки — полный прайс лучше
+                файлом из ЛК.
               </p>
             </>
           ) : (
@@ -516,7 +603,13 @@ function SupplierFormFields({
               name,
               code,
               emailAlias: (draft.emailAlias || emailAliasFor(code)).trim(),
-              apiUrl: draft.adapter === "rossko" ? draft.apiUrl.trim() || ROSSKO_API_BASE : draft.apiUrl,
+              apiUrl:
+                draft.adapter === "rossko"
+                  ? draft.apiUrl.trim() || ROSSKO_API_BASE
+                  : draft.adapter === "autoeuro"
+                    ? draft.apiUrl.trim() || AUTOEURO_API_BASE
+                    : draft.apiUrl,
+              authHeaderName: draft.adapter === "autoeuro" ? "key" : draft.authHeaderName,
             });
           }}
         >

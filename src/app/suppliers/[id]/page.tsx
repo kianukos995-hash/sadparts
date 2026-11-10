@@ -81,7 +81,7 @@ function SupplierDetailInner() {
     if (!supplier) return;
     setBusy("sync");
     try {
-      if (supplier.adapter === "rossko") {
+      if (supplier.adapter === "rossko" || supplier.adapter === "autoeuro") {
         await testConnection();
         return;
       }
@@ -172,16 +172,21 @@ function SupplierDetailInner() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {editable && (supplier.source === "api" || supplier.adapter === "rossko") ? (
+          {editable &&
+          (supplier.source === "api" ||
+            supplier.adapter === "rossko" ||
+            supplier.adapter === "autoeuro") ? (
             <>
               <Button variant="outline" disabled={busy !== null} onClick={() => void testConnection()}>
                 {busy === "test"
                   ? "Проверяю…"
                   : supplier.adapter === "rossko"
                     ? "Проверить KEY1/KEY2"
-                    : "Проверить ключ"}
+                    : supplier.adapter === "autoeuro"
+                      ? "Проверить API-ключ"
+                      : "Проверить ключ"}
               </Button>
-              {supplier.adapter !== "rossko" ? (
+              {supplier.adapter !== "rossko" && supplier.adapter !== "autoeuro" ? (
                 <Button disabled={busy !== null} onClick={() => void runSync()}>
                   <RefreshCw className={busy === "sync" ? "animate-spin" : ""} />
                   Забрать прайс

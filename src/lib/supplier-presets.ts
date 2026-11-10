@@ -1,4 +1,4 @@
-import { ROSSKO_API_BASE } from "@/lib/constants";
+import { AUTOEURO_API_BASE, ROSSKO_API_BASE } from "@/lib/constants";
 import { plusAliasFor, PINNED_PRICE_MAILBOX } from "@/lib/price-mailbox";
 import type { AdapterKind, AuthMode, Supplier, SupplierSource } from "@/lib/types";
 import { DEFAULT_COLUMN_MAP } from "@/lib/types";
@@ -12,7 +12,8 @@ export type SupplierApiKind =
   | "header"
   | "query"
   | "two-key"
-  | "rossko-soap";
+  | "rossko-soap"
+  | "autoeuro-json";
 
 export const API_KIND_LABELS: Record<SupplierApiKind, string> = {
   file: "Файл прайса",
@@ -23,6 +24,7 @@ export const API_KIND_LABELS: Record<SupplierApiKind, string> = {
   query: "Ключ в URL",
   "two-key": "Логин + пароль / KEY1 + KEY2",
   "rossko-soap": "Росско SOAP KEY1 + KEY2",
+  "autoeuro-json": "АвтоЕвро JSON v2 (header key)",
 };
 
 export const API_KIND_HINTS: Record<SupplierApiKind, string> = {
@@ -34,6 +36,8 @@ export const API_KIND_HINTS: Record<SupplierApiKind, string> = {
   query: "Ключ в параметре URL (?key= / ?apikey=).",
   "two-key": "Два секрета из кабинета: логин/KEY1 и пароль/KEY2. URL — из документации поставщика.",
   "rossko-soap": "KEY1 и KEY2 из кабинета Росско. Базовый URL SOAP v2.1 подставляется сам.",
+  "autoeuro-json":
+    "API-ключ из ЛК shop.autoeuro.ru → заголовок key. База api7.autoeuro.ru/api/v2/json. Проверка: get_balance + get_deliveries.",
 };
 
 export interface SupplierPreset {
@@ -478,12 +482,25 @@ export const SUPPLIER_PRESETS: SupplierPreset[] = [
     "autozest.ru",
     "автозест",
   ]),
-  filePreset("avto-evro", "Авто-Евро", "EVRO", "avto-evro.png", [
-    "авто-евро",
-    "автоевро",
-    "авто евро",
-    "avto-evro",
-  ]),
+  {
+    id: "avto-evro",
+    name: "Авто-Евро",
+    code: "EVRO",
+    logoUrl: "/suppliers/avto-evro.png",
+    apiKind: "autoeuro-json",
+    source: "api",
+    adapter: "autoeuro",
+    authMode: "header",
+    authHeaderName: "key",
+    authQueryParam: "key",
+    apiUrl: AUTOEURO_API_BASE,
+    itemsPath: "DATA",
+    deliveryDaysMoscow: 2,
+    deliveryNote: "АвтоЕвро. Срок из delivery_time ответа search_items.",
+    notes:
+      "API v2 docs: https://api.autoeuro.ru/doc/v2. База https://api.autoeuro.ru/api/v2/json (Postman api2.ae — api7). Auth: header key=<API-ключ из ЛК shop.autoeuro.ru>. Методы: get_balance, get_deliveries, get_warehouses, get_payers, search_brands, search_items, create_order, get_orders, get_statuses. Для поиска обязателен delivery_key (из get_deliveries, подставится при «Проверить»). Лимит ~3000 search/сутки — каталог лучше прайс-файлом из ЛК.",
+    aliases: ["авто-евро", "автоевро", "авто евро", "avto-evro", "autoeuro", "auto euro"],
+  },
   filePreset("avtoimport", "Автоимпорт", "IMPORT", "avtoimport.png", [
     "автоимпорт",
     "авто импорт",
@@ -1147,7 +1164,7 @@ export function isSupplierConnected(supplier: Supplier) {
   if (!supplier.active) return false;
   const rows = supplier.catalogCount ?? supplier.lastSyncCount ?? 0;
   if (rows > 0 && supplier.lastSyncStatus !== "error") return true;
-  if (supplier.source === "api" || supplier.adapter === "rossko") {
+  if (supplier.source === "api" || supplier.adapter === "rossko" || supplier.adapter === "autoeuro") {
     const hasKey = Boolean(supplier.apiKey.trim()) || Boolean(supplier.apiKey2.trim());
     return hasKey && supplier.lastSyncStatus === "ok";
   }

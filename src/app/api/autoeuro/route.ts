@@ -1,0 +1,128 @@
+import { NextRequest } from "next/server";
+import {
+  autoeuroGetBalance,
+  autoeuroGetDeliveries,
+  autoeuroGetPayers,
+  autoeuroProbe,
+  autoeuroSearch,
+  ensureAutoeuroDelivery,
+  isAutoeuroSupplier,
+} from "@/lib/autoeuro";
+import { fail, requireUser } from "@/lib/session";
+import { readStore, upsertSupplier } from "@/lib/server-store";
+import { canEditSupplier, supplierVisibleTo } from "@/lib/suppliers-scope";
+import { classifyFetchError } from "@/lib/supplier-debug-log";
+import { isDeskRole } from "@/lib/scope";
+import type { PublicUser, Supplier } from "@/lib/types";
+
+/**
+ * АвтоЕвро JSON API v2 — https://api7.autoeuro.ru/api/v2/json
+ * Auth: header `key` = API-ключ из ЛК.
+ * actions: test|balance|deliveries|payers|search
+ */
+export async function POST(request: NextRequest) {
+  let user: PublicUser;
+  try {
+    user = await requireUser(request);
+  } catch (error) {
+    return fail(error);
+  }
+
+  let body: { action?: string; supplierId?: string; query?: string };
+  try {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return Response.json({ error: "Ожидался JSON" }, { status: 400 });
+  }
+
+  const store = await readStore();
+  const found =
+    store.suppliers.find((item) => item.id === body.supplierId) ||
+    store.suppliers.find((item) => isAutoeuroSupplier(item));
+  if (!found || !isAutoeuroSupplier(found)) {
+    return Response.json(
+      { error: "Поставщик АвтоЕвро не найден. Добавьте пресет Авто-Евро и API-ключ." },
+      { status: 404 },
+    );
+  }
+  const supplier: Supplier = found;
+  const orgs = store.organizations ?? [];
+  if (!supplierVisibleTo(supplier, user) && user.role !== "admin") {
+    return Response.json({ error: "Недостаточно прав" }, { status: 403 });
+  }
+
+  async function persistReady(ready: Supplier) {
+    if (
+      canEditSupplier(supplier, user, orgs) &&
+      (ready.deliveryKey !== supplier.deliveryKey ||
+        ready.apiUrl !== supplier.apiUrl ||
+        ready.adapter !== supplier.adapter)
+    ) {
+      await upsertSupplier(ready);
+    }
+  }
+
+  try {
+    if (body.action === "test" || body.action === "probe") {
+      if (!canEditSupplier(supplier, user, orgs)) {
+        return Response.json({ error: "Ключи закреплены администратором" }, { status: 403 });
+      }
+      const result = await autoeuroProbe(supplier);
+      await persistReady(result.supplier);
+      return Response.json({
+        ok: true,
+        message: result.message,
+        balance: result.balance,
+        deliveries: result.deliveries,
+        supplier: result.supplier,
+        services: [
+          "get_balance",
+          "get_deliveries",
+          "get_warehouses",
+          "get_payers",
+          "search_brands",
+          "search_items",
+          "create_order",
+          "get_orders",
+        ],
+      });
+    }
+    if (!isDeskRole(user.role)) {
+      return Response.json({ error: "Недостаточно прав" }, { status: 403 });
+    }
+    if (body.action === "balance") {
+      return Response.json({ balance: await autoeuroGetBalance(supplier) });
+    }
+    if (body.action === "deliveries") {
+      const ready = await ensureAutoeuroDelivery(supplier);
+      await persistReady(ready);
+      return Response.json({ deliveries: await autoeuroGetDeliveries(ready), supplier: ready });
+    }
+    if (body.action === "payers") {
+      return Response.json({ payers: await autoeuroGetPayers(supplier) });
+    }
+    if (body.action === "search") {
+      const ready = await ensureAutoeuroDelivery(supplier);
+      await persistReady(ready);
+      return Response.json(await autoeuroSearch(ready, body.query || ""));
+    }
+    return Response.json(
+      { error: "Неизвестное действие", allowed: ["test", "probe", "balance", "deliveries", "payers", "search"] },
+      { status: 400 },
+    );
+  } catch (error) {
+    const classified = classifyFetchError(error);
+    const status =
+      classified.code === "auth"
+        ? 401
+        : classified.code === "timeout"
+          ? 504
+          : classified.code === "offline"
+            ? 503
+            : 502;
+    return Response.json(
+      { error: classified.message, code: classified.code, status: classified.status },
+      { status },
+    );
+  }
+}

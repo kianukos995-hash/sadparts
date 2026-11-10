@@ -1,4 +1,5 @@
 import { DEMO_KEYS } from "@/lib/constants";
+import { autoeuroProbe, isAutoeuroSupplier } from "@/lib/autoeuro";
 import { getByPath } from "@/lib/json-path";
 import { ensureRosskoDelivery, isRosskoDemo, isRosskoSupplier, rosskoDetails } from "@/lib/rossko";
 import { fetchFeed } from "@/lib/safe-fetch";
@@ -44,6 +45,42 @@ export async function probeSupplier(supplier: Supplier, origin: URL): Promise<Pr
       code: "mock",
       message: "URL указывает на mock-suppliers — это не live API.",
     };
+  }
+
+  if (isAutoeuroSupplier(supplier) || supplier.adapter === "autoeuro") {
+    if (!supplier.apiKey.trim()) {
+      return {
+        ok: false,
+        stage: "keys",
+        code: "other",
+        message: "Для АвтоЕвро нужен API-ключ (header key) из ЛК shop.autoeuro.ru.",
+      };
+    }
+    try {
+      const result = await autoeuroProbe(supplier);
+      return {
+        ok: true,
+        stage: "parse",
+        code: "ok",
+        message: result.message,
+        deliveries: result.deliveries.length,
+        url: result.supplier.apiUrl,
+      };
+    } catch (error) {
+      const classified = classifyFetchError(error);
+      return {
+        ok: false,
+        stage:
+          classified.code === "timeout" || classified.code === "offline"
+            ? "network"
+            : classified.code === "auth"
+              ? "auth"
+              : "network",
+        code: classified.code,
+        message: classified.message,
+        status: classified.status,
+      };
+    }
   }
 
   if (isRosskoSupplier(supplier) || supplier.adapter === "rossko") {

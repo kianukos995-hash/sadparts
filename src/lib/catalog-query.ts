@@ -1,6 +1,7 @@
 import { applyPairFields } from "@/lib/offer-extra";
 import { browseCatalog, catalogMeta, type CatalogBrowseFilter } from "@/lib/file-catalog";
 import { categoryMatches } from "@/lib/client-catalog";
+import { autoeuroSearch, isAutoeuroSupplier } from "@/lib/autoeuro";
 import { isRosskoDemo, isRosskoSupplier, rosskoSearch } from "@/lib/rossko";
 import type { Offer, Supplier } from "@/lib/types";
 
@@ -98,17 +99,31 @@ export async function queryPriceOffers(
 
   if (filters.live && q.length >= 2) {
     for (const supplier of selected) {
-      if (supplier.adapter !== "rossko" || isRosskoDemo(supplier)) continue;
-      if (!isRosskoSupplier(supplier)) continue;
-      try {
-        const live = await rosskoSearch(supplier, q);
-        for (const offer of live.offers) {
-          if (seen.has(offer.id)) continue;
-          offers.push(applyPairFields(offer));
-          seen.add(offer.id);
+      if (supplier.adapter === "rossko" && isRosskoSupplier(supplier) && !isRosskoDemo(supplier)) {
+        try {
+          const live = await rosskoSearch(supplier, q);
+          for (const offer of live.offers) {
+            if (seen.has(offer.id)) continue;
+            offers.push(applyPairFields(offer));
+            seen.add(offer.id);
+          }
+        } catch {
+          // file catalog remains the source of truth
         }
-      } catch {
-        // file catalog remains the source of truth
+        continue;
+      }
+      if (supplier.adapter === "autoeuro" || isAutoeuroSupplier(supplier)) {
+        if (!supplier.apiKey.trim()) continue;
+        try {
+          const live = await autoeuroSearch(supplier, q);
+          for (const offer of live.offers) {
+            if (seen.has(offer.id)) continue;
+            offers.push(applyPairFields(offer));
+            seen.add(offer.id);
+          }
+        } catch {
+          // file catalog remains the source of truth
+        }
       }
     }
   }

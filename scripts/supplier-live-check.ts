@@ -104,6 +104,27 @@ async function main() {
     console.log("json feed live:", feed);
   }
 
+  const aeKey = process.env.AUTOEURO_KEY?.trim();
+  if (aeKey) {
+    const { autoeuroProbe } = await import("../src/lib/autoeuro");
+    const { AUTOEURO_API_BASE } = await import("../src/lib/constants");
+    const ae = await autoeuroProbe(
+      baseSupplier({
+        id: "sup-ae-live",
+        name: "Авто-Евро",
+        code: "EVRO",
+        adapter: "autoeuro",
+        apiKind: "autoeuro-json",
+        apiUrl: AUTOEURO_API_BASE,
+        apiKey: aeKey,
+        authHeaderName: "key",
+      }),
+    );
+    console.log("autoeuro live:", ae.message, "deliveries", ae.deliveries.length);
+  } else {
+    console.log("autoeuro live: skipped (set AUTOEURO_KEY)");
+  }
+
   console.log("supplier-live-check: ok");
 }
 
