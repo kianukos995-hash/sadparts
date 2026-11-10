@@ -26,6 +26,7 @@ import {
   isSupplierConnected,
   presetById,
 } from "@/lib/supplier-presets";
+import { channelToneClass, supplierChannels } from "@/lib/supplier-status";
 import { canCreateSupplier, canDeleteSupplier, canEditSupplier, canSeeSupplierCatalog } from "@/lib/suppliers-scope";
 import type { Supplier } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -113,12 +114,109 @@ export function SuppliersSettingsPanel() {
 
   return (
     <div className="grid gap-6">
+      {/* Добавленные — всегда сверху */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Добавленные</CardTitle>
+          <CardDescription>
+            Уже заведённые поставщики. Статус = probe API / прайс, не «0 поз.» как офлайн.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-2">
+          {suppliers.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Пока никого нет — выберите карточку в каталоге ниже.</p>
+          ) : (
+            suppliers.map((supplier) => {
+              const editable = canEditSupplier(supplier, user, organizations);
+              const connected = isSupplierConnected(supplier);
+              const channels = supplierChannels(supplier);
+              return (
+                <div
+                  key={supplier.id}
+                  className="flex flex-col gap-2 rounded-lg border px-3 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <SupplierLogo supplier={supplier} />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link href={`/suppliers/${supplier.id}`} className="font-medium hover:underline">
+                          {supplier.name}
+                        </Link>
+                        <Badge variant={connected ? "secondary" : "outline"}>
+                          {connected ? "подключён" : "добавлен"}
+                        </Badge>
+                        <Badge variant="outline">
+                          {supplier.source === "api" ? "API" : supplier.source === "email" ? "Почта" : "Файл"}
+                        </Badge>
+                        <Badge variant="outline">{formatDays(supplier.deliveryDaysMoscow)}</Badge>
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {channels.map((ch) => (
+                          <span
+                            key={`${supplier.id}-${ch.kind}-${ch.label}`}
+                            className={cn(
+                              "inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                              channelToneClass(ch.tone),
+                            )}
+                            title={ch.detail}
+                          >
+                            {ch.label}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {editable
+                          ? supplier.source === "api"
+                            ? maskKey(supplier.apiKey)
+                            : supplier.emailAlias || "без ключа"
+                          : "ключи скрыты"}{" "}
+                        · {supplier.catalogCount ?? supplier.lastSyncCount ?? 0} поз.
+                        {supplier.lastProbeAt
+                          ? ` · probe ${supplier.lastProbeOk ? "OK" : "ошибка"}`
+                          : ""}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {editable ? <PriceListUpload supplier={supplier} /> : null}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={!editable}
+                      onClick={() => {
+                        setEditing(supplier);
+                        setPresetId(undefined);
+                        setOpen(true);
+                      }}
+                    >
+                      Изменить
+                    </Button>
+                    {canDeleteSupplier(supplier, user, organizations) ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => {
+                          if (confirm(`Удалить «${supplier.name}» и его прайс?`)) {
+                            void removeSupplier(supplier.id);
+                          }
+                        }}
+                      >
+                        <Trash2 />
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Каталог поставщиков</CardTitle>
           <CardDescription>
-            Логотип и имя как на витрине. После выбора — ключи API, файл или почта. Свой API остаётся
-            отдельной карточкой.
+            Доступные для добавления. После выбора — ключи API, файл или почта.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
@@ -185,7 +283,7 @@ export function SuppliersSettingsPanel() {
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{preset.name}</span>
                     <span className="block text-[11px] text-muted-foreground">
-                      {connected ? (isSupplierConnected(connected) ? "подключён" : "добавлен") : "не подключён"}
+                      {connected ? (isSupplierConnected(connected) ? "подключён" : "добавлен") : "доступен"}
                     </span>
                   </span>
                 </button>
@@ -233,83 +331,6 @@ export function SuppliersSettingsPanel() {
         </CardContent>
       </Card>
       ) : null}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Подключённые</CardTitle>
-          <CardDescription>Ключи, файлы и почтовые алиасы. Видны администратору, организации и менеджеру.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-2">
-          {suppliers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Пока никого нет — выберите карточку выше.</p>
-          ) : (
-            suppliers.map((supplier) => {
-              const editable = canEditSupplier(supplier, user, organizations);
-              const connected = isSupplierConnected(supplier);
-              return (
-                <div
-                  key={supplier.id}
-                  className="flex flex-col gap-2 rounded-lg border px-3 py-3 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex min-w-0 items-start gap-3">
-                    <SupplierLogo supplier={supplier} />
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link href={`/suppliers/${supplier.id}`} className="font-medium hover:underline">
-                          {supplier.name}
-                        </Link>
-                        <Badge variant={connected ? "secondary" : "outline"}>
-                          {connected ? "подключён" : "не подключён"}
-                        </Badge>
-                        <Badge variant="outline">
-                          {supplier.source === "api" ? "API" : supplier.source === "email" ? "Почта" : "Файл"}
-                        </Badge>
-                        <Badge variant="outline">{formatDays(supplier.deliveryDaysMoscow)}</Badge>
-                      </div>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {editable
-                          ? supplier.source === "api"
-                            ? maskKey(supplier.apiKey)
-                            : supplier.emailAlias || "без ключа"
-                          : "ключи скрыты"}{" "}
-                        · {supplier.catalogCount ?? supplier.lastSyncCount ?? 0} поз.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {editable ? <PriceListUpload supplier={supplier} /> : null}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={!editable}
-                      onClick={() => {
-                        setEditing(supplier);
-                        setPresetId(undefined);
-                        setOpen(true);
-                      }}
-                    >
-                      Изменить
-                    </Button>
-                    {canDeleteSupplier(supplier, user, organizations) ? (
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => {
-                          if (confirm(`Удалить «${supplier.name}» и его прайс?`)) {
-                            void removeSupplier(supplier.id);
-                          }
-                        }}
-                      >
-                        <Trash2 />
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </CardContent>
-      </Card>
 
       {canCreate || editing ? (
       <SupplierFormDialog

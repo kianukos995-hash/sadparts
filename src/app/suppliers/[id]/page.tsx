@@ -43,9 +43,18 @@ function SupplierDetailInner() {
     upsertSupplier,
     replaceOffers,
     shareSupplier,
+    refresh,
   } = useAvtoPrice();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState<"sync" | "test" | null>(null);
+  const [probeLog, setProbeLog] = useState<{
+    at: string;
+    ok: boolean;
+    message: string;
+    method?: string;
+    code?: string;
+    status?: number;
+  } | null>(null);
   const [fileOffers, setFileOffers] = useState<Offer[]>([]);
   const [fileTotal, setFileTotal] = useState(0);
   const [browseState, setBrowseState] = useState<"loading" | "ok" | "error">("loading");
@@ -108,6 +117,7 @@ function SupplierDetailInner() {
   async function testConnection() {
     if (!supplier) return;
     setBusy("test");
+    const sentAt = new Date().toISOString();
     try {
       const response = await fetch("/api/supplier-probe", {
         method: "POST",
@@ -119,14 +129,33 @@ function SupplierDetailInner() {
         message?: string;
         error?: string;
         code?: string;
+        method?: string;
+        status?: number;
         items?: number;
         deliveries?: number;
+        probedAt?: string;
       };
-      if (!response.ok || !data.ok) {
-        throw new Error(data.message || data.error || "Проверка не удалась");
+      const entry = {
+        at: data.probedAt || new Date().toISOString(),
+        ok: Boolean(response.ok && data.ok),
+        message: data.message || data.error || (response.ok ? "OK" : "Проверка не удалась"),
+        method: data.method,
+        code: data.code,
+        status: data.status ?? response.status,
+      };
+      setProbeLog({ ...entry, message: `Ушёл ${formatDateTime(sentAt)} → пришёл ${formatDateTime(entry.at)} · ${entry.message}` });
+      await refresh();
+      if (!entry.ok) {
+        toast.error(data.message || data.error || "Проверка не удалась");
+        return;
       }
       toast.success(data.message || "Live OK");
     } catch (error) {
+      setProbeLog({
+        at: new Date().toISOString(),
+        ok: false,
+        message: error instanceof Error ? error.message : "Проверка не удалась",
+      });
       toast.error(error instanceof Error ? error.message : "Проверка не удалась");
     } finally {
       setBusy(null);
@@ -178,6 +207,26 @@ function SupplierDetailInner() {
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             {supplier.notes || "Комментарий не задан"}
           </p>
+          {supplier.lastProbeAt || probeLog ? (
+            <p
+              className={cn(
+                "mt-2 max-w-2xl rounded-lg border px-3 py-2 text-xs",
+                (probeLog?.ok ?? supplier.lastProbeOk)
+                  ? "border-emerald-400/40 bg-emerald-500/5 text-emerald-900 dark:text-emerald-200"
+                  : "border-red-400/40 bg-red-500/5 text-red-900 dark:text-red-200",
+              )}
+            >
+              {probeLog?.message ||
+                `${supplier.lastProbeOk ? "OK" : "Ошибка"} · ${supplier.lastProbeMethod || "probe"} · ${formatDateTime(supplier.lastProbeAt)}${
+                  supplier.lastProbeMessage ? ` · ${supplier.lastProbeMessage}` : ""
+                }`}
+              {supplier.lastProbeStatus != null ? ` · HTTP/код ${supplier.lastProbeStatus}` : ""}
+              {" · "}
+              {(supplier.catalogCount ?? 0) === 0
+                ? "0 поз. прайса не означает offline"
+                : `${supplier.catalogCount} поз. в файле`}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
           {editable &&

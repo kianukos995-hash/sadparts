@@ -126,6 +126,13 @@ export interface Supplier {
   lastSyncError?: string;
   lastSyncCount?: number;
   catalogCount?: number;
+  /** Последний live probe (API-ключ), не путать с импортом файла. */
+  lastProbeAt?: string;
+  lastProbeOk?: boolean;
+  lastProbeCode?: string;
+  lastProbeMessage?: string;
+  lastProbeMethod?: string;
+  lastProbeStatus?: number;
   rosskoDeliveryId?: string;
   rosskoAddressId?: string;
   /** АвтоЕвро delivery_key из get_deliveries (нужен для search_items). */

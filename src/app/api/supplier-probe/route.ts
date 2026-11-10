@@ -5,6 +5,7 @@ import { canEditSupplier, supplierVisibleTo } from "@/lib/suppliers-scope";
 import { ensureAutoeuroDelivery, ensureAutoeuroPayer, isAutoeuroSupplier } from "@/lib/autoeuro";
 import { probeSupplier } from "@/lib/supplier-probe";
 import { ensureRosskoDelivery, isRosskoSupplier } from "@/lib/rossko";
+import type { Supplier } from "@/lib/types";
 
 /**
  * Live probe: network + auth + parse against the real supplier host.
@@ -42,39 +43,50 @@ export async function POST(request: NextRequest) {
   }
 
   const result = await probeSupplier(supplier, request.nextUrl);
+  const probePatch: Pick<
+    Supplier,
+    | "lastProbeAt"
+    | "lastProbeOk"
+    | "lastProbeCode"
+    | "lastProbeMessage"
+    | "lastProbeMethod"
+    | "lastProbeStatus"
+  > = {
+    lastProbeAt: new Date().toISOString(),
+    lastProbeOk: result.ok,
+    lastProbeCode: result.code,
+    lastProbeMessage: (result.message || "").slice(0, 280),
+    lastProbeMethod: result.method,
+    lastProbeStatus: result.status,
+  };
+
+  let next: Supplier = { ...supplier, ...probePatch };
+
   if (result.ok && isRosskoSupplier(supplier)) {
     try {
-      const ready = await ensureRosskoDelivery(supplier);
-      if (
-        ready.rosskoDeliveryId !== supplier.rosskoDeliveryId ||
-        ready.rosskoAddressId !== supplier.rosskoAddressId ||
-        ready.apiUrl !== supplier.apiUrl
-      ) {
-        await upsertSupplier(ready);
-      }
+      next = { ...(await ensureRosskoDelivery(next)), ...probePatch };
     } catch {
       // probe already succeeded; persist is best-effort
     }
   }
   if (result.ok && isAutoeuroSupplier(supplier)) {
     try {
-      let ready = await ensureAutoeuroDelivery(supplier);
+      let ready = await ensureAutoeuroDelivery(next);
       try {
         ready = await ensureAutoeuroPayer(ready);
       } catch {
         // payer optional for search
       }
-      if (
-        ready.deliveryKey !== supplier.deliveryKey ||
-        ready.payerKey !== supplier.payerKey ||
-        ready.apiUrl !== supplier.apiUrl ||
-        ready.adapter !== supplier.adapter
-      ) {
-        await upsertSupplier(ready);
-      }
+      next = { ...ready, ...probePatch };
     } catch {
       // probe already succeeded; persist is best-effort
     }
+  }
+
+  try {
+    await upsertSupplier(next);
+  } catch {
+    // probe result still returned to client
   }
 
   const http =
@@ -90,5 +102,5 @@ export async function POST(request: NextRequest) {
               ? 422
               : 502;
 
-  return Response.json(result, { status: http });
+  return Response.json({ ...result, probedAt: probePatch.lastProbeAt }, { status: http });
 }

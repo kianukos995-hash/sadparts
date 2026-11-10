@@ -266,7 +266,7 @@ export function autoeuroItemsToOffers(supplier: Supplier, items: AutoeuroItem[])
   }
   return items
     .map((item) => {
-      const sku = String(item.code || "").replace(/\s+/g, "");
+      const sku = String(item.code || "").replace(/[\s,]+/g, "");
       if (!sku) return null;
       const skuNorm = normalizeSku(sku);
       const label = autoeuroCrossLabel(item.cross);

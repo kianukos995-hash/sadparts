@@ -26,7 +26,7 @@ import { offerOems, offerTitle, relatedOffers } from "@/lib/oem";
 import { applicabilityOf, relatedKind, sellWarning } from "@/lib/offer-extra";
 import { pairLabel, pairQuery } from "@/lib/pairs";
 import { PriceFormula } from "@/components/price-formula";
-import { findBand, formatBandLabel, markupForPrice } from "@/lib/price-bands";
+import { findBand, formatBandLabel, markupForPrice, sanitizeBands } from "@/lib/price-bands";
 import { clientPriceBreakdown } from "@/lib/pricing";
 import { useViewerPricing } from "@/hooks/use-viewer-pricing";
 import type { Client, Offer, PriceBand, Supplier } from "@/lib/types";
@@ -109,7 +109,6 @@ function DrawerBody({
   );
   const minPrice = related[0]?.sellPrice ?? related[0]?.price;
   const names = new Map(suppliers.map((supplier) => [supplier.id, supplier.name]));
-  const [name, setName] = useState(offer.displayName ?? "");
   const [cross, setCross] = useState((offer.crossOems ?? []).join(", "));
   const [notes, setNotes] = useState(offer.notes ?? "");
   const [cars, setCars] = useState(applicabilityOf(offer));
@@ -159,25 +158,71 @@ function DrawerBody({
           )}
           <Badge variant="outline">{formatBandLabel(band)}</Badge>
         </div>
-        <div>
-          <p className="text-2xl font-semibold tracking-tight">
-            {formatMoney(sell, offer.currency)}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {viewer.showCost
-              ? `Коридор ${formatBandLabel(band)} · наценка ${markup}%${client?.discountPercent ? ` · скидка ${client.discountPercent}%` : " · без скидки"}`
-              : viewer.view === "retail"
-                ? "Розница минус ваша скидка"
-                : "Цена с рыночной наценкой"}
-          </p>
+        <div className="grid gap-2">
+          {viewer.showCost ? (
+            <div className="rounded-lg border bg-muted/30 p-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {viewer.costLabel} (эта позиция · этот срок)
+              </p>
+              <p className="text-xl font-semibold tabular-nums">
+                {formatMoney(offer.costPrice ?? offer.price, offer.currency)}
+              </p>
+              <p className="mt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Розница с наценкой
+              </p>
+              <p className="text-2xl font-semibold tracking-tight tabular-nums">
+                {formatMoney(sell, offer.currency)}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Таблица {formatBandLabel(band)} · наценка {markup}%
+                {client?.discountPercent ? ` · скидка клиента ${client.discountPercent}%` : ""}
+              </p>
+              {viewer.showAdminCost ? (
+                <div className="mt-3 overflow-x-auto rounded-md border">
+                  <table className="w-full text-left text-[11px]">
+                    <thead className="bg-muted/50 text-muted-foreground">
+                      <tr>
+                        <th className="px-2 py-1.5 font-medium">Коридор закупа</th>
+                        <th className="px-2 py-1.5 font-medium">Наценка</th>
+                        <th className="px-2 py-1.5 font-medium">Активный</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sanitizeBands(bands).map((row) => (
+                        <tr
+                          key={row.id}
+                          className={cn(row.id === band.id && "bg-primary/10 font-semibold")}
+                        >
+                          <td className="px-2 py-1">{formatBandLabel(row)}</td>
+                          <td className="px-2 py-1 tabular-nums">{row.markupPercent}%</td>
+                          <td className="px-2 py-1">{row.id === band.id ? "← эта позиция" : ""}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <>
+              <p className="text-2xl font-semibold tracking-tight">
+                {formatMoney(sell, offer.currency)}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {viewer.view === "retail"
+                  ? "Розница минус ваша скидка"
+                  : "Цена с рыночной наценкой"}
+              </p>
+            </>
+          )}
           {viewer.view !== "clean" && !viewer.locked ? (
-          <PriceFormula
-            breakdown={breakdown}
-            currency={offer.currency}
-            compact
-            className="mt-1"
-            view={viewer.view}
-          />
+            <PriceFormula
+              breakdown={breakdown}
+              currency={offer.currency}
+              compact
+              className="mt-1"
+              view={viewer.view}
+            />
           ) : null}
           {warn && viewer.showCost ? <p className="mt-1 text-xs text-amber-800">{warn}</p> : null}
           {viewer.showCost ? <PriceChange offer={offer} /> : null}
@@ -212,17 +257,13 @@ function DrawerBody({
 
         {viewer.showAdminCost && !compact && !viewer.locked ? (
         <div className="grid gap-3 rounded-lg border p-3">
-          <p className="text-sm font-medium">Карточка как в Автодилере</p>
-          <label className="grid gap-1.5">
-            <Label>Наименование для заказа</Label>
-            <Input value={name} onChange={(event) => setName(event.target.value)} placeholder={offer.name} />
-          </label>
+          <p className="text-sm font-medium">Кроссы и заметки</p>
           <label className="grid gap-1.5">
             <Label>Кросс-OEM</Label>
             <Input
               value={cross}
               onChange={(event) => setCross(event.target.value)}
-              placeholder="4E0698151B, 4E0615301E"
+              placeholder="4E0698151B 4E0615301E"
             />
           </label>
           <label className="grid gap-1.5">
@@ -243,11 +284,10 @@ function DrawerBody({
               void patchOffer(
                 offer.id,
                 {
-                  displayName: name,
                   notes,
                   applicability: cars,
                   crossOems: cross
-                    .split(/[;,]/)
+                    .split(/[;,\s]+/)
                     .map((item) => item.trim())
                     .filter(Boolean),
                 },
@@ -255,7 +295,7 @@ function DrawerBody({
               ).then(() => toast.success("Позиция сохранена в прайсе"));
             }}
           >
-            Сохранить название, кроссы, заметки
+            Сохранить кроссы и заметки
           </Button>
         </div>
         ) : null}

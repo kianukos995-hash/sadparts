@@ -1274,11 +1274,14 @@ export function attachPresetMeta(supplier: Supplier): Supplier {
 
 export function isSupplierConnected(supplier: Supplier) {
   if (!supplier.active) return false;
+  // Probe OK = live API, даже при 0 поз. в файле
+  if (supplier.lastProbeOk === true) return true;
   const rows = supplier.catalogCount ?? supplier.lastSyncCount ?? 0;
   if (rows > 0 && supplier.lastSyncStatus !== "error") return true;
   if (supplier.source === "api" || isLiveAdapter(supplier.adapter)) {
     const hasKey = Boolean(supplier.apiKey.trim()) || Boolean(supplier.apiKey2.trim());
-    return hasKey && supplier.lastSyncStatus === "ok";
+    // Ключ есть, но probe не OK и файла нет — «добавлен», не «подключён»
+    return hasKey && supplier.lastSyncStatus === "ok" && supplier.lastProbeOk !== false;
   }
   return false;
 }

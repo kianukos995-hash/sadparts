@@ -19,6 +19,8 @@ export type ProbeResult = {
   stage: "keys" | "network" | "auth" | "parse";
   code: "ok" | "offline" | "timeout" | "auth" | "http" | "parse" | "demo" | "mock" | "other";
   message: string;
+  /** Метод/действие без секретов: get_balance, GetCheckoutDetails… */
+  method?: string;
   status?: number;
   items?: number;
   deliveries?: number;
@@ -97,6 +99,7 @@ export async function probeSupplier(supplier: Supplier, origin: URL): Promise<Pr
         ok: true,
         stage: "parse",
         code: "ok",
+        method: "get_balance + get_deliveries",
         message: result.message,
         deliveries: result.deliveries.length,
         url: result.supplier.apiUrl,
@@ -131,6 +134,7 @@ export async function probeSupplier(supplier: Supplier, origin: URL): Promise<Pr
         ok: true,
         stage: "parse",
         code: "ok",
+        method: "GetCheckoutDetails",
         message: `Live OK: GetCheckoutDetails, доставок ${details.deliveries.length}`,
         deliveries: details.deliveries.length,
         url: ready.apiUrl,

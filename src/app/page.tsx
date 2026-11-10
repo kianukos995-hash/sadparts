@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { PackageSearch, ShoppingCart, ClipboardList, Wallet, Sparkles, Database, ShieldCheck, ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { OnlineApiStatus } from "@/components/online-api-status";
 import { useAvtoPrice } from "@/hooks/use-avtoprice";
 import { useAuth } from "@/hooks/use-auth";
 import { ClientHome } from "@/components/client-home";
 import { RoleGate } from "@/components/role-gate";
 import { formatMoney } from "@/lib/format";
 import { clientNavOnly } from "@/lib/scope";
-import { isSupplierConnected } from "@/lib/supplier-presets";
+import { onlineStats } from "@/lib/supplier-status";
 import { cn } from "@/lib/utils";
 
 export default function HomePage() {
@@ -38,14 +39,13 @@ function HomeInner() {
   const admin = user?.role === "admin";
 
   const stats = useMemo(() => {
-    const connected = suppliers.filter(isSupplierConnected).length;
-    const offline = Math.max(0, suppliers.length - connected);
-    const fileRows = suppliers.reduce((sum, item) => sum + (item.catalogCount ?? 0), 0);
+    const conn = onlineStats(suppliers);
     const brands = new Set(offers.map((offer) => offer.brand));
     const inStock = offers.filter((offer) => offer.stock > 0).length;
     const avg =
       offers.length === 0 ? 0 : offers.reduce((sum, offer) => sum + offer.price, 0) / offers.length;
-    return { connected, offline, brands: brands.size, inStock, avg, fileRows };
+    const fileRows = suppliers.reduce((sum, item) => sum + (item.catalogCount ?? 0), 0);
+    return { ...conn, brands: brands.size, inStock, avg, fileRows };
   }, [offers, suppliers]);
 
   if (!ready) {
@@ -58,7 +58,6 @@ function HomeInner() {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
-      {/* Hero Welcome Banner */}
       <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-br from-primary/10 via-card to-card p-8 shadow-xs">
         <div className="absolute -right-10 -top-10 size-64 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
@@ -89,7 +88,6 @@ function HomeInner() {
         </div>
       </div>
 
-      {/* Quick Navigation Toolbar */}
       <div className="flex flex-wrap items-center gap-2.5">
         <Link href="/quote" className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}>
           <PackageSearch className="size-4 mr-1.5" /> Проценка
@@ -110,18 +108,17 @@ function HomeInner() {
         </Link>
       </div>
 
-      {/* KPI Metrics Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
-          title="Подключено поставщиков"
-          value={String(stats.connected)}
-          hint="активные прайсы и API"
+          title="Подключено"
+          value={String(stats.online)}
+          hint={`API live ${stats.apiLive} · прайс ${stats.fileOk}`}
           icon={<ShieldCheck className="size-4 text-emerald-500" />}
         />
         <Stat
-          title="В резерве / Оффлайн"
+          title="Без live / прайса"
           value={String(stats.offline)}
-          hint="добавлены без активного прайса"
+          hint={stats.apiError ? `API ошибок: ${stats.apiError}` : "ключ без probe или пустой файл"}
           icon={<Database className="size-4 text-amber-500" />}
         />
         <Stat
@@ -134,32 +131,33 @@ function HomeInner() {
           title="Доступно брендов"
           value={String(stats.brands)}
           hint={`средняя цена ${formatMoney(stats.avg)}`}
-          icon={<Sparkles className="size-4 text-purple-500" />}
+          icon={<Sparkles className="size-4 text-violet-500" />}
         />
       </div>
 
-      {/* Suppliers Overview Card */}
+      <OnlineApiStatus />
+
       <div className="grid gap-6 md:grid-cols-3">
         <div className="md:col-span-2 rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold tracking-tight">Статус поставщиков</h2>
+              <h2 className="text-lg font-bold tracking-tight">Сводка</h2>
               <Link href="/settings?tab=suppliers" className="text-xs font-medium text-primary hover:underline flex items-center gap-1">
                 Управление <ArrowRight className="size-3" />
               </Link>
             </div>
             <p className="text-xs text-muted-foreground mb-6">
-              Мониторинг подключений к API автодистрибьюторов и загрузки прайсов.
+              Подключение = probe OK или загруженный прайс. Live-поставщиков с рабочим ключом не считаем офлайн из‑за 0 поз.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-4 border-t border-border/60 pt-6">
             <div>
-              <p className="text-2xl font-bold font-mono tracking-tight text-foreground">{stats.connected}</p>
+              <p className="text-2xl font-bold font-mono tracking-tight text-foreground">{stats.online}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Подключено</p>
             </div>
             <div>
-              <p className="text-2xl font-bold font-mono tracking-tight text-foreground">{stats.offline}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Не подключено</p>
+              <p className="text-2xl font-bold font-mono tracking-tight text-foreground">{stats.apiLive}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">API live</p>
             </div>
             <div>
               <p className="text-2xl font-bold font-mono tracking-tight text-foreground">{suppliers.length}</p>
@@ -173,7 +171,7 @@ function HomeInner() {
             <h2 className="text-lg font-bold tracking-tight mb-2">Контур системы</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {admin
-                ? "Поставщики и прайсы задаются в настройках. Каталог пустой, пока не загрузите свой прайс."
+                ? "Поставщики и прайсы задаются в настройках. Проценка ходит в live API без обязательного файла."
                 : "Рабочий контур организации изолирован от системных настроек."}
             </p>
           </div>

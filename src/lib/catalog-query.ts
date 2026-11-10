@@ -135,7 +135,8 @@ export async function queryPriceOffers(
   }
 
   let liveHits = 0;
-  const brandOptionMap = new Map<string, number>();
+  /** brand → set of supplier ids that returned this brand option */
+  const brandOptionSuppliers = new Map<string, Set<string>>();
   let needsBrand = false;
   let brandHint = "";
   if (liveMode) {
@@ -158,7 +159,9 @@ export async function queryPriceOffers(
             for (const hit of live.brandOptions) {
               const name = hit.brand?.trim();
               if (!name) continue;
-              brandOptionMap.set(name, (brandOptionMap.get(name) ?? 0) + 1);
+              const set = brandOptionSuppliers.get(name) ?? new Set<string>();
+              set.add(supplier.id);
+              brandOptionSuppliers.set(name, set);
             }
           }
           for (const offer of live.offers) {
@@ -214,8 +217,8 @@ export async function queryPriceOffers(
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ru"))
     .slice(0, 250);
 
-  const brandOptions = Array.from(brandOptionMap.entries())
-    .map(([name, count]) => ({ name, count }))
+  const brandOptions = Array.from(brandOptionSuppliers.entries())
+    .map(([name, set]) => ({ name, count: set.size }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ru"));
 
   // Prefer API brand suggestions when Autoeuro asks to pick a brand.

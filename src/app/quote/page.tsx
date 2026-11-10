@@ -3,7 +3,7 @@
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronDown, Filter, Search, X } from "lucide-react";
+import { ChevronDown, Filter, PanelLeft, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -74,7 +74,8 @@ function QuotePageInner() {
   const [maxDays, setMaxDays] = useState("");
   const [inStock, setInStock] = useState(false);
   const [changedOnly, setChangedOnly] = useState(false);
-  const [live, setLive] = useState(true);
+  /** Desk live всегда вкл.; тоггл убран с шапки (статус API — на обзоре). */
+  const live = true;
   const [clientId, setClientId] = useState(searchParams.get("clientId") ?? "");
   const [orderId, setOrderId] = useState(searchParams.get("orderId") ?? "");
   const [repriceOpen, setRepriceOpen] = useState(searchParams.get("reprice") === "1");
@@ -89,6 +90,7 @@ function QuotePageInner() {
   const [selected, setSelected] = useState<Offer | null>(null);
   const [brandInfo, setBrandInfo] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [suppliersOpen, setSuppliersOpen] = useState(false);
   const [deliverySort, setDeliverySort] = useState<SortDir>("asc");
   const [priceSort, setPriceSort] = useState<SortDir>("");
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -218,8 +220,8 @@ function QuotePageInner() {
     maxDays !== "",
     inStock,
     changedOnly,
-    live,
     priceSort,
+    Boolean(name.trim()),
   ].filter(Boolean).length;
   const colCount = viewer.locked ? 8 : viewer.showCost ? 9 : 8;
   const searched = Boolean(sku.trim() || name.trim() || category);
@@ -369,83 +371,107 @@ function QuotePageInner() {
         />
       ) : null}
 
-      {/* Omnibar Search Panel */}
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
-        <div className="flex flex-col gap-4">
-          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-            <Input
-              placeholder="Артикул или OEM…"
-              value={sku}
-              onChange={(e) => {
-                setSku(e.target.value);
-                setPage(0);
-              }}
-              onKeyDown={(e) => e.key === "Enter" && load()}
-              className="h-11 text-base shadow-inner bg-background"
-            />
-            <Input
-              placeholder="Название или Бренд…"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setPage(0);
-              }}
-              onKeyDown={(e) => e.key === "Enter" && load()}
-              className="h-11 text-base shadow-inner bg-background"
-            />
-            <Button size="lg" onClick={() => { setPage(0); load(); }} className="h-11 px-8 font-semibold">
-              <Search className="mr-2 size-4" /> Найти
-            </Button>
-          </div>
-
-          {/* Categories Pill Grid */}
-          <div className="flex flex-wrap gap-2 pt-2 border-t border-border/50">
-            <button
+      {/* Артикул / OEM сверху */}
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          {!viewer.locked ? (
+            <Button
               type="button"
-              className={cn(
-                "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
-                !category
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-muted text-muted-foreground border-transparent hover:bg-muted/80",
-              )}
-              onClick={() => { setCategory(""); setPage(0); }}
+              variant={suppliersOpen ? "secondary" : "outline"}
+              size="lg"
+              className="h-11 shrink-0"
+              onClick={() => setSuppliersOpen((v) => !v)}
+              title="Поставщики"
             >
-              Все товары
-            </button>
-            {CATEGORIES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                className={cn(
-                  "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
-                  category === item
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-muted text-muted-foreground border-transparent hover:bg-muted/80",
-                )}
-                onClick={() => { setCategory(item); setPage(0); }}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
+              <PanelLeft className="size-4" />
+              <span className="ml-1.5 hidden sm:inline">Поставщики</span>
+              {supplierId !== "all" ? (
+                <span className="ml-1 rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold">1</span>
+              ) : null}
+            </Button>
+          ) : null}
+          <Input
+            placeholder="Артикул или OEM…"
+            value={sku}
+            onChange={(e) => {
+              setSku(e.target.value);
+              setPage(0);
+            }}
+            onKeyDown={(e) => e.key === "Enter" && load()}
+            className="h-11 flex-1 text-base shadow-inner bg-background"
+          />
+          <Button size="lg" onClick={() => { setPage(0); load(); }} className="h-11 px-8 font-semibold">
+            <Search className="mr-2 size-4" /> Найти
+          </Button>
+          <Button
+            type="button"
+            variant={filtersOpen ? "secondary" : "outline"}
+            size="lg"
+            className="h-11"
+            onClick={() => setFiltersOpen((v) => !v)}
+          >
+            <Filter className="mr-2 size-4" />
+            Фильтры поиска
+            {extraFilterCount ? (
+              <span className="ml-1.5 rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold">
+                {extraFilterCount}
+              </span>
+            ) : null}
+          </Button>
         </div>
       </div>
 
+      <div className="flex gap-4">
+        {suppliersOpen && !viewer.locked ? (
+          <aside className="w-full shrink-0 rounded-xl border border-border bg-card p-3 sm:w-64 lg:w-72">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-sm font-medium">Поставщики</p>
+              <Button type="button" size="icon-sm" variant="ghost" onClick={() => setSuppliersOpen(false)}>
+                <X className="size-4" />
+              </Button>
+            </div>
+            <SupplierFilter
+              suppliers={suppliers}
+              value={supplierId}
+              onChange={(id) => {
+                setSupplierId(id || "all");
+                setPage(0);
+              }}
+              canCreate={canCreateSupplier(viewer.user)}
+            />
+          </aside>
+        ) : null}
+
+        <div className="min-w-0 flex-1 flex flex-col gap-4">
+
         {filtersOpen ? (
           <div className="grid gap-3 rounded-xl border border-border bg-card/60 p-3 sm:grid-cols-2 lg:grid-cols-4">
-            {!viewer.locked ? (
-            <div className="sm:col-span-2 lg:col-span-4">
-              <SupplierFilter
-                suppliers={suppliers}
-                value={supplierId}
-                onChange={(id) => {
-                  setSupplierId(id || "all");
+            <div className="sm:col-span-2">
+              <Label className="mb-1 block text-xs font-medium text-muted-foreground">Название</Label>
+              <Input
+                placeholder="Поиск по названию…"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
                   setPage(0);
                 }}
-                canCreate={canCreateSupplier(viewer.user)}
+                onKeyDown={(e) => e.key === "Enter" && load()}
+                className="bg-background"
               />
             </div>
-            ) : null}
+            <div>
+              <Label className="mb-1 block text-xs font-medium text-muted-foreground">Категория</Label>
+              <SearchPick
+                value={category}
+                onChange={(id) => {
+                  setCategory(id || "");
+                  setPage(0);
+                }}
+                placeholder="Все категории"
+                emptyLabel="Все категории"
+                options={CATEGORIES.map((item) => ({ id: item, label: item }))}
+              />
+            </div>
             <div>
               <Label className="mb-1 block text-xs font-medium text-muted-foreground">Бренд</Label>
               <SearchPick
@@ -539,12 +565,6 @@ function QuotePageInner() {
                   <Label className="font-normal">Обновления цены</Label>
                 </label>
               ) : null}
-              {viewer.showLiveSearch ? (
-                <label className="flex items-center gap-2 text-sm">
-                  <Checkbox checked={live} onCheckedChange={(checked) => setLive(checked === true)} />
-                  <Label className="font-normal">Онлайн API (АвтоЕвро / Росско…)</Label>
-                </label>
-              ) : null}
             </div>
           </div>
         ) : null}
@@ -553,13 +573,13 @@ function QuotePageInner() {
         <ClientCartBar clientId={quoteClientId} onClientId={setClientId} onSelectDraft={setOrderId} />
       ) : null}
 
-      {needsBrand && brandOptions.length > 0 ? (
+      {needsBrand && brandOptions.length > 0 && brand === "all" ? (
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
           <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
             {brandHint || "На этот артикул несколько брендов — выберите бренд для проценки."}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Пример: <span className="font-mono">ZIC 202615</span> или клик по бренду ниже.
+            Число = сколько поставщиков отдали этот бренд. После выбора сразу офферы (без списка поставщиков).
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {brandOptions.slice(0, 30).map((item) => (
@@ -568,32 +588,39 @@ function QuotePageInner() {
                 type="button"
                 className={cn(
                   "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
-                  brand === item.name
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-transparent bg-muted text-muted-foreground hover:bg-muted/80",
+                  "border-transparent bg-muted text-muted-foreground hover:bg-muted/80",
                 )}
                 onClick={() => {
                   setBrand(item.name);
-                  setFiltersOpen(true);
+                  setSuppliersOpen(false);
+                  setFiltersOpen(false);
                   setPage(0);
                 }}
               >
                 {item.name}
+                <span className="ml-1.5 rounded-full bg-background/80 px-1.5 text-[10px] font-bold tabular-nums">
+                  {item.count}
+                </span>
               </button>
             ))}
-            {brand !== "all" ? (
-              <button
-                type="button"
-                className="inline-flex items-center rounded-full border border-transparent px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted/80"
-                onClick={() => {
-                  setBrand("all");
-                  setPage(0);
-                }}
-              >
-                Сбросить бренд
-              </button>
-            ) : null}
           </div>
+        </div>
+      ) : null}
+      {brand !== "all" ? (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>
+            Бренд: <span className="font-semibold text-foreground">{brand}</span>
+          </span>
+          <button
+            type="button"
+            className="underline-offset-2 hover:underline"
+            onClick={() => {
+              setBrand("all");
+              setPage(0);
+            }}
+          >
+            Сбросить
+          </button>
         </div>
       ) : null}
 
@@ -843,6 +870,9 @@ function QuotePageInner() {
           </Button>
         </div>
       ) : null}
+
+        </div>
+      </div>
 
       {!viewer.locked ? (
         <OfferDrawer
