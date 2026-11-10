@@ -17,6 +17,23 @@ export interface QueryFilters extends CatalogBrowseFilter {
   pageSize?: number;
 }
 
+const LIVE_OFFER_CAP = 400;
+
+function sortOffersByPrice(a: Offer, b: Offer) {
+  return a.price - b.price || a.deliveryDays - b.deliveryDays || a.sku.localeCompare(b.sku, "ru");
+}
+
+function passesOfferFilters(offer: Offer, filters: QueryFilters) {
+  if (filters.brand && offer.brand.toLowerCase() !== filters.brand.toLowerCase()) return false;
+  if (!categoryMatches(offer.category, filters.category)) return false;
+  if (filters.inStock && offer.stock <= 0) return false;
+  if (filters.minPrice && offer.price < filters.minPrice) return false;
+  if (filters.maxPrice && offer.price > filters.maxPrice) return false;
+  if (filters.maxDays && (offer.deliveryDays || 99) > filters.maxDays) return false;
+  if (filters.changedOnly && !offer.changedAt) return false;
+  return true;
+}
+
 export async function queryPriceOffers(
   suppliers: Supplier[],
   demoOffers: Offer[],
@@ -29,11 +46,8 @@ export async function queryPriceOffers(
     (item) => item.active !== false && (!filters.supplierId || item.id === filters.supplierId),
   );
   const brandMap = new Map<string, number>();
-  const offers: Offer[] = [];
-  let total = 0;
-  let catalogRows = 0;
-  let remainingSkip = offset;
-  let remainingTake = pageSize;
+  const q = (filters.q ?? "").trim().toLowerCase();
+  const liveMode = Boolean(filters.live && q.length >= 2);
 
   const filter: CatalogBrowseFilter = {
     q: filters.q,
@@ -47,37 +61,53 @@ export async function queryPriceOffers(
     changedOnly: filters.changedOnly,
   };
 
-  for (const supplier of selected) {
-    const chunk = await browseCatalog(supplier, {
-      ...filter,
-      offset: remainingSkip,
-      limit: Math.max(remainingTake, 0),
-    });
-    catalogRows += chunk.count;
-    total += chunk.total;
-    for (const brand of chunk.brands) {
-      brandMap.set(brand.name, (brandMap.get(brand.name) ?? 0) + brand.count);
+  const offers: Offer[] = [];
+  let total = 0;
+  let catalogRows = 0;
+
+  if (liveMode) {
+    // Live + file: collect a capped pool, then paginate the merged list.
+    // (Old path paged files then always sliced live from 0 → page 2+ looked broken.)
+    for (const supplier of selected) {
+      const chunk = await browseCatalog(supplier, {
+        ...filter,
+        offset: 0,
+        limit: Math.min(LIVE_OFFER_CAP, 200),
+      });
+      catalogRows += chunk.count;
+      for (const brand of chunk.brands) {
+        brandMap.set(brand.name, (brandMap.get(brand.name) ?? 0) + brand.count);
+      }
+      offers.push(...chunk.offers.map(applyPairFields));
     }
-    if (remainingSkip >= chunk.total) {
-      remainingSkip -= chunk.total;
-      continue;
+  } else {
+    let remainingSkip = offset;
+    let remainingTake = pageSize;
+    for (const supplier of selected) {
+      const chunk = await browseCatalog(supplier, {
+        ...filter,
+        offset: remainingSkip,
+        limit: Math.max(remainingTake, 0),
+      });
+      catalogRows += chunk.count;
+      total += chunk.total;
+      for (const brand of chunk.brands) {
+        brandMap.set(brand.name, (brandMap.get(brand.name) ?? 0) + brand.count);
+      }
+      if (remainingSkip >= chunk.total) {
+        remainingSkip -= chunk.total;
+        continue;
+      }
+      remainingSkip = 0;
+      offers.push(...chunk.offers.map(applyPairFields));
+      remainingTake -= chunk.offers.length;
     }
-    remainingSkip = 0;
-    offers.push(...chunk.offers);
-    remainingTake -= chunk.offers.length;
   }
 
-  const q = (filters.q ?? "").trim().toLowerCase();
   const demoHits = selected.length
     ? demoOffers.filter((offer) => {
         if (filters.supplierId && offer.supplierId !== filters.supplierId) return false;
-        if (filters.brand && offer.brand.toLowerCase() !== filters.brand.toLowerCase()) return false;
-        if (!categoryMatches(offer.category, filters.category)) return false;
-        if (filters.inStock && offer.stock <= 0) return false;
-        if (filters.minPrice && offer.price < filters.minPrice) return false;
-        if (filters.maxPrice && offer.price > filters.maxPrice) return false;
-        if (filters.maxDays && (offer.deliveryDays || 99) > filters.maxDays) return false;
-        if (filters.changedOnly && !offer.changedAt) return false;
+        if (!passesOfferFilters(offer, filters)) return false;
         if (!q) return true;
         const field = filters.qField || "any";
         const sku = offer.sku.toLowerCase();
@@ -94,25 +124,23 @@ export async function queryPriceOffers(
       })
     : [];
 
-  const demoSlice = demoHits.slice(0, Math.max(pageSize, 40));
   const seen = new Set(offers.map((item) => item.id));
-  for (const offer of demoSlice) {
+  for (const offer of demoHits) {
     if (seen.has(offer.id)) continue;
     offers.push(applyPairFields(offer));
     seen.add(offer.id);
   }
 
   let liveHits = 0;
-  if (filters.live && q.length >= 2) {
+  if (liveMode) {
     const beforeLive = offers.length;
     for (const supplier of selected) {
-      const mergeLive = async (
-        run: () => Promise<{ offers: Offer[] }>,
-      ) => {
+      const mergeLive = async (run: () => Promise<{ offers: Offer[] }>) => {
         try {
           const live = await run();
           for (const offer of live.offers) {
             if (seen.has(offer.id)) continue;
+            if (!passesOfferFilters(offer, filters)) continue;
             offers.push(applyPairFields(offer));
             seen.add(offer.id);
           }
@@ -163,14 +191,28 @@ export async function queryPriceOffers(
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ru"))
     .slice(0, 250);
 
+  if (liveMode) {
+    offers.sort(sortOffersByPrice);
+    const capped = offers.slice(0, LIVE_OFFER_CAP);
+    return {
+      offers: capped.slice(offset, offset + pageSize),
+      total: capped.length,
+      page,
+      pageSize,
+      brands,
+      catalogRows,
+      liveHits: Math.min(liveHits, LIVE_OFFER_CAP),
+    };
+  }
+
   return {
-    offers: offers.slice(0, pageSize + demoSlice.length),
-    total: total + demoHits.length + liveHits,
+    offers: offers.slice(0, pageSize),
+    total: total + demoHits.length,
     page,
     pageSize,
     brands,
     catalogRows,
-    liveHits,
+    liveHits: 0,
   };
 }
 
@@ -195,7 +237,11 @@ export async function priceMeta(suppliers: Supplier[]) {
   for (const supplier of suppliers.filter((item) => item.active !== false)) {
     const meta = await catalogMeta(supplier);
     rows += meta.count;
-    perSupplier.push({ id: supplier.id, name: supplier.name, count: meta.count || supplier.catalogCount || 0 });
+    perSupplier.push({
+      id: supplier.id,
+      name: supplier.name,
+      count: meta.count || supplier.catalogCount || 0,
+    });
     for (const brand of meta.brands) {
       brands.set(brand.name, (brands.get(brand.name) ?? 0) + brand.count);
     }

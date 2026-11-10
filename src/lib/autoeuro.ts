@@ -237,22 +237,53 @@ function daysFromDeliveryTime(value?: string | null, fallback = 2) {
   return Math.max(0, days);
 }
 
+/** Docs: cross NULL = искомый; 0 кросс; 1 замена; 2 синоним бренда; 3 проверенный кросс; 10–12 комплект/часть/тюнинг. */
+const AUTOEURO_CROSS_LABEL: Record<string, string> = {
+  "0": "кросс",
+  "1": "замена номера",
+  "2": "синоним бренда",
+  "3": "проверенный кросс",
+  "10": "комплект",
+  "11": "часть",
+  "12": "тюнинг",
+};
+
+function autoeuroCrossLabel(cross: AutoeuroItem["cross"]) {
+  if (cross == null || cross === "") return "";
+  return AUTOEURO_CROSS_LABEL[String(cross)] || `кросс:${cross}`;
+}
+
 export function autoeuroItemsToOffers(supplier: Supplier, items: AutoeuroItem[]): Offer[] {
   const now = new Date().toISOString();
+  const requested = new Set<string>();
+  const analogs = new Set<string>();
+  for (const item of items) {
+    const code = normalizeSku(String(item.code || ""));
+    if (!code) continue;
+    if (item.cross == null || item.cross === "") requested.add(code);
+    else analogs.add(code);
+  }
   return items
     .map((item) => {
       const sku = String(item.code || "").replace(/\s+/g, "");
       if (!sku) return null;
+      const skuNorm = normalizeSku(sku);
+      const label = autoeuroCrossLabel(item.cross);
+      const isAnalog = Boolean(label);
+      const crossOems = isAnalog
+        ? Array.from(requested).filter((code) => code !== skuNorm).slice(0, 40)
+        : Array.from(analogs).filter((code) => code !== skuNorm).slice(0, 40);
+      const baseName = String(item.name || sku);
       const offerToken = item.offer_key || `${sku}:${item.warehouse_key || item.warehouse_name || "ae"}`;
       return {
         id: offerKey(supplier.id, sku, offerToken),
         supplierId: supplier.id,
         sku,
         brand: String(item.brand || "—"),
-        name: String(item.name || sku),
+        name: label ? `${baseName} · ${label}` : baseName,
         displayName: "",
-        oem: normalizeSku(sku),
-        crossOems: [],
+        oem: skuNorm,
+        crossOems,
         category: "Расходники",
         price: num(item.price),
         currency: String(item.currency || "RUB"),
@@ -262,6 +293,7 @@ export function autoeuroItemsToOffers(supplier: Supplier, items: AutoeuroItem[])
         deliveryDays: daysFromDeliveryTime(item.delivery_time, supplier.deliveryDaysMoscow || 2),
         stockId: item.offer_key || "",
         vendorCode: sku,
+        notes: label || undefined,
         updatedAt: now,
         source: "api" as const,
       };
@@ -309,17 +341,19 @@ export async function autoeuroSearch(
       }
     }
 
-    const items: AutoeuroItem[] = [];
-    for (const pair of pairs.slice(0, 8)) {
-      const found = await autoeuroSearchItems(ready, {
-        brand: pair.brand,
-        code: pair.code,
-        deliveryKey,
-        withCrosses: true,
-        withOffers: false,
-      });
-      items.push(...found);
-    }
+    const brandPairs = pairs.slice(0, 6);
+    const batches = await Promise.all(
+      brandPairs.map((pair) =>
+        autoeuroSearchItems(ready, {
+          brand: pair.brand,
+          code: pair.code,
+          deliveryKey,
+          withCrosses: true,
+          withOffers: false,
+        }).catch(() => [] as AutoeuroItem[]),
+      ),
+    );
+    const items = batches.flat();
     const live = autoeuroItemsToOffers(ready, items);
     const map = new Map<string, Offer>();
     for (const offer of [...live, ...fileHits]) {
