@@ -4,7 +4,9 @@ import { normalizeSku } from "@/lib/format";
 import { isDisplayableImage, isImageFilename, isRemoteRef, mediaBasename, uniqueUrls } from "@/lib/media";
 import type { ZipEntry } from "@/lib/zip";
 
-const ROOT = path.join(process.cwd(), "data", "media");
+import { dataPath } from "@/lib/data-dir";
+
+const ROOT = dataPath("media");
 const MAX_FILES = 8_000;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
@@ -43,19 +45,19 @@ export function publicMediaUrl(supplierId: string, relative: string) {
 
 export async function writeMediaFile(supplierId: string, relative: string, body: Buffer) {
   const safe = sanitizeRelative(relative);
-  const dest = path.join(ROOT, supplierId, safe);
+  const dest = path.join(/*turbopackIgnore: true*/ ROOT, supplierId, safe);
   await mkdir(path.dirname(dest), { recursive: true });
-  await writeFile(dest, body);
+  await writeFile(/*turbopackIgnore: true*/ dest, body);
   return publicMediaUrl(supplierId, safe);
 }
 
 export async function readMediaFile(supplierId: string, relative: string) {
-  const root = path.resolve(ROOT, supplierId);
-  const dest = path.resolve(root, sanitizeRelative(relative));
+  const root = path.resolve(/*turbopackIgnore: true*/ ROOT, supplierId);
+  const dest = path.resolve(/*turbopackIgnore: true*/ root, sanitizeRelative(relative));
   if (dest !== root && !dest.startsWith(`${root}${path.sep}`)) {
     throw new Error("Некорректный путь");
   }
-  return readFile(dest);
+  return readFile(/*turbopackIgnore: true*/ dest);
 }
 
 export function mediaContentType(relative: string) {

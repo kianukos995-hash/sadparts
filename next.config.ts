@@ -7,6 +7,17 @@ const nextConfig: NextConfig = {
   // Minimal Node server for Electron / NSIS packaging.
   output: "standalone",
   serverExternalPackages: ["exceljs"],
+  // Prevent accidental tracing of installer artifacts / backups into standalone.
+  outputFileTracingExcludes: {
+    "*": [
+      "./release/**",
+      "./backup/**",
+      "./data/**",
+      "./.git/**",
+      "./node_modules/electron/**",
+      "./node_modules/electron-builder/**",
+    ],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "80mb",

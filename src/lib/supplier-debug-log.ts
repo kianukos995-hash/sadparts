@@ -1,8 +1,9 @@
 import { mkdir, appendFile } from "node:fs/promises";
 import path from "node:path";
+import { dataPath } from "@/lib/data-dir";
 import { maskKey } from "@/lib/format";
 
-const CAPTURE_DIR = path.join(process.cwd(), "data", "supplier-captures");
+const CAPTURE_DIR = dataPath("supplier-captures");
 const MAX_LOG_CHARS = 200_000;
 
 /** Mask known secrets and common KEY1/KEY2 / Bearer patterns for safe debug logs. */
@@ -19,9 +20,16 @@ export function maskSecrets(text: string, secrets: Array<string | undefined | nu
   );
   out = out.replace(/(Bearer\s+)(\S+)/gi, (_m, prefix: string, token: string) => `${prefix}${maskKey(token)}`);
   out = out.replace(
-    /(["']?(?:api[_-]?key|apikey|token|password|KEY1|KEY2)["']?\s*[:=]\s*["']?)([^"',\s}<>]+)/gi,
+    /(["']?(?:api[_-]?key|apikey|token|password|pass|login|userlogin|userpsw|KEY1|KEY2|AuthCode)["']?\s*[:=]\s*["']?)([^"',\s}<>]+)/gi,
     (_m, prefix: string, value: string) => `${prefix}${maskKey(value)}`,
   );
+  out = out.replace(/([?&](?:login|pass|userlogin|userpsw|key|apikey)=)([^&]+)/gi, (_m, prefix: string, value: string) => {
+    try {
+      return `${prefix}${maskKey(decodeURIComponent(value))}`;
+    } catch {
+      return `${prefix}${maskKey(value)}`;
+    }
+  });
   return out;
 }
 

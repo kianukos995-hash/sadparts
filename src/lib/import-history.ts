@@ -3,7 +3,9 @@ import path from "node:path";
 import { invalidateCatalog } from "@/lib/file-catalog";
 import type { ImportHistoryItem } from "@/lib/types";
 
-const DIR = path.join(process.cwd(), "data", "imports");
+import { dataPath } from "@/lib/data-dir";
+
+const DIR = dataPath("imports");
 const INDEX = path.join(DIR, "history.json");
 const KEEP = 12;
 
@@ -22,7 +24,7 @@ async function writeIndex(items: ImportHistoryItem[]) {
 }
 
 function catalogPath(supplierId: string) {
-  return path.join(process.cwd(), "data", "catalogs", `${supplierId}.jsonl`);
+  return dataPath("catalogs", `${supplierId}.jsonl`);
 }
 
 export async function listImportHistory(supplierId?: string) {

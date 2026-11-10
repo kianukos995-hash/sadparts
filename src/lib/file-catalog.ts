@@ -8,7 +8,9 @@ import { applyPatch, readPatches } from "@/lib/offer-patches";
 import { applyPairFields } from "@/lib/offer-extra";
 import type { Offer, Supplier } from "@/lib/types";
 
-const DIR = path.join(process.cwd(), "data", "catalogs");
+import { dataPath } from "@/lib/data-dir";
+
+const DIR = dataPath("catalogs");
 
 export interface CatalogRow {
   guid: string;

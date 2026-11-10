@@ -1,6 +1,6 @@
 {
   "name": "sadparts-prices",
-  "version": "0.1.2",
+  "version": "0.1.4",
   "private": true,
   "main": "electron/main.cjs",
   "description": "SadParts — desktop prices and parts workstation",
@@ -18,7 +18,8 @@
     "test:rossko": "npx --yes tsx scripts/rossko-soap-check.ts",
     "test:live": "npx --yes tsx scripts/supplier-live-check.ts",
     "test:autoeuro": "npx --yes tsx scripts/autoeuro-check.ts",
-    "test:import": "npx --yes tsx scripts/price-import-check.ts && npx --yes tsx scripts/invoice-check.ts && npx --yes tsx scripts/money-check.ts && npx --yes tsx scripts/suppliers-hr-check.ts && npx --yes tsx scripts/key-login-check.ts && npx --yes tsx scripts/org-policy-check.ts && npx --yes tsx scripts/supplier-presets-check.ts && npx --yes tsx scripts/mailbox-check.ts && npx --yes tsx scripts/reprice-check.ts && npx --yes tsx scripts/supplier-live-check.ts && npx --yes tsx scripts/autoeuro-check.ts",
+    "test:adapters": "npx --yes tsx scripts/live-adapters-check.ts",
+    "test:import": "npx --yes tsx scripts/price-import-check.ts && npx --yes tsx scripts/invoice-check.ts && npx --yes tsx scripts/money-check.ts && npx --yes tsx scripts/suppliers-hr-check.ts && npx --yes tsx scripts/key-login-check.ts && npx --yes tsx scripts/org-policy-check.ts && npx --yes tsx scripts/supplier-presets-check.ts && npx --yes tsx scripts/mailbox-check.ts && npx --yes tsx scripts/reprice-check.ts && npx --yes tsx scripts/supplier-live-check.ts && npx --yes tsx scripts/autoeuro-check.ts && npx --yes tsx scripts/live-adapters-check.ts",
     "postinstall": "prisma skills sync || exit 0"
   },
   "dependencies": {

@@ -1,9 +1,9 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import type { EmailInboxItem } from "@/lib/types";
+import { dataDir, dataPath } from "@/lib/data-dir";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const INBOX_FILE = path.join(DATA_DIR, "email-inbox.json");
+const DATA_DIR = dataDir();
+const INBOX_FILE = dataPath("email-inbox.json");
 
 export async function readEmailInbox(): Promise<EmailInboxItem[]> {
   try {

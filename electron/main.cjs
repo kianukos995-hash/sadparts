@@ -28,10 +28,14 @@ function projectRoot() {
   return path.resolve(__dirname, "..");
 }
 
-function userDataDbPath() {
+function userDataDir() {
   const dir = path.join(app.getPath("userData"), "data");
   fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, "sadparts.db");
+  return dir;
+}
+
+function userDataDbPath() {
+  return path.join(userDataDir(), "sadparts.db");
 }
 
 function ensureDatabase() {
@@ -105,12 +109,15 @@ function startServer() {
   // Prisma SQLite URLs: absolute path with forward slashes
   const databaseUrl = `file:${dbFile.replace(/\\/g, "/")}`;
 
+  const dataDir = userDataDir();
   const env = {
     ...process.env,
     PORT: String(PORT),
     HOST,
     HOSTNAME: HOST,
     DATABASE_URL: databaseUrl,
+    // JSON store / auth / catalogs — not Program Files cwd
+    SADPARTS_DATA: dataDir,
     NODE_ENV: "production",
     ELECTRON_RUN_AS_NODE: "1",
   };

@@ -2,7 +2,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Offer } from "@/lib/types";
 
-const DIR = path.join(process.cwd(), "data", "patches");
+import { dataPath } from "@/lib/data-dir";
+
+const DIR = dataPath("patches");
 
 export type OfferPatch = Partial<
   Pick<

@@ -1,6 +1,7 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DEMO_KEYS, EXAMPLE_ORG_ID, ROSSKO_API_BASE, STORE_VERSION } from "@/lib/constants";
+import { dataDir, dataPath } from "@/lib/data-dir";
 import { mergeCrosses } from "@/lib/cross-catalog";
 import type { OfferPatch } from "@/lib/offer-patches";
 import { removeCatalog } from "@/lib/file-catalog";
@@ -48,8 +49,8 @@ import { PINNED_PRICE_MAILBOX, overlayMailboxSettings } from "@/lib/price-mailbo
 import { attachPresetMeta } from "@/lib/supplier-presets";
 import { prisma } from "@/lib/db";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
+const DATA_DIR = dataDir();
+const SETTINGS_FILE = dataPath("settings.json");
 
 let cachedSettings: AppSettings | null = null;
 let settingsFileLastModified = 0;

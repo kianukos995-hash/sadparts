@@ -1,8 +1,9 @@
 import { appendFile, mkdir, open } from "node:fs/promises";
 import path from "node:path";
+import { dataPath } from "@/lib/data-dir";
 import type { ActivityEvent } from "@/lib/types";
 
-const FILE = path.join(process.cwd(), "data", "activity.jsonl");
+const FILE = dataPath("activity.jsonl");
 
 export async function logActivity(event: Omit<ActivityEvent, "id" | "at"> & { at?: string }) {
   const row: ActivityEvent = {

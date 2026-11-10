@@ -1,12 +1,12 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import type { AccessKeyRecord, AccountStatus, KeyOwner, PriceView, PublicUser, UserRole } from "@/lib/types";
 import {
   DEMO_LOGIN_KEY,
   DEMO_LOGIN_KEY_USER_ID,
   EXAMPLE_ORG_USER_ID,
 } from "@/lib/constants";
+import { dataDir, dataPath } from "@/lib/data-dir";
 import { keyedUserIdsFor, canEditAccessKey, visibleAccessKeys } from "@/lib/scope";
 import {
   mergeKeyOwner,
@@ -15,8 +15,8 @@ import {
   ownerForRole,
 } from "@/lib/access-keys";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const AUTH_FILE = path.join(DATA_DIR, "auth.json");
+const DATA_DIR = dataDir();
+const AUTH_FILE = dataPath("auth.json");
 export const SESSION_COOKIE = "sadparts_sid";
 export const GUEST_COOKIE = "sadparts_gid";
 const SESSION_DAYS = 30;
@@ -340,10 +340,12 @@ export function loginUser(email: string, password: string) {
     const auth = await readAuthFile();
     const user = auth.users.find((item) => item.email.toLowerCase() === email.trim().toLowerCase());
     if (!user || !verifyPassword(password, user.passwordHash)) {
-      throw new Error("Неверный email или пароль");
+      throw statusError("Неверный email или пароль", 401);
     }
-    if (user.status === "blocked") throw new Error("Аккаунт заблокирован");
-    if (user.status === "pending_email") throw new Error("Сначала подтвердите почту кодом из письма");
+    if (user.status === "blocked") throw statusError("Аккаунт заблокирован", 403);
+    if (user.status === "pending_email") {
+      throw statusError("Сначала подтвердите почту кодом из письма", 403);
+    }
     const session: AuthSession = {
       id: randomBytes(24).toString("hex"),
       userId: user.id,
