@@ -54,6 +54,14 @@ export async function resolveSafeUrl(raw: string, origin: URL) {
   return target;
 }
 
+function assertHeaderValue(label: string, value: string) {
+  if (/[^\x00-\xFF]/.test(value)) {
+    throw new Error(
+      `${label} содержит символы вне Latin-1 (часто маска ••••). Вставьте боевой ключ заново.`,
+    );
+  }
+}
+
 function buildHeaders(input: FetchFeedInput) {
   const headers = new Headers({
     Accept: "application/json, application/xml, text/csv, text/plain;q=0.8, */*;q=0.5",
@@ -61,10 +69,14 @@ function buildHeaders(input: FetchFeedInput) {
   const key = input.apiKey?.trim();
   const key2 = input.apiKey2?.trim();
   if (key) {
+    assertHeaderValue("API-ключ", key);
     if (input.authMode === "bearer") headers.set("Authorization", `Bearer ${key}`);
     else if (input.authMode === "header") headers.set(input.authHeaderName?.trim() || "X-Api-Key", key);
   }
-  if (key2) headers.set("X-Api-Key-2", key2);
+  if (key2) {
+    assertHeaderValue("KEY2", key2);
+    headers.set("X-Api-Key-2", key2);
+  }
   return headers;
 }
 

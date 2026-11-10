@@ -9,6 +9,7 @@ import { ensureRosskoDelivery, isRosskoDemo, isRosskoSupplier, rosskoDetails } f
 import { fetchFeed } from "@/lib/safe-fetch";
 import { isShateSupplier, shateProbe } from "@/lib/shate-m";
 import { captureSupplierResponse, classifyFetchError } from "@/lib/supplier-debug-log";
+import { looksMaskedSecret } from "@/lib/suppliers-scope";
 import type { Supplier } from "@/lib/types";
 
 const DEMO_KEY_VALUES = new Set<string>(Object.values(DEMO_KEYS));
@@ -52,6 +53,17 @@ function mapLiveError(error: unknown): ProbeResult {
 }
 
 export async function probeSupplier(supplier: Supplier, origin: URL): Promise<ProbeResult> {
+  const key1IsMask = Boolean(supplier.apiKey.trim()) && looksMaskedSecret(supplier.apiKey);
+  const key2IsMask = Boolean(supplier.apiKey2.trim()) && looksMaskedSecret(supplier.apiKey2);
+  if (key1IsMask || key2IsMask) {
+    return {
+      ok: false,
+      stage: "keys",
+      code: "other",
+      message:
+        "В поле ключа маска (****/••••), не секрет. Откройте карточку → вставьте боевой ключ заново → Сохранить → Проверить.",
+    };
+  }
   if (isDemoSupplierKeys(supplier)) {
     return {
       ok: false,

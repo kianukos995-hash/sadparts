@@ -155,8 +155,8 @@ export function publicSupplier(supplier: Supplier, hideSecrets: boolean): Suppli
   if (!hideSecrets) return supplier;
   return {
     ...supplier,
-    apiKey: supplier.apiKey ? "••••" : "",
-    apiKey2: supplier.apiKey2 ? "••••" : "",
+    apiKey: supplier.apiKey ? "****" : "",
+    apiKey2: supplier.apiKey2 ? "****" : "",
   };
 }
 

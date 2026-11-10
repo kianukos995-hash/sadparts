@@ -23,7 +23,8 @@ export function KeyField({
       <Input
         type={visible ? "text" : "password"}
         autoComplete="off"
-        value={readOnly && !visible ? maskKey(value) : value}
+        value={readOnly && !visible ? maskKey(value) : value || ""}
+        // Never bind maskKey into an editable controlled value — saving •••• wipes live keys.
         onChange={onChange ? (event) => onChange(event.target.value) : undefined}
         readOnly={readOnly}
         placeholder={placeholder}

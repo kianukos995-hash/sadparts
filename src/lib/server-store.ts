@@ -47,6 +47,7 @@ import type {
 import { DEFAULT_COLUMN_MAP } from "@/lib/types";
 import { PINNED_PRICE_MAILBOX, overlayMailboxSettings } from "@/lib/price-mailbox";
 import { attachPresetMeta } from "@/lib/supplier-presets";
+import { resolveSupplierSecrets, scrubMaskedSupplierSecrets } from "@/lib/suppliers-scope";
 import { prisma } from "@/lib/db";
 
 const DATA_DIR = dataDir();
@@ -198,7 +199,14 @@ function migrateStore(store: StoreSnapshot): StoreSnapshot {
     scheduleArchives: Array.isArray(store.scheduleArchives) ? store.scheduleArchives : [],
     supplierRequests: Array.isArray(store.supplierRequests) ? store.supplierRequests : [],
   };
-  return from < 18 ? stripDemoSnapshot(next) : next;
+  let cleaned = from < 18 ? stripDemoSnapshot(next) : next;
+  if (from < 19) {
+    cleaned = {
+      ...cleaned,
+      suppliers: cleaned.suppliers.map(scrubMaskedSupplierSecrets),
+    };
+  }
+  return cleaned;
 }
 
 const DEMO_SUPPLIER_IDS = new Set(["sup-rossko", "sup-autopiter", "sup-exist", "sup-file"]);
@@ -385,8 +393,10 @@ export function resetStore() {
 export function upsertSupplier(supplier: Supplier) {
   return enqueue(async () => {
     const store = await readStoreFile();
-    const nextSupplier = attachPresetMeta(supplier);
-    const exists = store.suppliers.some((item) => item.id === nextSupplier.id);
+    const current = store.suppliers.find((item) => item.id === supplier.id);
+    // Never persist UI masks (•••• / ****) over live keys.
+    const nextSupplier = attachPresetMeta(resolveSupplierSecrets(supplier, current));
+    const exists = Boolean(current);
     const next: StoreSnapshot = {
       ...store,
       suppliers: exists

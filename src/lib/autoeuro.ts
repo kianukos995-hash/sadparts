@@ -82,6 +82,11 @@ async function autoeuroPost(
 ) {
   const key = apiKey.trim();
   if (!key) throw new Error("Для АвтоЕвро нужен API-ключ из ЛК shop.autoeuro.ru");
+  if (/[^\x00-\xFF]/.test(key)) {
+    throw new Error(
+      "API-ключ содержит недопустимые символы (например •). Вставьте ключ из ЛК заново, не маску из интерфейса.",
+    );
+  }
   const origin = new URL("https://api.autoeuro.ru");
   const target = await resolveSafeUrl(`${normalizeAutoeuroBaseUrl(baseUrl)}/${action}`, origin);
   const controller = new AbortController();

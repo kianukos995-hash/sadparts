@@ -1,9 +1,18 @@
 import type { Offer, Organization, PublicUser, Supplier } from "@/lib/types";
 
+/** Placeholder from sanitize/publicSupplier — never persist as a real key. */
 export function looksMaskedSecret(value?: string): boolean {
-  if (!value) return true;
-  return /[•…]/.test(value) || value.includes("...");
+  // Empty string = "keep previous" on upsert (see resolveSupplierSecrets).
+  if (value == null) return true;
+  const v = value.trim();
+  if (!v) return true;
+  // Unicode bullets (U+2022) or ASCII stars used as mask — also break Fetch Headers (ByteString).
+  if (/^[•\u2022*]+$/.test(v)) return true;
+  if (/[•…]/.test(v) || v.includes("...")) return true;
+  return false;
 }
+
+export const MASKED_SECRET = "****";
 
 export function isAdminOwnedSupplier(supplier: Supplier): boolean {
   return (supplier.ownerRole ?? "admin") === "admin";
@@ -111,23 +120,47 @@ export function filterOffersForActor(
 export function sanitizeSupplierForActor(
   supplier: Supplier,
   actor: PublicUser | null | undefined,
-  // Список организаций оставлен в сигнатуре: ключи больше не зависят от права редактировать.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _orgs: Organization[],
+  orgs: Organization[],
 ): Supplier {
   const locked = Boolean(actor && actor.role !== "admin" && isSupplierLockedForOrg(supplier));
+  // Editors need real keys in the form; others get ASCII mask (not • — breaks browser Headers).
+  if (canEditSupplier(supplier, actor, orgs)) {
+    return {
+      ...supplier,
+      apiUrl: locked ? "" : supplier.apiUrl,
+    };
+  }
   return {
     ...supplier,
-    apiKey: supplier.apiKey ? "••••" : "",
-    apiKey2: supplier.apiKey2 ? "••••" : "",
+    apiKey: supplier.apiKey ? MASKED_SECRET : "",
+    apiKey2: supplier.apiKey2 ? MASKED_SECRET : "",
     apiUrl: locked ? "" : supplier.apiUrl,
   };
 }
 
+function usableSecret(value?: string): string {
+  if (!value || looksMaskedSecret(value)) return "";
+  return value;
+}
+
+/** Keep previous key only when incoming is blank/mask AND previous is a real secret. */
 export function resolveSupplierSecrets(incoming: Supplier, current?: Supplier): Supplier {
+  const keepKey = (incomingValue?: string, currentValue?: string) => {
+    if (looksMaskedSecret(incomingValue)) return usableSecret(currentValue);
+    return incomingValue ?? "";
+  };
   return {
     ...incoming,
-    apiKey: looksMaskedSecret(incoming.apiKey) ? (current?.apiKey ?? "") : incoming.apiKey,
-    apiKey2: looksMaskedSecret(incoming.apiKey2) ? (current?.apiKey2 ?? "") : incoming.apiKey2,
+    apiKey: keepKey(incoming.apiKey, current?.apiKey),
+    apiKey2: keepKey(incoming.apiKey2, current?.apiKey2),
+  };
+}
+
+/** Drop Unicode/ASCII masks already written into combat store. */
+export function scrubMaskedSupplierSecrets(supplier: Supplier): Supplier {
+  return {
+    ...supplier,
+    apiKey: usableSecret(supplier.apiKey),
+    apiKey2: usableSecret(supplier.apiKey2),
   };
 }

@@ -57,8 +57,9 @@ export function formatStock(stock: number) {
 export function maskKey(key: string) {
   const value = key.trim();
   if (!value) return "не задан";
-  if (value.length <= 6) return "••••••";
-  return `${value.slice(0, 3)}••••${value.slice(-4)}`;
+  // ASCII only — Unicode • (U+2022) breaks browser Fetch Headers (ByteString).
+  if (value.length <= 6) return "******";
+  return `${value.slice(0, 3)}****${value.slice(-4)}`;
 }
 
 export function normalizeSku(value: string) {
