@@ -148,7 +148,7 @@ function QuotePageInner() {
     if (maxDays) params.set("maxDays", maxDays);
     if (inStock) params.set("inStock", "1");
     if (changedOnly) params.set("changed", "1");
-    if (live && !viewer.locked) params.set("live", "1");
+    if (!viewer.locked) params.set("live", live ? "1" : "0");
     if (quoteClientId) params.set("clientId", quoteClientId);
     params.set("page", String(page));
     params.set("pageSize", "40");
@@ -463,7 +463,7 @@ function QuotePageInner() {
                   <Label className="font-normal">Обновления цены</Label>
                 </label>
               ) : null}
-              {viewer.showAdminCost ? (
+              {viewer.showLiveSearch ? (
                 <label className="flex items-center gap-2 text-sm">
                   <Checkbox checked={live} onCheckedChange={(checked) => setLive(checked === true)} />
                   <Label className="font-normal">Онлайн API (АвтоЕвро / Росско…)</Label>
@@ -492,7 +492,7 @@ function QuotePageInner() {
             ? "Полный каталог закрыт. Найдите запчасть по артикулу, OEM, названию или категории с главной."
             : viewer.locked
               ? "По этому запросу позиций нет. Попробуйте другой артикул или категорию."
-              : "Позиций нет. Загрузите прайс в карточке поставщика или откройте доп. фильтры."}
+              : "Позиций нет. Включите «Онлайн API» в фильтрах или загрузите прайс в карточке поставщика."}
         </p>
       ) : (
         <Table>

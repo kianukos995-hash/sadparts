@@ -3,7 +3,7 @@
 import { useAvtoPrice } from "@/hooks/use-avtoprice";
 import { useAuth } from "@/hooks/use-auth";
 import { bandsForRole } from "@/lib/roles";
-import { canSeeCost, clientNavOnly } from "@/lib/scope";
+import { canSeeCost, canUseLiveCatalogSearch, clientNavOnly } from "@/lib/scope";
 import { priceViewFor } from "@/lib/price-view";
 import type { Client } from "@/lib/types";
 
@@ -32,6 +32,8 @@ export function useViewerPricing(selectedClientId?: string) {
     view: priceViewFor(user, client),
     showCost,
     showAdminCost: user?.role === "admin",
+    /** Онлайн API в проценке — desk-роли, каталог уже ограничен правами. */
+    showLiveSearch: canUseLiveCatalogSearch(user?.role),
     showOwnCost: showCost && user?.role !== "admin",
     costLabel: user?.role === "admin" ? "Закуп" : "Себестоимость",
     fallbackMarkup: settings.markupPercent,

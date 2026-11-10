@@ -14,6 +14,11 @@ export function isDeskRole(role?: UserRole) {
   return role === "admin" || role === "organization" || role === "manager";
 }
 
+/** Онлайн-поиск по API поставщиков в проценке (в рамках видимого каталога роли). */
+export function canUseLiveCatalogSearch(role?: UserRole) {
+  return isDeskRole(role);
+}
+
 export function isAdmin(role?: UserRole) {
   return role === "admin";
 }

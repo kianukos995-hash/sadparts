@@ -4,7 +4,7 @@ import { readSettings, readStore } from "@/lib/server-store";
 import type { CatalogBrowseFilter } from "@/lib/file-catalog";
 import { fail, requireUser } from "@/lib/session";
 import { publicOffer, viewerPriceContext } from "@/lib/viewer-price";
-import { clientNavOnly } from "@/lib/scope";
+import { canUseLiveCatalogSearch, clientNavOnly } from "@/lib/scope";
 import { catalogSupplierIds, filterOffersForActor } from "@/lib/suppliers-scope";
 import { anonymizeOffer, hideSuppliersFor } from "@/lib/client-catalog";
 
@@ -35,9 +35,10 @@ export async function GET(request: NextRequest) {
   const settings = await readSettings();
   const qRaw = url.searchParams.get("q") ?? "";
   const liveParam = url.searchParams.get("live");
-  // Admin: online supplier APIs on by default when searching; ?live=0 to file-only.
+  // Desk roles (admin/org/manager): live APIs on by default when searching; ?live=0 = file-only.
+  // Results already scoped via catalogSupplierIds / scopedSuppliers.
   const live =
-    user.role === "admin" &&
+    canUseLiveCatalogSearch(user.role) &&
     liveParam !== "0" &&
     (liveParam === "1" || qRaw.trim().length >= 2);
   const requestedSupplier = hideSuppliersFor(user.role)
