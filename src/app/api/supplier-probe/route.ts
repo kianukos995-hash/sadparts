@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { fail, requireUser } from "@/lib/session";
 import { readStore, upsertSupplier } from "@/lib/server-store";
 import { canEditSupplier, supplierVisibleTo } from "@/lib/suppliers-scope";
-import { ensureAutoeuroDelivery, isAutoeuroSupplier } from "@/lib/autoeuro";
+import { ensureAutoeuroDelivery, ensureAutoeuroPayer, isAutoeuroSupplier } from "@/lib/autoeuro";
 import { probeSupplier } from "@/lib/supplier-probe";
 import { ensureRosskoDelivery, isRosskoSupplier } from "@/lib/rossko";
 
@@ -58,9 +58,15 @@ export async function POST(request: NextRequest) {
   }
   if (result.ok && isAutoeuroSupplier(supplier)) {
     try {
-      const ready = await ensureAutoeuroDelivery(supplier);
+      let ready = await ensureAutoeuroDelivery(supplier);
+      try {
+        ready = await ensureAutoeuroPayer(ready);
+      } catch {
+        // payer optional for search
+      }
       if (
         ready.deliveryKey !== supplier.deliveryKey ||
+        ready.payerKey !== supplier.payerKey ||
         ready.apiUrl !== supplier.apiUrl ||
         ready.adapter !== supplier.adapter
       ) {

@@ -1,8 +1,13 @@
 import { DEMO_KEYS } from "@/lib/constants";
+import { abcpProbe, isAbcpSupplier } from "@/lib/abcp";
 import { autoeuroProbe, isAutoeuroSupplier } from "@/lib/autoeuro";
+import { bergProbe, isBergSupplier } from "@/lib/berg";
+import { forumProbe, isForumAutoSupplier } from "@/lib/forum-auto";
+import { ixoraProbe, isIxoraSupplier } from "@/lib/ixora";
 import { getByPath } from "@/lib/json-path";
 import { ensureRosskoDelivery, isRosskoDemo, isRosskoSupplier, rosskoDetails } from "@/lib/rossko";
 import { fetchFeed } from "@/lib/safe-fetch";
+import { isShateSupplier, shateProbe } from "@/lib/shate-m";
 import { captureSupplierResponse, classifyFetchError } from "@/lib/supplier-debug-log";
 import type { Supplier } from "@/lib/types";
 
@@ -26,6 +31,24 @@ function isDemoSupplierKeys(supplier: Supplier) {
     return true;
   }
   return false;
+}
+
+function mapLiveError(error: unknown): ProbeResult {
+  const classified = classifyFetchError(error);
+  return {
+    ok: false,
+    stage:
+      classified.code === "timeout" || classified.code === "offline"
+        ? "network"
+        : classified.code === "auth"
+          ? "auth"
+          : classified.code === "parse"
+            ? "parse"
+            : "network",
+    code: classified.code,
+    message: classified.message,
+    status: classified.status,
+  };
 }
 
 export async function probeSupplier(supplier: Supplier, origin: URL): Promise<ProbeResult> {
@@ -67,19 +90,7 @@ export async function probeSupplier(supplier: Supplier, origin: URL): Promise<Pr
         url: result.supplier.apiUrl,
       };
     } catch (error) {
-      const classified = classifyFetchError(error);
-      return {
-        ok: false,
-        stage:
-          classified.code === "timeout" || classified.code === "offline"
-            ? "network"
-            : classified.code === "auth"
-              ? "auth"
-              : "network",
-        code: classified.code,
-        message: classified.message,
-        status: classified.status,
-      };
+      return mapLiveError(error);
     }
   }
 
@@ -113,35 +124,128 @@ export async function probeSupplier(supplier: Supplier, origin: URL): Promise<Pr
         url: ready.apiUrl,
       };
     } catch (error) {
-      const classified = classifyFetchError(error);
+      return mapLiveError(error);
+    }
+  }
+
+  if (isForumAutoSupplier(supplier) || supplier.adapter === "forum") {
+    if (!supplier.apiKey.trim() || !supplier.apiKey2.trim()) {
       return {
         ok: false,
-        stage:
-          classified.code === "timeout"
-            ? "network"
-            : classified.code === "offline"
-              ? "network"
-              : classified.code === "auth"
-                ? "auth"
-                : "network",
-        code: classified.code,
-        message: classified.message,
-        status: classified.status,
+        stage: "keys",
+        code: "other",
+        message: "Для Forum-Auto нужны login (KEY1) и pass (KEY2).",
       };
+    }
+    try {
+      const result = await forumProbe(supplier);
+      return { ok: true, stage: "parse", code: "ok", message: result.message, url: result.supplier.apiUrl };
+    } catch (error) {
+      return mapLiveError(error);
+    }
+  }
+
+  if (isBergSupplier(supplier) || supplier.adapter === "berg") {
+    if (!supplier.apiKey.trim()) {
+      return {
+        ok: false,
+        stage: "keys",
+        code: "other",
+        message: "Для BERG нужен API-ключ (X-Berg-API-Key).",
+      };
+    }
+    try {
+      const result = await bergProbe(supplier);
+      return { ok: true, stage: "parse", code: "ok", message: result.message, url: result.supplier.apiUrl };
+    } catch (error) {
+      return mapLiveError(error);
+    }
+  }
+
+  if (isAbcpSupplier(supplier) || supplier.adapter === "abcp") {
+    if (!supplier.apiUrl.trim() || !supplier.apiKey.trim() || !supplier.apiKey2.trim()) {
+      return {
+        ok: false,
+        stage: "keys",
+        code: "other",
+        message: "Для ABCP нужны host, userlogin (KEY1) и пароль (KEY2).",
+      };
+    }
+    try {
+      const result = await abcpProbe(supplier);
+      return {
+        ok: true,
+        stage: "parse",
+        code: "ok",
+        message: result.message,
+        items: result.items,
+        url: result.supplier.apiUrl,
+      };
+    } catch (error) {
+      return mapLiveError(error);
+    }
+  }
+
+  if (isShateSupplier(supplier) || supplier.adapter === "shate") {
+    if (!supplier.apiUrl.trim() || !supplier.apiKey.trim()) {
+      return {
+        ok: false,
+        stage: "keys",
+        code: "other",
+        message: "Для ШАТЕ-М нужны API-host от менеджера и Login/ApiKey (KEY1).",
+      };
+    }
+    try {
+      const result = await shateProbe(supplier);
+      return { ok: true, stage: "parse", code: "ok", message: result.message, url: result.supplier.apiUrl };
+    } catch (error) {
+      return mapLiveError(error);
+    }
+  }
+
+  if (isIxoraSupplier(supplier) || supplier.adapter === "ixora") {
+    if (!supplier.apiKey.trim()) {
+      return {
+        ok: false,
+        stage: "keys",
+        code: "other",
+        message: "Для Ixora нужен AuthCode (KEY1).",
+      };
+    }
+    try {
+      const result = await ixoraProbe(supplier);
+      return { ok: true, stage: "parse", code: "ok", message: result.message, url: result.supplier.apiUrl };
+    } catch (error) {
+      return mapLiveError(error);
     }
   }
 
   if (supplier.source !== "api" || !supplier.apiUrl.trim()) {
+    const label = `${supplier.name} ${supplier.code} ${supplier.presetId || ""}`;
+    if (/motex|мотекс/i.test(label)) {
+      return {
+        ok: false,
+        stage: "keys",
+        code: "other",
+        message:
+          "MoTexC: file-only stub — live API нет (дока у менеджера). Не угадываем endpoint.",
+      };
+    }
+    if (/stparts|стпартс/i.test(label)) {
+      return {
+        ok: false,
+        stage: "keys",
+        code: "other",
+        message:
+          "STparts: file-only stub — live API нет (дока у менеджера). Не угадываем контракт.",
+      };
+    }
     return {
       ok: false,
       stage: "keys",
       code: "other",
       message: "Нет API URL для проверки",
     };
-  }
-
-  if (!supplier.apiKey.trim() && supplier.authMode !== "query") {
-    // some feeds may be open; still allow but warn via empty key path only for query/open
   }
 
   try {
@@ -202,18 +306,6 @@ export async function probeSupplier(supplier: Supplier, origin: URL): Promise<Pr
       preview: preview.slice(0, 400),
     };
   } catch (error) {
-    const classified = classifyFetchError(error);
-    return {
-      ok: false,
-      stage:
-        classified.code === "auth"
-          ? "auth"
-          : classified.code === "parse"
-            ? "parse"
-            : "network",
-      code: classified.code,
-      message: classified.message,
-      status: classified.status,
-    };
+    return mapLiveError(error);
   }
 }

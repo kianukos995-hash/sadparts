@@ -22,16 +22,22 @@ import { useAvtoPrice } from "@/hooks/use-avtoprice";
 import { useAuth } from "@/hooks/use-auth";
 import { AUTH_MODE_LABELS } from "@/lib/constants";
 import { formatDateTime, formatDays, maskKey } from "@/lib/format";
+import { isLiveAdapter } from "@/lib/constants";
 import { isApiSupplier, isFileSupplier } from "@/lib/money";
 import { buildSyncLog, syncSupplier } from "@/lib/sync";
 import type { Supplier, SupplierSource } from "@/lib/types";
 import { canDeleteSupplier, canEditSupplier, isAdminOwnedSupplier } from "@/lib/suppliers-scope";
 
 function keySummary(supplier: Supplier) {
-  if (supplier.adapter === "autoeuro") {
+  if (supplier.adapter === "autoeuro" || supplier.adapter === "berg" || supplier.adapter === "ixora") {
     return `key ${maskKey(supplier.apiKey)}`;
   }
-  if (supplier.adapter === "rossko") {
+  if (
+    supplier.adapter === "rossko" ||
+    supplier.adapter === "forum" ||
+    supplier.adapter === "shate" ||
+    supplier.adapter === "abcp"
+  ) {
     return `KEY1 ${maskKey(supplier.apiKey)} · KEY2 ${maskKey(supplier.apiKey2)}`;
   }
   if (supplier.source === "api") {
@@ -99,7 +105,7 @@ export function SuppliersBoard({ kind }: { kind: "file" | "api" }) {
       toast.error("Поставщика закрепил администратор");
       return;
     }
-    if (supplier.adapter === "rossko" || supplier.adapter === "autoeuro") {
+    if (isLiveAdapter(supplier.adapter)) {
       setSyncingId(supplier.id);
       try {
         const response = await fetch("/api/supplier-probe", {
@@ -109,11 +115,7 @@ export function SuppliersBoard({ kind }: { kind: "file" | "api" }) {
         });
         const data = (await response.json()) as { ok?: boolean; message?: string; error?: string };
         if (!response.ok || !data.ok) {
-          throw new Error(
-            data.message ||
-              data.error ||
-              (supplier.adapter === "autoeuro" ? "Ключ АвтоЕвро не принят" : "Ключи Росско не приняты"),
-          );
+          throw new Error(data.message || data.error || "Ключи / API не приняты");
         }
         toast.success(data.message || "Live OK");
       } catch (err) {
@@ -286,12 +288,12 @@ export function SuppliersBoard({ kind }: { kind: "file" | "api" }) {
                         disabled={
                           !editable ||
                           syncingId === supplier.id ||
-                          (supplier.source !== "api" && supplier.adapter !== "rossko")
+                          (supplier.source !== "api" && !isLiveAdapter(supplier.adapter))
                         }
                         onClick={() => void runSync(supplier)}
                       >
                         <RefreshCw className={syncingId === supplier.id ? "animate-spin" : ""} />
-                        {supplier.adapter === "rossko" ? "Ключи" : "Синхр."}
+                        {isLiveAdapter(supplier.adapter) ? "Ключи" : "Синхр."}
                       </Button>
                       {canDeleteSupplier(supplier, user, organizations) ? (
                         <Button

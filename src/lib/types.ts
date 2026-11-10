@@ -1,7 +1,16 @@
 export type SupplierSource = "api" | "file" | "url" | "paste" | "manual" | "email";
 export type ImportMode = "replace" | "merge";
 export type AuthMode = "bearer" | "header" | "query";
-export type AdapterKind = "generic" | "demo" | "rossko" | "autoeuro";
+export type AdapterKind =
+  | "generic"
+  | "demo"
+  | "rossko"
+  | "autoeuro"
+  | "forum"
+  | "shate"
+  | "ixora"
+  | "berg"
+  | "abcp";
 export type SupplierApiKind =
   | "file"
   | "email"
@@ -11,7 +20,12 @@ export type SupplierApiKind =
   | "query"
   | "two-key"
   | "rossko-soap"
-  | "autoeuro-json";
+  | "autoeuro-json"
+  | "forum-json"
+  | "shate-json"
+  | "ixora-soap"
+  | "berg-json"
+  | "abcp-json";
 export type SyncStatus = "ok" | "error";
 export type OrderStatus = "draft" | "assembled" | "sent";
 export type PaymentMethod = "cash" | "card" | "cashless";

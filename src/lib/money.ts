@@ -246,6 +246,11 @@ export function isApiSupplier(supplier: Pick<Supplier, "source" | "adapter">) {
     supplier.source === "api" ||
     supplier.adapter === "rossko" ||
     supplier.adapter === "autoeuro" ||
+    supplier.adapter === "forum" ||
+    supplier.adapter === "shate" ||
+    supplier.adapter === "ixora" ||
+    supplier.adapter === "berg" ||
+    supplier.adapter === "abcp" ||
     supplier.adapter === "demo"
   );
 }

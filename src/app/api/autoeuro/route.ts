@@ -1,11 +1,16 @@
 import { NextRequest } from "next/server";
 import {
+  autoeuroCreateOrder,
   autoeuroGetBalance,
   autoeuroGetDeliveries,
+  autoeuroGetOrders,
   autoeuroGetPayers,
+  autoeuroGetStatuses,
+  autoeuroGetWarehouses,
   autoeuroProbe,
   autoeuroSearch,
   ensureAutoeuroDelivery,
+  ensureAutoeuroPayer,
   isAutoeuroSupplier,
 } from "@/lib/autoeuro";
 import { fail, requireUser } from "@/lib/session";
@@ -16,9 +21,9 @@ import { isDeskRole } from "@/lib/scope";
 import type { PublicUser, Supplier } from "@/lib/types";
 
 /**
- * АвтоЕвро JSON API v2 — https://api7.autoeuro.ru/api/v2/json
+ * АвтоЕвро JSON API v2 — https://api.autoeuro.ru/api/v2/json
  * Auth: header `key` = API-ключ из ЛК.
- * actions: test|balance|deliveries|payers|search
+ * actions: test|balance|deliveries|payers|warehouses|statuses|search|create_order|orders
  */
 export async function POST(request: NextRequest) {
   let user: PublicUser;
@@ -28,7 +33,20 @@ export async function POST(request: NextRequest) {
     return fail(error);
   }
 
-  let body: { action?: string; supplierId?: string; query?: string };
+  let body: {
+    action?: string;
+    supplierId?: string;
+    query?: string;
+    deliveryKey?: string;
+    payerKey?: string;
+    items?: Array<{ offer_key: string; quantity: number; price?: number; comment?: string }>;
+    waitAllGoods?: boolean;
+    comment?: string;
+    deliveryDate?: string;
+    orders?: Array<string | number>;
+    from?: string;
+    to?: string;
+  };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -55,6 +73,7 @@ export async function POST(request: NextRequest) {
     if (
       canEditSupplier(supplier, user, orgs) &&
       (ready.deliveryKey !== supplier.deliveryKey ||
+        ready.payerKey !== supplier.payerKey ||
         ready.apiUrl !== supplier.apiUrl ||
         ready.adapter !== supplier.adapter)
     ) {
@@ -84,6 +103,7 @@ export async function POST(request: NextRequest) {
           "search_items",
           "create_order",
           "get_orders",
+          "get_statuses",
         ],
       });
     }
@@ -99,15 +119,65 @@ export async function POST(request: NextRequest) {
       return Response.json({ deliveries: await autoeuroGetDeliveries(ready), supplier: ready });
     }
     if (body.action === "payers") {
-      return Response.json({ payers: await autoeuroGetPayers(supplier) });
+      const ready = await ensureAutoeuroPayer(supplier);
+      await persistReady(ready);
+      return Response.json({ payers: await autoeuroGetPayers(ready), supplier: ready });
+    }
+    if (body.action === "warehouses") {
+      const ready = await ensureAutoeuroDelivery(supplier);
+      await persistReady(ready);
+      return Response.json({
+        warehouses: await autoeuroGetWarehouses(ready, body.deliveryKey || ready.deliveryKey),
+      });
+    }
+    if (body.action === "statuses") {
+      return Response.json({ statuses: await autoeuroGetStatuses(supplier) });
     }
     if (body.action === "search") {
       const ready = await ensureAutoeuroDelivery(supplier);
       await persistReady(ready);
       return Response.json(await autoeuroSearch(ready, body.query || ""));
     }
+    if (body.action === "create_order") {
+      const ready = await ensureAutoeuroPayer(supplier);
+      await persistReady(ready);
+      const result = await autoeuroCreateOrder(ready, {
+        deliveryKey: body.deliveryKey || ready.deliveryKey || "",
+        payerKey: body.payerKey || ready.payerKey || "",
+        items: body.items ?? [],
+        waitAllGoods: body.waitAllGoods,
+        comment: body.comment,
+        deliveryDate: body.deliveryDate,
+      });
+      return Response.json({ result, supplier: ready });
+    }
+    if (body.action === "orders") {
+      return Response.json({
+        orders: await autoeuroGetOrders(supplier, {
+          orders: body.orders,
+          from: body.from,
+          to: body.to,
+          deliveryKey: body.deliveryKey,
+          payerKey: body.payerKey,
+        }),
+      });
+    }
     return Response.json(
-      { error: "Неизвестное действие", allowed: ["test", "probe", "balance", "deliveries", "payers", "search"] },
+      {
+        error: "Неизвестное действие",
+        allowed: [
+          "test",
+          "probe",
+          "balance",
+          "deliveries",
+          "payers",
+          "warehouses",
+          "statuses",
+          "search",
+          "create_order",
+          "orders",
+        ],
+      },
       { status: 400 },
     );
   } catch (error) {

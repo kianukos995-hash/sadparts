@@ -1,4 +1,11 @@
-import { AUTOEURO_API_BASE, ROSSKO_API_BASE } from "@/lib/constants";
+import {
+  AUTOEURO_API_BASE,
+  BERG_API_BASE,
+  FORUM_AUTO_API_BASE,
+  isLiveAdapter,
+  IXORA_API_BASE,
+  ROSSKO_API_BASE,
+} from "@/lib/constants";
 import { plusAliasFor, PINNED_PRICE_MAILBOX } from "@/lib/price-mailbox";
 import type { AdapterKind, AuthMode, Supplier, SupplierSource } from "@/lib/types";
 import { DEFAULT_COLUMN_MAP } from "@/lib/types";
@@ -13,7 +20,12 @@ export type SupplierApiKind =
   | "query"
   | "two-key"
   | "rossko-soap"
-  | "autoeuro-json";
+  | "autoeuro-json"
+  | "forum-json"
+  | "shate-json"
+  | "ixora-soap"
+  | "berg-json"
+  | "abcp-json";
 
 export const API_KIND_LABELS: Record<SupplierApiKind, string> = {
   file: "Файл прайса",
@@ -25,6 +37,11 @@ export const API_KIND_LABELS: Record<SupplierApiKind, string> = {
   "two-key": "Логин + пароль / KEY1 + KEY2",
   "rossko-soap": "Росско SOAP KEY1 + KEY2",
   "autoeuro-json": "АвтоЕвро JSON v2 (header key)",
+  "forum-json": "Forum-Auto JSON v2 (login+pass)",
+  "shate-json": "ШАТЕ-М Bearer (login/pass или apiKey)",
+  "ixora-soap": "Ixora SOAP AuthCode",
+  "berg-json": "BERG X-Berg-API-Key",
+  "abcp-json": "ABCP Public (login + MD5)",
 };
 
 export const API_KIND_HINTS: Record<SupplierApiKind, string> = {
@@ -37,7 +54,13 @@ export const API_KIND_HINTS: Record<SupplierApiKind, string> = {
   "two-key": "Два секрета из кабинета: логин/KEY1 и пароль/KEY2. URL — из документации поставщика.",
   "rossko-soap": "KEY1 и KEY2 из кабинета Росско. Базовый URL SOAP v2.1 подставляется сам.",
   "autoeuro-json":
-    "API-ключ из ЛК shop.autoeuro.ru → заголовок key. База api7.autoeuro.ru/api/v2/json. Проверка: get_balance + get_deliveries.",
+    "API-ключ из ЛК shop.autoeuro.ru → заголовок key. База api.autoeuro.ru/api/v2/json. Проверка: get_balance + get_deliveries; заказ: create_order.",
+  "forum-json": "login+pass в query. Probe: clientinfo. Поиск: listgoods?art=.",
+  "shate-json":
+    "Host API от менеджера. Auth: POST /api/v1/auth/login или loginByapiKey → Bearer. Поиск: articles/search → prices/search.",
+  "ixora-soap": "AuthCode в SOAP Find/TestService. Endpoint ws.ixora-auto.ru/soap/ApiService.asmx.",
+  "berg-json": "Header X-Berg-API-Key. POST /ordering/get_stock.json. Часто whitelist IP.",
+  "abcp-json": "Host сайта ABCP + userlogin + пароль (MD5). GET /search/articles.",
 };
 
 export interface SupplierPreset {
@@ -544,7 +567,25 @@ export const SUPPLIER_PRESETS: SupplierPreset[] = [
   ]),
   filePreset("avto10", "AVTO10", "AVTO10", "avto10.png", ["avto10", "авто10", "авто 10"]),
   filePreset("baltkam", "Балткам", "BALTKAM", "baltkam.png", ["балткам", "baltkam", "балт кам"]),
-  filePreset("berg", "BERG", "BERG", "berg.png", ["berg", "берг", "od berg"]),
+  {
+    id: "berg",
+    name: "BERG",
+    code: "BERG",
+    logoUrl: "/suppliers/berg.png",
+    apiKind: "berg-json",
+    source: "api",
+    adapter: "berg",
+    authMode: "header",
+    authHeaderName: "X-Berg-API-Key",
+    authQueryParam: "apikey",
+    apiUrl: BERG_API_BASE,
+    itemsPath: "resources",
+    deliveryDaysMoscow: 2,
+    deliveryNote: "BERG. Срок из ответа get_stock / прайса.",
+    notes:
+      "API: https://api.berg.ru — header X-Berg-API-Key из ЛК berg.ru/api/keys. Probe/search: POST /v1.0/ordering/get_stock.json. Часто IP whitelist. Файл прайса тоже принимается.",
+    aliases: ["berg", "берг", "od berg"],
+  },
   filePreset("berlin-motors", "BERLIN MOTORS", "BERLIN", "berlin-motors.png", [
     "berlin motors",
     "berlinmotors",
@@ -607,12 +648,25 @@ export const SUPPLIER_PRESETS: SupplierPreset[] = [
     "формула1",
     "f1 parts",
   ]),
-  filePreset("forum-auto", "FORUM-AUTO", "FORUM", "forum-auto.png", [
-    "forum-auto",
-    "forum auto",
-    "forumauto",
-    "форум авто",
-  ]),
+  {
+    id: "forum-auto",
+    name: "FORUM-AUTO",
+    code: "FORUM",
+    logoUrl: "/suppliers/forum-auto.png",
+    apiKind: "forum-json",
+    source: "api",
+    adapter: "forum",
+    authMode: "header",
+    authHeaderName: "X-Api-Key",
+    authQueryParam: "login",
+    apiUrl: FORUM_AUTO_API_BASE,
+    itemsPath: "",
+    deliveryDaysMoscow: 2,
+    deliveryNote: "Forum-Auto. Срок из d_deliv ответа listgoods.",
+    notes:
+      "REST v2: https://api.forum-auto.ru/v2. KEY1=login, KEY2=pass (query). Probe: clientinfo. Live: listgoods?art=. Документация: api.forum-auto.ru/docs. Секреты в URL — не логировать.",
+    aliases: ["forum-auto", "forum auto", "forumauto", "форум авто"],
+  },
   filePreset("froza", "FROZA", "FROZA", "froza.png", ["froza", "фроза"]),
   filePreset("genesis-10f", "GENESIS-10F", "GENESIS", "genesis-10f.png", [
     "genesis-10f",
@@ -643,7 +697,25 @@ export const SUPPLIER_PRESETS: SupplierPreset[] = [
   filePreset("ironunit", "IRONUNIT", "IRONUNIT", "ironunit.png", ["ironunit", "iron unit", "айроньюнит"]),
   filePreset("gears", "Gears", "GEARS", "gears.png", ["gears", "шестерни", "2gears"]),
   filePreset("iwc", "IWC", "IWC", "iwc.png", ["iwc", "айдаблсю"]),
-  filePreset("ixora", "IXORA", "IXORA", "ixora.png", ["ixora", "иксора", "ixora auto parts"]),
+  {
+    id: "ixora",
+    name: "IXORA",
+    code: "IXORA",
+    logoUrl: "/suppliers/ixora.png",
+    apiKind: "ixora-soap",
+    source: "api",
+    adapter: "ixora",
+    authMode: "header",
+    authHeaderName: "X-Api-Key",
+    authQueryParam: "apikey",
+    apiUrl: IXORA_API_BASE,
+    itemsPath: "DetailInfo",
+    deliveryDaysMoscow: 2,
+    deliveryNote: "Ixora. Срок из days ответа Find.",
+    notes:
+      "SOAP: https://ws.ixora-auto.ru/soap/ApiService.asmx. KEY1=AuthCode из кабинета. Probe: TestService/Find. Live: Find (Number, Maker, SubstFilter). orderreference нужен для заказа.",
+    aliases: ["ixora", "иксора", "ixora auto parts"],
+  },
   filePreset("ja-parts", "JA PARTS", "JAPARTS", "ja-parts.png", ["ja parts", "japarts", "джа партс"]),
   filePreset("jlr-detali", "JLR DETALI", "JLR", "jlr-detali.png", [
     "jlr detali",
@@ -706,7 +778,11 @@ export const SUPPLIER_PRESETS: SupplierPreset[] = [
     "москворечье опт",
     "moskvorechie",
   ]),
-  filePreset("motexc", "MoTexC", "MOTEXC", "motexc.png", ["motexc", "motex", "мотекс"]),
+  filePreset("motexc", "MoTexC", "MOTEXC", "motexc.png", ["motexc", "motex", "мотекс"], {
+    deliveryNote: "MoTexC. File-only stub — live API после доки от менеджера.",
+    notes:
+      "TODO live (file-only stub): публичной схемы API нет (motexc.ru — ключи/URL у менеджера; api.motexc.by swagger закрыт без доступа). Не угадывать endpoint'ы. После доки: adapter + probe/search/capture.",
+  }),
   filePreset("mx-group", "MX group", "MXGROUP", "mx-group.png", [
     "mx group",
     "mxgroup",
@@ -843,13 +919,25 @@ export const SUPPLIER_PRESETS: SupplierPreset[] = [
     "stutzen",
     "штутцен",
   ]),
-  filePreset("shate-m", "ШАТЕ-М", "SHATEM", "shate-m.png", [
-    "шате-м",
-    "шате м",
-    "shate-m",
-    "shate m",
-    "shatem",
-  ]),
+  {
+    id: "shate-m",
+    name: "ШАТЕ-М",
+    code: "SHATEM",
+    logoUrl: "/suppliers/shate-m.png",
+    apiKind: "shate-json",
+    source: "api",
+    adapter: "shate",
+    authMode: "bearer",
+    authHeaderName: "Authorization",
+    authQueryParam: "token",
+    apiUrl: "",
+    itemsPath: "items",
+    deliveryDaysMoscow: 2,
+    deliveryNote: "ШАТЕ-М. Срок из prices/search.",
+    notes:
+      "Docs: api-doc.shate-m.ru (rev 1.3). Host API выдаёт менеджер — укажите в URL. KEY1=Login или ApiKey, KEY2=Password (пусто если ApiKey). Probe: auth + locations. Live: articles/search → prices/search. Квоты проценки.",
+    aliases: ["шате-м", "шате м", "shate-m", "shate m", "shatem"],
+  },
   filePreset("sixth-gear", "Шестая передача", "SIXTHGEAR", "sixth-gear.png", [
     "шестая передача",
     "6 передача",
@@ -867,7 +955,11 @@ export const SUPPLIER_PRESETS: SupplierPreset[] = [
     "st parts",
     "стпартс",
     "ст parts",
-  ]),
+  ], {
+    deliveryNote: "STparts. File-only stub — live API после доки от менеджера.",
+    notes:
+      "TODO live (file-only stub): публичной документации API нет (веб-проценка — у менеджера stparts.ru). Не угадывать контракт. После доки: adapter + probe/search/capture.",
+  }),
   filePreset("tatparts", "TP TATPARTS", "TATPARTS", "tatparts.png", [
     "tp tatparts",
     "tatparts",
@@ -965,8 +1057,28 @@ export const SUPPLIER_PRESETS: SupplierPreset[] = [
     itemsPath: "items",
     deliveryDaysMoscow: 1,
     deliveryNote: "Склад Подольск. До Москвы обычно на следующий рабочий день.",
-    notes: "SOAP v2.1: KEY1 и KEY2 из кабинета. Полный прайс — ZIP/CSV в «Прайсы».",
+    notes:
+      "SOAP v2.1 https://api.rossko.ru/service/v2.1: GetSearch, GetCheckoutDetails, GetCheckout, GetOrders, GetDeliveryDetails, GetSettlements, GetBrokenWave. KEY1+KEY2. Полный прайс — ZIP/CSV в «Прайсы».",
     aliases: ["rossko", "росско"],
+  },
+  {
+    id: "abcp",
+    name: "ABCP (сайт)",
+    code: "ABCP",
+    logoUrl: "",
+    apiKind: "abcp-json",
+    source: "api",
+    adapter: "abcp",
+    authMode: "query",
+    authHeaderName: "X-Api-Key",
+    authQueryParam: "userpsw",
+    apiUrl: "",
+    itemsPath: "",
+    deliveryDaysMoscow: 2,
+    deliveryNote: "ABCP online-склады. Срок из deliveryPeriod.",
+    notes:
+      "Public API: host из настроек сайта (пример demo.public.api.abcp.ru). KEY1=userlogin, KEY2=пароль (MD5 на лету). Live: GET /search/articles. Не путать с TS API / VINQU / crossbase.",
+    aliases: ["abcp", "абцп", "public api abcp"],
   },
   {
     id: "autopiter",
@@ -1164,7 +1276,7 @@ export function isSupplierConnected(supplier: Supplier) {
   if (!supplier.active) return false;
   const rows = supplier.catalogCount ?? supplier.lastSyncCount ?? 0;
   if (rows > 0 && supplier.lastSyncStatus !== "error") return true;
-  if (supplier.source === "api" || supplier.adapter === "rossko" || supplier.adapter === "autoeuro") {
+  if (supplier.source === "api" || isLiveAdapter(supplier.adapter)) {
     const hasKey = Boolean(supplier.apiKey.trim()) || Boolean(supplier.apiKey2.trim());
     return hasKey && supplier.lastSyncStatus === "ok";
   }

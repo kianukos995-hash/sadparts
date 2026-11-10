@@ -1,8 +1,13 @@
 import { applyPairFields } from "@/lib/offer-extra";
 import { browseCatalog, catalogMeta, type CatalogBrowseFilter } from "@/lib/file-catalog";
 import { categoryMatches } from "@/lib/client-catalog";
+import { abcpSearch, isAbcpSupplier } from "@/lib/abcp";
 import { autoeuroSearch, isAutoeuroSupplier } from "@/lib/autoeuro";
+import { bergSearch, isBergSupplier } from "@/lib/berg";
+import { forumSearch, isForumAutoSupplier } from "@/lib/forum-auto";
+import { ixoraSearch, isIxoraSupplier } from "@/lib/ixora";
 import { isRosskoDemo, isRosskoSupplier, rosskoSearch } from "@/lib/rossko";
+import { isShateSupplier, shateSearch } from "@/lib/shate-m";
 import type { Offer, Supplier } from "@/lib/types";
 
 export interface QueryFilters extends CatalogBrowseFilter {
@@ -99,9 +104,11 @@ export async function queryPriceOffers(
 
   if (filters.live && q.length >= 2) {
     for (const supplier of selected) {
-      if (supplier.adapter === "rossko" && isRosskoSupplier(supplier) && !isRosskoDemo(supplier)) {
+      const mergeLive = async (
+        run: () => Promise<{ offers: Offer[] }>,
+      ) => {
         try {
-          const live = await rosskoSearch(supplier, q);
+          const live = await run();
           for (const offer of live.offers) {
             if (seen.has(offer.id)) continue;
             offers.push(applyPairFields(offer));
@@ -110,20 +117,40 @@ export async function queryPriceOffers(
         } catch {
           // file catalog remains the source of truth
         }
+      };
+
+      if (supplier.adapter === "rossko" && isRosskoSupplier(supplier) && !isRosskoDemo(supplier)) {
+        await mergeLive(() => rosskoSearch(supplier, q));
         continue;
       }
       if (supplier.adapter === "autoeuro" || isAutoeuroSupplier(supplier)) {
         if (!supplier.apiKey.trim()) continue;
-        try {
-          const live = await autoeuroSearch(supplier, q);
-          for (const offer of live.offers) {
-            if (seen.has(offer.id)) continue;
-            offers.push(applyPairFields(offer));
-            seen.add(offer.id);
-          }
-        } catch {
-          // file catalog remains the source of truth
-        }
+        await mergeLive(() => autoeuroSearch(supplier, q));
+        continue;
+      }
+      if (supplier.adapter === "forum" || isForumAutoSupplier(supplier)) {
+        if (!supplier.apiKey.trim() || !supplier.apiKey2.trim()) continue;
+        await mergeLive(() => forumSearch(supplier, q));
+        continue;
+      }
+      if (supplier.adapter === "berg" || isBergSupplier(supplier)) {
+        if (!supplier.apiKey.trim()) continue;
+        await mergeLive(() => bergSearch(supplier, q));
+        continue;
+      }
+      if (supplier.adapter === "abcp" || isAbcpSupplier(supplier)) {
+        if (!supplier.apiUrl.trim() || !supplier.apiKey.trim() || !supplier.apiKey2.trim()) continue;
+        await mergeLive(() => abcpSearch(supplier, q));
+        continue;
+      }
+      if (supplier.adapter === "shate" || isShateSupplier(supplier)) {
+        if (!supplier.apiUrl.trim() || !supplier.apiKey.trim()) continue;
+        await mergeLive(() => shateSearch(supplier, q));
+        continue;
+      }
+      if (supplier.adapter === "ixora" || isIxoraSupplier(supplier)) {
+        if (!supplier.apiKey.trim()) continue;
+        await mergeLive(() => ixoraSearch(supplier, q));
       }
     }
   }

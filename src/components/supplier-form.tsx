@@ -26,7 +26,11 @@ import {
   AUTH_MODE_LABELS,
   ADAPTER_LABELS,
   AUTOEURO_API_BASE,
+  BERG_API_BASE,
   FIELD_LABELS,
+  FORUM_AUTO_API_BASE,
+  isLiveAdapter,
+  IXORA_API_BASE,
   ROSSKO_API_BASE,
 } from "@/lib/constants";
 import {
@@ -129,10 +133,47 @@ function SupplierFormFields({
 
   const rossko = draft.adapter === "rossko" || draft.apiKind === "rossko-soap";
   const autoeuro = draft.adapter === "autoeuro" || draft.apiKind === "autoeuro-json";
+  const forum = draft.adapter === "forum" || draft.apiKind === "forum-json";
+  const shate = draft.adapter === "shate" || draft.apiKind === "shate-json";
+  const ixora = draft.adapter === "ixora" || draft.apiKind === "ixora-soap";
+  const berg = draft.adapter === "berg" || draft.apiKind === "berg-json";
+  const abcp = draft.adapter === "abcp" || draft.apiKind === "abcp-json";
+  const liveKnown = rossko || autoeuro || forum || shate || ixora || berg || abcp;
   const fileOnly = draft.source === "file" || draft.source === "email" || draft.apiKind === "file" || draft.apiKind === "email";
   const canSave =
     draft.name.trim().length > 1 &&
-    (fileOnly || rossko || autoeuro || Boolean(draft.apiUrl.trim()));
+    (fileOnly || liveKnown || Boolean(draft.apiUrl.trim()));
+
+  function adapterFromApiKind(apiKind: SupplierApiKind): AdapterKind | undefined {
+    if (apiKind === "rossko-soap") return "rossko";
+    if (apiKind === "autoeuro-json") return "autoeuro";
+    if (apiKind === "forum-json") return "forum";
+    if (apiKind === "shate-json") return "shate";
+    if (apiKind === "ixora-soap") return "ixora";
+    if (apiKind === "berg-json") return "berg";
+    if (apiKind === "abcp-json") return "abcp";
+    return undefined;
+  }
+
+  function defaultUrlForAdapter(adapter: AdapterKind) {
+    if (adapter === "rossko") return ROSSKO_API_BASE;
+    if (adapter === "autoeuro") return AUTOEURO_API_BASE;
+    if (adapter === "forum") return FORUM_AUTO_API_BASE;
+    if (adapter === "ixora") return IXORA_API_BASE;
+    if (adapter === "berg") return BERG_API_BASE;
+    return "";
+  }
+
+  function apiKindFromAdapter(adapter: AdapterKind): SupplierApiKind | undefined {
+    if (adapter === "rossko") return "rossko-soap";
+    if (adapter === "autoeuro") return "autoeuro-json";
+    if (adapter === "forum") return "forum-json";
+    if (adapter === "shate") return "shate-json";
+    if (adapter === "ixora") return "ixora-soap";
+    if (adapter === "berg") return "berg-json";
+    if (adapter === "abcp") return "abcp-json";
+    return undefined;
+  }
 
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -292,43 +333,45 @@ function SupplierFormFields({
               onValueChange={(value) => {
                 if (!value) return;
                 const apiKind = value as SupplierApiKind;
-                setDraft((prev) => ({
-                  ...prev,
-                  apiKind,
-                  adapter:
-                    apiKind === "rossko-soap"
-                      ? "rossko"
-                      : apiKind === "autoeuro-json"
-                        ? "autoeuro"
-                        : prev.adapter === "rossko" || prev.adapter === "autoeuro"
-                          ? "generic"
-                          : prev.adapter,
-                  source:
-                    apiKind === "email"
-                      ? "email"
-                      : apiKind === "file"
-                        ? "file"
-                        : prev.source === "email" || prev.source === "file"
-                          ? "api"
-                          : prev.source,
-                  apiUrl:
-                    apiKind === "rossko-soap"
-                      ? ROSSKO_API_BASE
-                      : apiKind === "autoeuro-json"
-                        ? AUTOEURO_API_BASE
-                        : prev.apiUrl,
-                  authMode:
-                    apiKind === "bearer"
-                      ? "bearer"
-                      : apiKind === "query"
-                        ? "query"
-                        : apiKind === "header" ||
-                            apiKind === "two-key" ||
-                            apiKind === "autoeuro-json"
-                          ? "header"
-                          : prev.authMode,
-                  authHeaderName: apiKind === "autoeuro-json" ? "key" : prev.authHeaderName,
-                }));
+                setDraft((prev) => {
+                  const mapped = adapterFromApiKind(apiKind);
+                  const nextAdapter =
+                    mapped ?? (isLiveAdapter(prev.adapter) ? "generic" : prev.adapter);
+                  return {
+                    ...prev,
+                    apiKind,
+                    adapter: nextAdapter,
+                    source:
+                      apiKind === "email"
+                        ? "email"
+                        : apiKind === "file"
+                          ? "file"
+                          : prev.source === "email" || prev.source === "file"
+                            ? "api"
+                            : prev.source,
+                    apiUrl: mapped ? defaultUrlForAdapter(mapped) || prev.apiUrl : prev.apiUrl,
+                    authMode:
+                      apiKind === "bearer" || apiKind === "shate-json"
+                        ? "bearer"
+                        : apiKind === "query" || apiKind === "abcp-json"
+                          ? "query"
+                          : apiKind === "header" ||
+                              apiKind === "two-key" ||
+                              apiKind === "autoeuro-json" ||
+                              apiKind === "berg-json" ||
+                              apiKind === "forum-json" ||
+                              apiKind === "ixora-soap" ||
+                              apiKind === "rossko-soap"
+                            ? "header"
+                            : prev.authMode,
+                    authHeaderName:
+                      apiKind === "autoeuro-json"
+                        ? "key"
+                        : apiKind === "berg-json"
+                          ? "X-Berg-API-Key"
+                          : prev.authHeaderName,
+                  };
+                });
               }}
             >
               <SelectTrigger className="w-full">
@@ -351,25 +394,25 @@ function SupplierFormFields({
                 onValueChange={(value) => {
                   if (!value) return;
                   const adapter = value as AdapterKind;
-                  setDraft((prev) => ({
-                    ...prev,
-                    adapter,
-                    apiKind:
-                      adapter === "rossko"
-                        ? "rossko-soap"
-                        : adapter === "autoeuro"
-                          ? "autoeuro-json"
-                          : prev.apiKind === "rossko-soap" || prev.apiKind === "autoeuro-json"
-                            ? "generic-json"
-                            : prev.apiKind,
-                    apiUrl:
-                      adapter === "rossko"
-                        ? ROSSKO_API_BASE
-                        : adapter === "autoeuro"
-                          ? AUTOEURO_API_BASE
-                          : prev.apiUrl,
-                    authHeaderName: adapter === "autoeuro" ? "key" : prev.authHeaderName,
-                  }));
+                  setDraft((prev) => {
+                    const mappedKind = apiKindFromAdapter(adapter);
+                    return {
+                      ...prev,
+                      adapter,
+                      apiKind:
+                        mappedKind ??
+                        (prev.apiKind?.endsWith("-json") || prev.apiKind?.endsWith("-soap")
+                          ? "generic-json"
+                          : prev.apiKind),
+                      apiUrl: defaultUrlForAdapter(adapter) || prev.apiUrl,
+                      authHeaderName:
+                        adapter === "autoeuro"
+                          ? "key"
+                          : adapter === "berg"
+                            ? "X-Berg-API-Key"
+                            : prev.authHeaderName,
+                    };
+                  });
                 }}
               >
                 <SelectTrigger className="w-full">
@@ -378,9 +421,13 @@ function SupplierFormFields({
                   </span>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="generic">{ADAPTER_LABELS.generic}</SelectItem>
-                  <SelectItem value="rossko">{ADAPTER_LABELS.rossko}</SelectItem>
-                  <SelectItem value="autoeuro">{ADAPTER_LABELS.autoeuro}</SelectItem>
+                  {(Object.keys(ADAPTER_LABELS) as Array<keyof typeof ADAPTER_LABELS>)
+                    .filter((item) => item !== "demo")
+                    .map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {ADAPTER_LABELS[item]}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </Field>
@@ -398,16 +445,42 @@ function SupplierFormFields({
         <TabsContent value="api" className="mt-4 grid gap-3">
           <Field
             label={
-              rossko ? "Базовый URL SOAP v2.1" : autoeuro ? "Базовый URL JSON v2" : "URL прайс-листа"
+              rossko
+                ? "Базовый URL SOAP v2.1"
+                : autoeuro
+                  ? "Базовый URL JSON v2"
+                  : forum
+                    ? "Базовый URL Forum v2"
+                    : ixora
+                      ? "SOAP endpoint Ixora"
+                      : berg
+                        ? "Базовый URL BERG"
+                        : shate || abcp
+                          ? "API host (от менеджера / сайта)"
+                          : "URL прайс-листа"
             }
           >
             <Input
               value={draft.apiUrl}
               onChange={(event) => update("apiUrl", event.target.value)}
               placeholder={
-                rossko ? ROSSKO_API_BASE : autoeuro ? AUTOEURO_API_BASE : "https://api.supplier.ru/v1/prices"
+                rossko
+                  ? ROSSKO_API_BASE
+                  : autoeuro
+                    ? AUTOEURO_API_BASE
+                    : forum
+                      ? FORUM_AUTO_API_BASE
+                      : ixora
+                        ? IXORA_API_BASE
+                        : berg
+                          ? BERG_API_BASE
+                          : shate
+                            ? "https://… (host ШАТЕ-М)"
+                            : abcp
+                              ? "https://demo.public.api.abcp.ru"
+                              : "https://api.supplier.ru/v1/prices"
               }
-              disabled={fileOnly && !rossko && !autoeuro}
+              disabled={fileOnly && !liveKnown}
             />
           </Field>
           {rossko ? (
@@ -473,9 +546,41 @@ function SupplierFormFields({
               </div>
               <p className="text-xs text-muted-foreground">
                 Документация: api.autoeuro.ru/doc/v2. Auth: header key. Поиск: search_brands →
-                search_items (нужен delivery_key). Лимит ~3000 search/сутки — полный прайс лучше
-                файлом из ЛК.
+                search_items (нужен delivery_key). Заказ: create_order (payer_key). Лимит ~3000
+                search/сутки — полный прайс лучше файлом из ЛК.
               </p>
+            </>
+          ) : forum || shate || ixora || berg || abcp ? (
+            <>
+              <Field
+                label={
+                  forum
+                    ? "login (KEY1)"
+                    : shate
+                      ? "Login / ApiKey (KEY1)"
+                      : ixora
+                        ? "AuthCode (KEY1)"
+                        : berg
+                          ? "X-Berg-API-Key"
+                          : "userlogin (KEY1)"
+                }
+              >
+                <KeyField
+                  value={draft.apiKey}
+                  onChange={(value) => update("apiKey", value)}
+                  placeholder="секрет из кабинета"
+                />
+              </Field>
+              {forum || shate || abcp ? (
+                <Field label={forum ? "pass (KEY2)" : shate ? "Password (KEY2, пусто если ApiKey)" : "пароль (KEY2, MD5 на лету)"}>
+                  <KeyField
+                    value={draft.apiKey2}
+                    onChange={(value) => update("apiKey2", value)}
+                    placeholder={forum ? "пароль Forum" : shate ? "пароль или пусто" : "пароль ABCP"}
+                  />
+                </Field>
+              ) : null}
+              <p className="text-xs text-muted-foreground">{API_KIND_HINTS[kind]}</p>
             </>
           ) : (
             <>
@@ -604,12 +709,15 @@ function SupplierFormFields({
               code,
               emailAlias: (draft.emailAlias || emailAliasFor(code)).trim(),
               apiUrl:
-                draft.adapter === "rossko"
-                  ? draft.apiUrl.trim() || ROSSKO_API_BASE
-                  : draft.adapter === "autoeuro"
-                    ? draft.apiUrl.trim() || AUTOEURO_API_BASE
-                    : draft.apiUrl,
-              authHeaderName: draft.adapter === "autoeuro" ? "key" : draft.authHeaderName,
+                isLiveAdapter(draft.adapter)
+                  ? draft.apiUrl.trim() || defaultUrlForAdapter(draft.adapter)
+                  : draft.apiUrl,
+              authHeaderName:
+                draft.adapter === "autoeuro"
+                  ? "key"
+                  : draft.adapter === "berg"
+                    ? "X-Berg-API-Key"
+                    : draft.authHeaderName,
             });
           }}
         >

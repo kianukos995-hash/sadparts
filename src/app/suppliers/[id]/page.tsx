@@ -81,7 +81,15 @@ function SupplierDetailInner() {
     if (!supplier) return;
     setBusy("sync");
     try {
-      if (supplier.adapter === "rossko" || supplier.adapter === "autoeuro") {
+      if (
+        supplier.adapter === "rossko" ||
+        supplier.adapter === "autoeuro" ||
+        supplier.adapter === "forum" ||
+        supplier.adapter === "shate" ||
+        supplier.adapter === "ixora" ||
+        supplier.adapter === "berg" ||
+        supplier.adapter === "abcp"
+      ) {
         await testConnection();
         return;
       }
@@ -175,7 +183,12 @@ function SupplierDetailInner() {
           {editable &&
           (supplier.source === "api" ||
             supplier.adapter === "rossko" ||
-            supplier.adapter === "autoeuro") ? (
+            supplier.adapter === "autoeuro" ||
+            supplier.adapter === "forum" ||
+            supplier.adapter === "shate" ||
+            supplier.adapter === "ixora" ||
+            supplier.adapter === "berg" ||
+            supplier.adapter === "abcp") ? (
             <>
               <Button variant="outline" disabled={busy !== null} onClick={() => void testConnection()}>
                 {busy === "test"
@@ -184,9 +197,9 @@ function SupplierDetailInner() {
                     ? "Проверить KEY1/KEY2"
                     : supplier.adapter === "autoeuro"
                       ? "Проверить API-ключ"
-                      : "Проверить ключ"}
+                      : "Проверить API"}
               </Button>
-              {supplier.adapter !== "rossko" && supplier.adapter !== "autoeuro" ? (
+              {supplier.adapter === "generic" || supplier.adapter === "demo" ? (
                 <Button disabled={busy !== null} onClick={() => void runSync()}>
                   <RefreshCw className={busy === "sync" ? "animate-spin" : ""} />
                   Забрать прайс

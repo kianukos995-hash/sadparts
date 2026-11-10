@@ -42,23 +42,34 @@ function num(value: unknown, fallback = 0) {
 }
 
 export function isAutoeuroSupplier(supplier: Supplier) {
-  return (
+  if (
     supplier.adapter === "autoeuro" ||
     supplier.apiKind === "autoeuro-json" ||
-    supplier.presetId === "avto-evro" ||
-    /autoeuro|авто-?евро|автоевро/i.test(`${supplier.name} ${supplier.code} ${supplier.apiUrl}`)
-  );
+    supplier.presetId === "avto-evro"
+  ) {
+    return true;
+  }
+  // Detect by name/code, or by API host (not ЛК shop.autoeuro.ru alone).
+  if (/авто-?евро|автоевро|autoeuro/i.test(`${supplier.name} ${supplier.code}`)) return true;
+  return /https?:\/\/api\d*\.autoeuro\.ru\b/i.test(supplier.apiUrl || "");
 }
 
 export function normalizeAutoeuroBaseUrl(base?: string) {
   let root = (base || AUTOEURO_API_BASE).trim().replace(/\/+$/, "");
   if (!root) root = AUTOEURO_API_BASE;
   root = root.replace(/^http:\/\//i, "https://");
+  // ЛК / Postman mistakes → canonical JSON v2 base
+  if (/shop\.autoeuro\.ru|client\.autoeuro\.ru/i.test(root)) {
+    root = AUTOEURO_API_BASE;
+  }
   // Accept bare host → /api/v2/json
   if (/^https:\/\/api\d*\.autoeuro\.ru\/?$/i.test(root)) {
     root = `${root.replace(/\/+$/, "")}/api/v2/json`;
   }
-  root = root.replace(/\/(get_balance|get_deliveries|search_items|search_brands)\/?$/i, "");
+  root = root.replace(
+    /\/(get_balance|get_deliveries|get_warehouses|get_payers|search_items|search_brands|create_order|get_orders|get_statuses)\/?$/i,
+    "",
+  );
   return root.replace(/\/+$/, "");
 }
 
@@ -323,18 +334,127 @@ export async function autoeuroSearch(
   }
 }
 
+export async function autoeuroGetWarehouses(supplier: Supplier, deliveryKey?: string) {
+  const body = deliveryKey?.trim() ? { delivery_key: deliveryKey.trim() } : undefined;
+  const json = await autoeuroPost("get_warehouses", supplier.apiKey, body, supplier.apiUrl, supplier.id);
+  return asArray<Record<string, unknown>>(json.DATA);
+}
+
+export async function autoeuroGetStatuses(supplier: Supplier) {
+  const json = await autoeuroPost("get_statuses", supplier.apiKey, undefined, supplier.apiUrl, supplier.id);
+  return asArray<Record<string, unknown>>(json.DATA);
+}
+
+export type AutoeuroOrderItem = {
+  offer_key: string;
+  quantity: number;
+  price?: number;
+  comment?: string;
+};
+
+export async function autoeuroCreateOrder(
+  supplier: Supplier,
+  input: {
+    deliveryKey: string;
+    payerKey: string;
+    items: AutoeuroOrderItem[];
+    waitAllGoods?: boolean;
+    comment?: string;
+    deliveryDate?: string;
+  },
+) {
+  const deliveryKey = input.deliveryKey.trim() || supplier.deliveryKey?.trim() || "";
+  const payerKey = input.payerKey.trim() || supplier.payerKey?.trim() || "";
+  if (!deliveryKey) throw new Error("create_order: нужен delivery_key");
+  if (!payerKey) throw new Error("create_order: нужен payer_key из get_payers");
+  if (!input.items.length) throw new Error("create_order: пустой stock_items");
+  const json = await autoeuroPost(
+    "create_order",
+    supplier.apiKey,
+    {
+      delivery_key: deliveryKey,
+      payer_key: payerKey,
+      stock_items: input.items.map((item) => ({
+        offer_key: item.offer_key,
+        quantity: item.quantity,
+        ...(item.price != null ? { price: item.price } : {}),
+        ...(item.comment ? { comment: item.comment } : {}),
+      })),
+      wait_all_goods: input.waitAllGoods === false ? 0 : 1,
+      ...(input.comment ? { comment: input.comment } : {}),
+      ...(input.deliveryDate ? { delivery_date: input.deliveryDate } : {}),
+    },
+    supplier.apiUrl,
+    supplier.id,
+  );
+  const row = asArray<Record<string, unknown>>(json.DATA)[0] ?? (json.DATA as Record<string, unknown>) ?? {};
+  return {
+    orderId: row.order_id == null ? null : num(row.order_id),
+    result: Boolean(row.result),
+    description: String(row.result_description ?? ""),
+    raw: row,
+  };
+}
+
+export async function autoeuroGetOrders(
+  supplier: Supplier,
+  input?: {
+    orders?: Array<string | number>;
+    from?: string;
+    to?: string;
+    deliveryKey?: string;
+    payerKey?: string;
+  },
+) {
+  const body: Record<string, unknown> = {};
+  if (input?.orders?.length) {
+    body.orders = input.orders;
+  } else if (input?.from && input?.to) {
+    body.filters = {
+      dates: { from: input.from, to: input.to },
+      ...(input.deliveryKey ? { delivery_key: input.deliveryKey } : {}),
+      ...(input.payerKey ? { payer_key: input.payerKey } : {}),
+    };
+  }
+  const json = await autoeuroPost(
+    "get_orders",
+    supplier.apiKey,
+    Object.keys(body).length ? body : undefined,
+    supplier.apiUrl,
+    supplier.id,
+  );
+  return asArray<Record<string, unknown>>(json.DATA);
+}
+
+export async function ensureAutoeuroPayer(supplier: Supplier): Promise<Supplier> {
+  const ready = await ensureAutoeuroDelivery(supplier);
+  if (ready.payerKey?.trim()) return ready;
+  const payers = await autoeuroGetPayers(ready);
+  if (!payers.length) {
+    throw new Error("АвтоЕвро: get_payers пуст — нет payer_key для create_order");
+  }
+  return { ...ready, payerKey: payers[0].payer_key };
+}
+
 export async function autoeuroProbe(supplier: Supplier) {
   if (!supplier.apiKey.trim()) {
     throw new Error("Укажите API-ключ АвтоЕвро из ЛК shop.autoeuro.ru");
   }
   const balance = await autoeuroGetBalance(supplier);
-  const ready = await ensureAutoeuroDelivery(supplier);
+  let ready = await ensureAutoeuroDelivery(supplier);
+  try {
+    ready = await ensureAutoeuroPayer(ready);
+  } catch {
+    // payer optional for probe/search; required only for create_order
+  }
   const deliveries = await autoeuroGetDeliveries(ready);
   return {
     ok: true,
     balance,
     deliveries,
     supplier: ready,
-    message: `Live OK: get_balance + get_deliveries (${deliveries.length})`,
+    message: `Live OK: get_balance + get_deliveries (${deliveries.length})${
+      ready.payerKey ? ` · payer_key` : ""
+    }`,
   };
 }

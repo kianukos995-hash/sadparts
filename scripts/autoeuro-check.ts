@@ -15,6 +15,29 @@ assert.equal(
   normalizeAutoeuroBaseUrl("https://api.autoeuro.ru/api/v2/json/get_balance"),
   "https://api.autoeuro.ru/api/v2/json",
 );
+assert.equal(normalizeAutoeuroBaseUrl("https://shop.autoeuro.ru/cabinet"), AUTOEURO_API_BASE);
+
+const notAe = {
+  id: "x",
+  name: "Au",
+  code: "AU",
+  source: "api",
+  adapter: "generic",
+  apiUrl: "https://shop.autoeuro.ru",
+  apiKey: "",
+  apiKey2: "",
+  authMode: "header",
+  authHeaderName: "X-Api-Key",
+  authQueryParam: "apikey",
+  itemsPath: "items",
+  columnMap: { ...DEFAULT_COLUMN_MAP },
+  notes: "",
+  active: true,
+  createdAt: new Date().toISOString(),
+  deliveryDaysMoscow: 2,
+  deliveryNote: "",
+} as Supplier;
+assert.equal(isAutoeuroSupplier(notAe), false);
 
 const supplier = {
   id: "sup-ae",

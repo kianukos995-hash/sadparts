@@ -17,13 +17,39 @@ export const DEMO_KEYS = {
 export const ROSSKO_API_BASE = "https://api.rossko.ru/service/v2.1";
 /** Docs https://api.autoeuro.ru/doc/v2 — JSON v2. Auth header `key`. Postman api2.ae uses api7 host (alias). */
 export const AUTOEURO_API_BASE = "https://api.autoeuro.ru/api/v2/json";
+export const FORUM_AUTO_API_BASE = "https://api.forum-auto.ru/v2";
+export const BERG_API_BASE = "https://api.berg.ru/v1.0";
+export const IXORA_API_BASE = "https://ws.ixora-auto.ru/soap/ApiService.asmx";
 
-export const ADAPTER_LABELS: Record<"generic" | "demo" | "rossko" | "autoeuro", string> = {
+export const ADAPTER_LABELS: Record<
+  "generic" | "demo" | "rossko" | "autoeuro" | "forum" | "shate" | "ixora" | "berg" | "abcp",
+  string
+> = {
   generic: "Универсальный JSON/файл",
   demo: "Демо-коннектор",
   rossko: "Росско SOAP v2.1",
   autoeuro: "АвтоЕвро JSON v2",
+  forum: "Forum-Auto JSON v2",
+  shate: "ШАТЕ-М Bearer JSON",
+  ixora: "Ixora SOAP",
+  berg: "BERG get_stock",
+  abcp: "ABCP Public API",
 };
+
+/** Adapters with live probe/search (не file-only). */
+export const LIVE_ADAPTERS = new Set<string>([
+  "rossko",
+  "autoeuro",
+  "forum",
+  "shate",
+  "ixora",
+  "berg",
+  "abcp",
+]);
+
+export function isLiveAdapter(adapter: string) {
+  return LIVE_ADAPTERS.has(adapter);
+}
 
 export const FIELD_LABELS: Record<string, string> = {
   sku: "Артикул",
