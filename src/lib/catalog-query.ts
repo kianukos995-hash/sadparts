@@ -29,7 +29,9 @@ function passesOfferFilters(offer: Offer, filters: QueryFilters) {
   if (filters.inStock && offer.stock <= 0) return false;
   if (filters.minPrice && offer.price < filters.minPrice) return false;
   if (filters.maxPrice && offer.price > filters.maxPrice) return false;
-  if (filters.maxDays && (offer.deliveryDays || 99) > filters.maxDays) return false;
+  const days = Number.isFinite(offer.deliveryDays) ? offer.deliveryDays : 99;
+  if (filters.minDays != null && Number.isFinite(filters.minDays) && days < filters.minDays) return false;
+  if (filters.maxDays != null && Number.isFinite(filters.maxDays) && days > filters.maxDays) return false;
   if (filters.changedOnly && !offer.changedAt) return false;
   return true;
 }
@@ -56,6 +58,7 @@ export async function queryPriceOffers(
     category: filters.category,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
+    minDays: filters.minDays,
     maxDays: filters.maxDays,
     inStock: filters.inStock,
     changedOnly: filters.changedOnly,

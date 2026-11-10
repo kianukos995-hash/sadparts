@@ -69,6 +69,7 @@ function QuotePageInner() {
   const [brand, setBrand] = useState("all");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const [minDays, setMinDays] = useState("");
   const [maxDays, setMaxDays] = useState("");
   const [inStock, setInStock] = useState(false);
   const [changedOnly, setChangedOnly] = useState(false);
@@ -145,7 +146,11 @@ function QuotePageInner() {
     if (category) params.set("category", category);
     if (minPrice) params.set("minPrice", minPrice);
     if (maxPrice) params.set("maxPrice", maxPrice);
-    if (maxDays) params.set("maxDays", maxDays);
+    if (minDays !== "") params.set("minDays", String(Math.max(0, Number.parseInt(minDays, 10) || 0)));
+    if (maxDays !== "") {
+      const capped = Math.min(9999, Math.max(0, Number.parseInt(maxDays, 10) || 0));
+      params.set("maxDays", String(capped));
+    }
     if (inStock) params.set("inStock", "1");
     if (changedOnly) params.set("changed", "1");
     if (!viewer.locked) params.set("live", live ? "1" : "0");
@@ -173,6 +178,7 @@ function QuotePageInner() {
     brand,
     minPrice,
     maxPrice,
+    minDays,
     maxDays,
     inStock,
     changedOnly,
@@ -198,7 +204,8 @@ function QuotePageInner() {
     Boolean(category),
     minPrice,
     maxPrice,
-    maxDays,
+    minDays !== "",
+    maxDays !== "",
     inStock,
     changedOnly,
     live,
@@ -219,28 +226,49 @@ function QuotePageInner() {
     return breakdown.sell;
   }
 
+  function sameArticle(a: Offer, key: string) {
+    const sku = normalizeSku(a.sku);
+    const oem = normalizeSku(a.oem);
+    if (sku === key || oem === key) return true;
+    return (a.crossOems ?? []).some((item) => normalizeSku(item) === key);
+  }
+
   function openExpand(offer: Offer) {
     const key = normalizeSku(offer.sku);
     setExpanded((current) => (current === offer.id ? null : offer.id));
-    const local = displayed.filter((item) => normalizeSku(item.sku) === key);
+    // Сразу показываем все строки с этой страницы: разные поставщики/склады.
+    const local = displayed
+      .filter((item) => sameArticle(item, key))
+      .sort(
+        (a, b) =>
+          a.deliveryDays - b.deliveryDays ||
+          a.price - b.price ||
+          (names.get(a.supplierId)?.name || "").localeCompare(names.get(b.supplierId)?.name || "", "ru"),
+      );
     setSkuOffers(local);
     const params = new URLSearchParams();
     params.set("q", offer.sku);
-    params.set("field", "sku");
     params.set("pageSize", "120");
     params.set("page", "0");
+    if (minDays !== "") params.set("minDays", String(Math.max(0, Number.parseInt(minDays, 10) || 0)));
+    if (maxDays !== "") {
+      params.set("maxDays", String(Math.min(9999, Math.max(0, Number.parseInt(maxDays, 10) || 0))));
+    }
     if (!viewer.locked) params.set("live", live ? "1" : "0");
     if (quoteClientId) params.set("clientId", quoteClientId);
     void fetch(`/api/catalog/browse?${params}`)
       .then(async (response) => {
         const data = (await response.json()) as { offers?: Offer[] };
         const rows = (data.offers ?? [])
-          .filter((item) => normalizeSku(item.sku) === key)
+          .filter((item) => sameArticle(item, key))
           .sort(
             (a, b) =>
               a.deliveryDays - b.deliveryDays ||
               a.price - b.price ||
-              (a.warehouse || "").localeCompare(b.warehouse || "", "ru"),
+              (names.get(a.supplierId)?.name || "").localeCompare(
+                names.get(b.supplierId)?.name || "",
+                "ru",
+              ),
           );
         setSkuOffers(rows.length ? rows : local);
       })
@@ -456,15 +484,35 @@ function QuotePageInner() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Input
-                placeholder="Срок до, дн."
-                value={maxDays}
-                onChange={(event) => {
-                  setMaxDays(event.target.value);
-                  setPage(0);
-                }}
-                className="bg-background"
-              />
+              <Label className="text-xs font-medium text-muted-foreground">Срок, дн. (0…9999)</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  placeholder="от 0"
+                  inputMode="numeric"
+                  value={minDays}
+                  onChange={(event) => {
+                    setMinDays(event.target.value.replace(/[^\d]/g, ""));
+                    setPage(0);
+                  }}
+                  className="bg-background"
+                />
+                <Input
+                  placeholder="до 9999"
+                  inputMode="numeric"
+                  value={maxDays}
+                  onChange={(event) => {
+                    setMaxDays(event.target.value.replace(/[^\d]/g, ""));
+                    setPage(0);
+                  }}
+                  className="bg-background"
+                />
+                <SortToggle
+                  value={deliverySort}
+                  onChange={setDeliverySort}
+                  ascTitle="Сначала короче срок"
+                  descTitle="Сначала дольше срок"
+                />
+              </div>
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
                   checked={inStock}
@@ -662,9 +710,7 @@ function QuotePageInner() {
                     <TableRow key={`${offer.id}-warehouses`}>
                       <TableCell colSpan={colCount} className="bg-muted/30">
                         <p className="mb-2 text-xs font-medium">
-                          {viewer.locked
-                            ? `Все склады и сроки ${offer.sku}`
-                            : `Все склады и поставщики ${offer.sku}`}
+                          Сравнение по артикулу {offer.sku}: кто есть · цена · срок · шт.
                         </p>
                         <div className="grid gap-2">
                           {(skuOffers.length ? skuOffers : [offer]).map((row) => (
@@ -679,33 +725,26 @@ function QuotePageInner() {
                                   className="size-8 shrink-0 rounded-md"
                                 />
                                 <div>
-                                {viewer.locked ? (
-                                  <>
-                                    <p className="text-sm font-medium">
-                                      {row.warehouse || "склад"} · {formatDays(row.deliveryDays)}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                      наличие {formatStock(row.stock)}
-                                    </p>
-                                  </>
-                                ) : (
-                                  <>
-                                    <p className="text-sm font-medium">
-                                      {names.get(row.supplierId)?.name || "Поставщик"} · склад{" "}
-                                      {row.warehouse || "не указан"}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                      {formatDays(row.deliveryDays)} с этого склада · у поставщика{" "}
-                                      {formatStock(row.stock)}
-                                    </p>
-                                  </>
-                                )}
+                                  <p className="text-sm font-medium">
+                                    {viewer.locked
+                                      ? row.warehouse || "склад"
+                                      : `${names.get(row.supplierId)?.name || "Поставщик"} · ${row.warehouse || "склад"}`}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {row.brand} · {row.sku}
+                                    {row.notes ? ` · ${row.notes}` : ""}
+                                  </p>
                                 </div>
                               </div>
-                              <div className="flex flex-wrap items-center gap-3">
-                                <p className="text-sm font-semibold">
-                                  {formatMoney(sellOf(row), row.currency)}
-                                </p>
+                              <div className="flex flex-wrap items-center gap-4">
+                                <div className="text-right">
+                                  <p className="text-sm font-semibold">
+                                    {formatMoney(sellOf(row), row.currency)}
+                                  </p>
+                                  <p className="text-[11px] text-muted-foreground">
+                                    {formatDays(row.deliveryDays)} · {formatStock(row.stock)}
+                                  </p>
+                                </div>
                                 <AddToOrderButtons
                                   offer={row}
                                   compact

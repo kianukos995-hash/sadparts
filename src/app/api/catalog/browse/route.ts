@@ -63,6 +63,7 @@ export async function GET(request: NextRequest) {
     category,
     minPrice: num(url.searchParams.get("minPrice")),
     maxPrice: num(url.searchParams.get("maxPrice")),
+    minDays: num(url.searchParams.get("minDays")),
     maxDays: num(url.searchParams.get("maxDays")),
     inStock: url.searchParams.get("inStock") === "1",
     changedOnly: url.searchParams.get("changed") === "1" && !clientNavOnly(user.role),

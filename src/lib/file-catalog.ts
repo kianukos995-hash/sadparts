@@ -174,11 +174,18 @@ export interface CatalogBrowseFilter {
   category?: string;
   minPrice?: number;
   maxPrice?: number;
+  /** Inclusive; 0 = сегодня. */
+  minDays?: number;
+  /** Inclusive; use up to 9999 for «без ограничения сверху» в UI. */
   maxDays?: number;
   inStock?: boolean;
   changedOnly?: boolean;
   offset?: number;
   limit?: number;
+}
+
+function deliveryDaysOf(value: number | undefined | null, fallback = 99) {
+  return Number.isFinite(value as number) ? Number(value) : fallback;
 }
 
 function rowMatches(row: CatalogRow, filter: CatalogBrowseFilter, q: string, qSku: string) {
@@ -187,7 +194,9 @@ function rowMatches(row: CatalogRow, filter: CatalogBrowseFilter, q: string, qSk
   if (filter.inStock && row.stock <= 0) return false;
   if (filter.minPrice && row.price < filter.minPrice) return false;
   if (filter.maxPrice && row.price > filter.maxPrice) return false;
-  if (filter.maxDays && (row.days || 99) > filter.maxDays) return false;
+  const days = deliveryDaysOf(row.days);
+  if (filter.minDays != null && Number.isFinite(filter.minDays) && days < filter.minDays) return false;
+  if (filter.maxDays != null && Number.isFinite(filter.maxDays) && days > filter.maxDays) return false;
   if (filter.changedOnly && !row.changedAt) return false;
   if (filter.changedOnly && !(row.priceDelta || row.stockDelta)) return false;
   if (!q) return true;
@@ -223,7 +232,8 @@ function browseIsOpen(filter: CatalogBrowseFilter) {
     !filter.brand &&
     !filter.minPrice &&
     !filter.maxPrice &&
-    !filter.maxDays &&
+    filter.minDays == null &&
+    filter.maxDays == null &&
     !filter.inStock &&
     !filter.changedOnly &&
     !filter.category
