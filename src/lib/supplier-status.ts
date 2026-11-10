@@ -1,16 +1,18 @@
 import { isLiveAdapter } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
+import { isMotexSupplier } from "@/lib/motex";
+import { isStpartsSupplier } from "@/lib/stparts";
 import type { Supplier } from "@/lib/types";
 
 /** Канал подключения для обзора / карточки. */
 export type SupplierChannelKind = "api" | "file" | "stub";
 
-export type SupplierChannelTone = "live" | "error" | "file" | "idle" | "stub";
+export type SupplierChannelTone = "live" | "error" | "file" | "idle" | "stub" | "whitelist";
 
 export type SupplierChannelView = {
   kind: SupplierChannelKind;
   tone: SupplierChannelTone;
-  /** Короткий бейдж: live / ошибка / файл / нет ключа / stub */
+  /** Короткий бейдж: live / IP whitelist / ошибка / файл / нет ключа / stub */
   label: string;
   /** Одна строка для обзора */
   detail: string;
@@ -29,35 +31,48 @@ function isFileOk(supplier: Supplier) {
   return rows > 0 && supplier.lastSyncStatus !== "error";
 }
 
-function isStubAdapter(supplier: Supplier) {
-  const preset = (supplier.presetId || "").toLowerCase();
-  return (
-    preset.includes("motex") ||
-    preset.includes("stpart") ||
-    /motex|stpart/i.test(supplier.name) ||
-    /motex|stpart/i.test(supplier.code || "")
+function looksIpWhitelist(message?: string) {
+  return /IP|whitelist|бел(ый|ом) спис|requires permission|418.*nginx|пустой ответ nginx/i.test(
+    message || "",
   );
 }
 
-/** Live API канал (Росско, АвтоЕвро, Forum…). */
+function isWaitingDocsStub(supplier: Supplier) {
+  // Motex без host — ждём доку; STparts на ABCP — не stub
+  if (isStpartsSupplier(supplier) || supplier.adapter === "abcp") return false;
+  if (isMotexSupplier(supplier) && !supplier.apiUrl.trim()) return true;
+  return false;
+}
+
+function hasLiveApiSurface(supplier: Supplier) {
+  if (isLiveAdapter(supplier.adapter) || supplier.source === "api") return true;
+  if (isStpartsSupplier(supplier) || isMotexSupplier(supplier)) return true;
+  if (/public\.api\.abcp/i.test(supplier.apiUrl || "")) return true;
+  return false;
+}
+
+/** Live API канал (Росско, АвтоЕвро, ABCP/STparts, Motex…). */
 export function apiChannelView(supplier: Supplier): SupplierChannelView | null {
-  if (!isLiveAdapter(supplier.adapter) && supplier.source !== "api") return null;
-  if (isStubAdapter(supplier)) {
+  if (!hasLiveApiSurface(supplier)) return null;
+
+  if (isWaitingDocsStub(supplier)) {
     return {
       kind: "stub",
       tone: "stub",
-      label: "file-only",
-      detail: "Ждём API-доку от менеджера",
+      label: "ждём доку",
+      detail: "Motex/Motix: host+схема API от менеджера. Ключ можно сохранить заранее.",
     };
   }
+
   if (!hasApiKey(supplier)) {
     return {
       kind: "api",
       tone: "idle",
       label: "нет ключа",
-      detail: "Ключ не задан",
+      detail: "Ключ не задан — Проверить рано",
     };
   }
+
   if (supplier.lastProbeOk === true) {
     return {
       kind: "api",
@@ -71,7 +86,24 @@ export function apiChannelView(supplier: Supplier): SupplierChannelView | null {
         .join(" · "),
     };
   }
+
   if (supplier.lastProbeOk === false) {
+    if (looksIpWhitelist(supplier.lastProbeMessage)) {
+      return {
+        kind: "api",
+        tone: "whitelist",
+        label: "IP whitelist",
+        detail: (supplier.lastProbeMessage || "Нужен IP у менеджера").slice(0, 140),
+      };
+    }
+    if (/ждём|доку|stub|host/i.test(supplier.lastProbeMessage || "")) {
+      return {
+        kind: "stub",
+        tone: "stub",
+        label: "ждём доку",
+        detail: (supplier.lastProbeMessage || "").slice(0, 140),
+      };
+    }
     return {
       kind: "api",
       tone: "error",
@@ -79,12 +111,21 @@ export function apiChannelView(supplier: Supplier): SupplierChannelView | null {
       detail: (supplier.lastProbeMessage || supplier.lastProbeCode || "ошибка probe").slice(0, 120),
     };
   }
-  // Ключ есть, probe ещё не гоняли — не «офлайн из‑за 0 поз.»
+
+  // Ключ есть, probe ещё не гоняли
+  if (isMotexSupplier(supplier) && !supplier.apiUrl.trim()) {
+    return {
+      kind: "stub",
+      tone: "stub",
+      label: "ждём доку",
+      detail: "Ключ есть · host/схему ещё не выдали",
+    };
+  }
   return {
     kind: "api",
     tone: "idle",
     label: "ключ есть",
-    detail: "Проверку ещё не запускали",
+    detail: "Можно жать «Проверить» (после whitelist для ABCP)",
   };
 }
 
@@ -121,7 +162,6 @@ export function supplierChannels(supplier: Supplier): SupplierChannelView[] {
   const api = apiChannelView(supplier);
   if (api) list.push(api);
   const file = fileChannelView(supplier);
-  // Всегда показываем файл, если есть данные/ошибка; иначе — если нет API-канала
   if (file.tone !== "idle" || !api) {
     list.push(file);
   }
@@ -130,7 +170,7 @@ export function supplierChannels(supplier: Supplier): SupplierChannelView[] {
 
 /**
  * «Подключён» для счётчиков: probe OK или живой прайс.
- * 0 поз. у API с ключом ≠ офлайн.
+ * IP whitelist / ждём доку — не online.
  */
 export function isSupplierOnline(supplier: Supplier) {
   if (!supplier.active) return false;
@@ -144,12 +184,14 @@ export function onlineStats(suppliers: Supplier[]) {
   let apiLive = 0;
   let apiError = 0;
   let apiIdle = 0;
+  let apiWhitelist = 0;
   let fileOk = 0;
   let online = 0;
   for (const item of active) {
     if (isSupplierOnline(item)) online += 1;
     const api = apiChannelView(item);
     if (api?.tone === "live") apiLive += 1;
+    else if (api?.tone === "whitelist") apiWhitelist += 1;
     else if (api?.tone === "error") apiError += 1;
     else if (api && (api.tone === "idle" || api.tone === "stub")) apiIdle += 1;
     if (fileChannelView(item).tone === "file") fileOk += 1;
@@ -161,6 +203,7 @@ export function onlineStats(suppliers: Supplier[]) {
     apiLive,
     apiError,
     apiIdle,
+    apiWhitelist,
     fileOk,
   };
 }
@@ -169,6 +212,8 @@ export function channelToneClass(tone: SupplierChannelTone) {
   switch (tone) {
     case "live":
       return "border-emerald-400/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300";
+    case "whitelist":
+      return "border-orange-400/50 bg-orange-500/10 text-orange-900 dark:text-orange-200";
     case "error":
       return "border-red-400/50 bg-red-500/10 text-red-800 dark:text-red-300";
     case "file":

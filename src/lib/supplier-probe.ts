@@ -1,5 +1,7 @@
 import { DEMO_KEYS } from "@/lib/constants";
 import { abcpProbe, isAbcpSupplier } from "@/lib/abcp";
+import { isMotexSupplier, motexProbe } from "@/lib/motex";
+import { isStpartsSupplier, stpartsProbe } from "@/lib/stparts";
 import { autoeuroProbe, isAutoeuroSupplier } from "@/lib/autoeuro";
 import { bergProbe, isBergSupplier } from "@/lib/berg";
 import { forumProbe, isForumAutoSupplier } from "@/lib/forum-auto";
@@ -178,6 +180,39 @@ export async function probeSupplier(supplier: Supplier, origin: URL): Promise<Pr
     }
   }
 
+  if (isStpartsSupplier(supplier)) {
+    if (!supplier.apiKey.trim() || !supplier.apiKey2.trim()) {
+      return {
+        ok: false,
+        stage: "keys",
+        code: "other",
+        message: "STparts (ABCP): нужны userlogin (KEY1) и пароль (KEY2).",
+      };
+    }
+    try {
+      const result = await stpartsProbe(supplier);
+      if (!result.ok) {
+        return {
+          ok: false,
+          stage: "keys",
+          code: "other",
+          method: result.method,
+          message: result.message,
+        };
+      }
+      return {
+        ok: true,
+        stage: "parse",
+        code: "ok",
+        method: result.method || "search/brands",
+        message: result.message,
+        url: result.supplier.apiUrl,
+      };
+    } catch (error) {
+      return mapLiveError(error);
+    }
+  }
+
   if (isAbcpSupplier(supplier) || supplier.adapter === "abcp") {
     if (!supplier.apiUrl.trim() || !supplier.apiKey.trim() || !supplier.apiKey2.trim()) {
       return {
@@ -197,6 +232,23 @@ export async function probeSupplier(supplier: Supplier, origin: URL): Promise<Pr
         message: result.message,
         items: result.items,
         url: result.supplier.apiUrl,
+      };
+    } catch (error) {
+      return mapLiveError(error);
+    }
+  }
+
+  if (isMotexSupplier(supplier)) {
+    try {
+      const result = await motexProbe(supplier);
+      return {
+        ok: result.ok,
+        stage: result.ok ? "parse" : "keys",
+        code: result.code || (result.ok ? "ok" : "other"),
+        method: result.method,
+        message: result.message,
+        status: result.status,
+        url: result.supplier.apiUrl || undefined,
       };
     } catch (error) {
       return mapLiveError(error);
@@ -238,25 +290,6 @@ export async function probeSupplier(supplier: Supplier, origin: URL): Promise<Pr
   }
 
   if (supplier.source !== "api" || !supplier.apiUrl.trim()) {
-    const label = `${supplier.name} ${supplier.code} ${supplier.presetId || ""}`;
-    if (/motex|мотекс/i.test(label)) {
-      return {
-        ok: false,
-        stage: "keys",
-        code: "other",
-        message:
-          "MoTexC: file-only stub — live API нет (дока у менеджера). Не угадываем endpoint.",
-      };
-    }
-    if (/stparts|стпартс/i.test(label)) {
-      return {
-        ok: false,
-        stage: "keys",
-        code: "other",
-        message:
-          "STparts: file-only stub — live API нет (дока у менеджера). Не угадываем контракт.",
-      };
-    }
     return {
       ok: false,
       stage: "keys",

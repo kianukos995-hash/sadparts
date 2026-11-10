@@ -2,6 +2,8 @@ import { applyPairFields } from "@/lib/offer-extra";
 import { browseCatalog, catalogMeta, type CatalogBrowseFilter } from "@/lib/file-catalog";
 import { categoryMatches } from "@/lib/client-catalog";
 import { abcpSearch, isAbcpSupplier } from "@/lib/abcp";
+import { isMotexSupplier, motexSearch } from "@/lib/motex";
+import { isStpartsSupplier, stpartsSearch } from "@/lib/stparts";
 import { autoeuroSearch, isAutoeuroSupplier } from "@/lib/autoeuro";
 import { bergSearch, isBergSupplier } from "@/lib/berg";
 import { forumSearch, isForumAutoSupplier } from "@/lib/forum-auto";
@@ -194,9 +196,18 @@ export async function queryPriceOffers(
         await mergeLive(() => bergSearch(supplier, q));
         continue;
       }
+      if (isStpartsSupplier(supplier)) {
+        if (!supplier.apiKey.trim() || !supplier.apiKey2.trim()) continue;
+        await mergeLive(() => stpartsSearch(supplier, q, { brand: preferredBrand }));
+        continue;
+      }
       if (supplier.adapter === "abcp" || isAbcpSupplier(supplier)) {
         if (!supplier.apiUrl.trim() || !supplier.apiKey.trim() || !supplier.apiKey2.trim()) continue;
         await mergeLive(() => abcpSearch(supplier, q, { brand: preferredBrand }));
+        continue;
+      }
+      if (isMotexSupplier(supplier)) {
+        await mergeLive(() => motexSearch(supplier, q));
         continue;
       }
       if (supplier.adapter === "shate" || isShateSupplier(supplier)) {

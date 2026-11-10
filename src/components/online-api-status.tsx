@@ -80,6 +80,7 @@ export function OnlineApiStatus() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary">API live {stats.apiLive}</Badge>
+          <Badge variant="outline">IP whitelist {stats.apiWhitelist}</Badge>
           <Badge variant="outline">ошибки {stats.apiError}</Badge>
           <Badge variant="outline">прайс {stats.fileOk}</Badge>
           <Button
