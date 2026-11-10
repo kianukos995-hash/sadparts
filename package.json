@@ -63,8 +63,25 @@
     },
     "files": [
       "electron/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules",
+      "!node_modules/**",
+      "!.next",
+      "!.next/**",
+      "!release",
+      "!release/**",
+      "!data",
+      "!data/**",
+      "!src",
+      "!src/**"
     ],
+    "npmRebuild": false,
+    "compression": "normal",
+    "extraMetadata": {
+      "main": "electron/main.cjs",
+      "dependencies": {},
+      "devDependencies": {}
+    },
     "extraResources": [
       {
         "from": ".next/standalone",
