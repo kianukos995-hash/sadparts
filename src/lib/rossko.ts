@@ -48,15 +48,21 @@ function requireLive(supplier: Supplier) {
   }
 }
 
+/**
+ * GetSearch отдаёт аналоги вложенными Part.crosses со своими stocks.
+ * Как на сайте Росско: разворачиваем кроссы в отдельные строки (цена/срок/наличие),
+ * а не только в crossOems у искомого артикула.
+ */
 export function rosskoPartsToOffers(supplier: Supplier, parts: RosskoPart[]): Offer[] {
   const now = new Date().toISOString();
   const offers: Offer[] = [];
-  for (const part of parts) {
+  const seen = new Set<string>();
+
+  function walk(part: RosskoPart, opts: { analog: boolean; rootSkus: string[] }) {
     const sku = part.partnumber.replace(/\s+/g, "");
-    const crosses = mergeCrosses(
-      "",
-      part.crosses.map((item) => item.partnumber),
-    );
+    if (!sku) return;
+    const nestedCrossSkus = part.crosses.map((item) => item.partnumber.replace(/\s+/g, "")).filter(Boolean);
+    const crosses = mergeCrosses("", [...opts.rootSkus, ...nestedCrossSkus]);
     const stocks = part.stocks.length
       ? part.stocks
       : [
@@ -70,16 +76,20 @@ export function rosskoPartsToOffers(supplier: Supplier, parts: RosskoPart[]): Of
             description: "",
           },
         ];
+    const baseName = part.name || sku;
     for (const stock of stocks) {
+      const id = offerKey(supplier.id, part.guid || sku, stock.id || `${sku}:empty`);
+      if (seen.has(id)) continue;
+      seen.add(id);
       offers.push({
-        id: offerKey(supplier.id, part.guid || sku, stock.id),
+        id,
         supplierId: supplier.id,
         sku,
         brand: part.brand || "—",
-        name: part.name || sku,
+        name: opts.analog ? `${baseName} · аналог` : baseName,
         displayName: "",
         oem: part.guid.toUpperCase().startsWith("NS") ? "" : normalizeSku(part.guid) || sku,
-        crossOems: crosses,
+        crossOems: crosses.filter((code) => normalizeSku(code) !== normalizeSku(sku)),
         category: "Расходники",
         price: stock.price,
         currency: "RUB",
@@ -90,10 +100,19 @@ export function rosskoPartsToOffers(supplier: Supplier, parts: RosskoPart[]): Of
         guid: part.guid,
         stockId: stock.id,
         vendorCode: sku.includes("@") ? sku.split("@")[1] : "",
+        notes: opts.analog ? "аналог" : undefined,
         updatedAt: now,
         source: "api",
       });
     }
+    const nextRoots = opts.analog ? opts.rootSkus : [sku, ...opts.rootSkus];
+    for (const cross of part.crosses) {
+      walk(cross, { analog: true, rootSkus: nextRoots });
+    }
+  }
+
+  for (const part of parts) {
+    walk(part, { analog: false, rootSkus: [] });
   }
   return offers;
 }

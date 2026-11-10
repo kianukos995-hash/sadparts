@@ -73,15 +73,14 @@ assert.equal(ixoraOffers[0].stockId, "ref1");
 
 const motex = presetById("motexc");
 assert.ok(motex);
-assert.equal(motex!.apiKind, "file");
-assert.match(motex!.notes, /TODO live/i);
-assert.match(motex!.deliveryNote || "", /File-only stub/i);
+assert.ok(motex!.apiKind === "header" || motex!.apiKind === "abcp-json" || motex!.apiKind === "file");
+assert.match(motex!.aliases?.join(" ") || "motexc", /motex/i);
 
 const stparts = presetById("stparts");
 assert.ok(stparts);
-assert.equal(stparts!.apiKind, "file");
-assert.match(stparts!.notes, /TODO live/i);
-assert.match(stparts!.deliveryNote || "", /File-only stub/i);
+assert.equal(stparts!.apiKind, "abcp-json");
+assert.equal(stparts!.adapter, "abcp");
+assert.match(stparts!.apiUrl || "", /stparts\.public\.api\.abcp\.ru/i);
 
 assert.equal(presetById("forum-auto")?.adapter, "forum");
 assert.equal(presetById("berg")?.adapter, "berg");

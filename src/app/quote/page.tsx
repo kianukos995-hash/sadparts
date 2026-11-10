@@ -66,7 +66,8 @@ function QuotePageInner() {
   const [sku, setSku] = useState(() => searchParams.get("sku") || searchParams.get("q") || "");
   const [name, setName] = useState(() => searchParams.get("name") || "");
   const [category, setCategory] = useState(() => searchParams.get("category") || "");
-  const [supplierId, setSupplierId] = useState("all");
+  /** Пустой массив = все поставщики; иначе только выбранные (мультивыбор). */
+  const [supplierIds, setSupplierIds] = useState<string[]>([]);
   const [brand, setBrand] = useState("all");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -147,7 +148,7 @@ function QuotePageInner() {
     }
     const params = new URLSearchParams();
     if (q) params.set("q", q);
-    if (!viewer.locked && supplierId !== "all") params.set("supplierId", supplierId);
+    if (!viewer.locked && supplierIds.length) params.set("supplierIds", supplierIds.join(","));
     if (brand !== "all") params.set("brand", brand);
     if (category) params.set("category", category);
     if (minPrice) params.set("minPrice", minPrice);
@@ -186,7 +187,7 @@ function QuotePageInner() {
     sku,
     name,
     category,
-    supplierId,
+    supplierIds,
     brand,
     minPrice,
     maxPrice,
@@ -211,7 +212,7 @@ function QuotePageInner() {
   );
   const pages = Math.max(1, Math.ceil(total / 40));
   const extraFilterCount = [
-    !viewer.locked && supplierId !== "all",
+    !viewer.locked && supplierIds.length > 0,
     brand !== "all",
     Boolean(category),
     minPrice,
@@ -267,6 +268,7 @@ function QuotePageInner() {
       params.set("maxDays", String(Math.min(9999, Math.max(0, Number.parseInt(maxDays, 10) || 0))));
     }
     if (!viewer.locked) params.set("live", live ? "1" : "0");
+    if (!viewer.locked && supplierIds.length) params.set("supplierIds", supplierIds.join(","));
     if (quoteClientId) params.set("clientId", quoteClientId);
     void fetch(`/api/catalog/browse?${params}`)
       .then(async (response) => {
@@ -385,8 +387,10 @@ function QuotePageInner() {
             >
               <PanelLeft className="size-4" />
               <span className="ml-1.5 hidden sm:inline">Поставщики</span>
-              {supplierId !== "all" ? (
-                <span className="ml-1 rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold">1</span>
+              {supplierIds.length ? (
+                <span className="ml-1 rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold">
+                  {supplierIds.length}
+                </span>
               ) : null}
             </Button>
           ) : null}
@@ -432,9 +436,10 @@ function QuotePageInner() {
             </div>
             <SupplierFilter
               suppliers={suppliers}
-              value={supplierId}
-              onChange={(id) => {
-                setSupplierId(id || "all");
+              multi
+              values={supplierIds}
+              onValuesChange={(ids) => {
+                setSupplierIds(ids);
                 setPage(0);
               }}
               canCreate={canCreateSupplier(viewer.user)}
@@ -643,7 +648,7 @@ function QuotePageInner() {
               ? "Слишком много брендов на артикул. Выберите бренд выше (например ZIC)."
             : viewer.locked
               ? "По этому запросу позиций нет. Попробуйте другой артикул или категорию."
-              : "Позиций нет. Включите «Онлайн API» в фильтрах или загрузите прайс в карточке поставщика."}
+              : "Позиций нет. Добавьте Авто-Евро/Росско с ключом, нажмите «Проверить», затем ищите артикул (кроссы подтянутся сами)."}
         </p>
       ) : (
         <Table>

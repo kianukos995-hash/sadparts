@@ -41,10 +41,18 @@ export async function GET(request: NextRequest) {
     canUseLiveCatalogSearch(user.role) &&
     liveParam !== "0" &&
     (liveParam === "1" || qRaw.trim().length >= 2);
-  const requestedSupplier = hideSuppliersFor(user.role)
-    ? undefined
-    : url.searchParams.get("supplierId") || undefined;
-  if (requestedSupplier && !allowedIds.has(requestedSupplier)) {
+  const requestedSupplierIds = hideSuppliersFor(user.role)
+    ? []
+    : [
+        ...url.searchParams.getAll("supplierIds"),
+        ...(url.searchParams.get("supplierIds") || "").split(","),
+        ...url.searchParams.getAll("supplierId"),
+      ]
+        .map((id) => id.trim())
+        .filter(Boolean)
+        .filter((id, index, arr) => arr.indexOf(id) === index);
+  const supplierIds = requestedSupplierIds.filter((id) => allowedIds.has(id));
+  if (requestedSupplierIds.length > 0 && supplierIds.length === 0) {
     return Response.json({ offers: [], total: 0, page: 0, pageSize: 40 });
   }
   const q = qRaw;
@@ -58,7 +66,7 @@ export async function GET(request: NextRequest) {
     qField: (["sku", "oem", "name", "brand"].includes(url.searchParams.get("field") ?? "")
       ? (url.searchParams.get("field") as CatalogBrowseFilter["qField"])
       : "any"),
-    supplierId: requestedSupplier,
+    supplierIds: supplierIds.length ? supplierIds : undefined,
     brand,
     category,
     minPrice: num(url.searchParams.get("minPrice")),

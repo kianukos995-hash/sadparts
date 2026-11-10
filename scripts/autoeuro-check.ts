@@ -80,12 +80,26 @@ const offers = autoeuroItemsToOffers(supplier, [
     delivery_time: null,
     product_id: 42,
   },
+  {
+    offer_key: "ok2",
+    brand: "Renault",
+    code: "261651140R",
+    name: "фонарь",
+    price: "1429",
+    amount: "2",
+    packing: "1",
+    warehouse_name: "МСК",
+    delivery_time: "2026-11-17 12:00:00",
+    cross: 0,
+  },
 ]);
-assert.equal(offers.length, 1);
+assert.equal(offers.length, 2);
 assert.equal(offers[0].sku, "OC47");
 assert.equal(offers[0].brand, "KNECHT");
 assert.equal(offers[0].price, 1234.5);
 assert.equal(offers[0].stock, 3);
 assert.equal(offers[0].stockId, "ok1");
+assert.match(offers[1].name, /кросс/i);
+assert.ok((offers[1].crossOems ?? []).includes("OC47"));
 
 console.log("autoeuro-check: ok");

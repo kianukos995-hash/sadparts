@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { xmlToTable } from "../src/lib/parse-feed";
+import { rosskoPartsToOffers } from "../src/lib/rossko";
 import {
   flattenRosskoParts,
   isRosskoSoapXml,
@@ -15,6 +16,8 @@ import {
   GET_ORDERS_XML,
   GET_SEARCH_XML,
 } from "../src/lib/rossko-soap-fixtures";
+import type { Supplier } from "../src/lib/types";
+import { DEFAULT_COLUMN_MAP } from "../src/lib/types";
 
 const search = parseSearchResult(parseSoapXml(GET_SEARCH_XML));
 assert.equal(search.success, true);
@@ -28,6 +31,31 @@ assert.equal(search.parts[0].stocks[0].delivery, 0);
 assert.equal(search.parts[0].crosses[0].partnumber, "290074");
 assert.equal(flattenRosskoParts(search.parts).length, 2);
 assert.equal(isRosskoSoapXml(GET_SEARCH_XML), true);
+
+const aeSupplier = {
+  id: "sup-rossko",
+  name: "Росско",
+  code: "ROSSKO",
+  source: "api",
+  adapter: "rossko",
+  apiUrl: "https://api.rossko.ru/service/v2.1",
+  apiKey: "k1",
+  apiKey2: "k2",
+  authMode: "header",
+  authHeaderName: "X-Api-Key",
+  authQueryParam: "apikey",
+  itemsPath: "",
+  columnMap: { ...DEFAULT_COLUMN_MAP },
+  notes: "",
+  active: true,
+  createdAt: new Date().toISOString(),
+  deliveryDaysMoscow: 2,
+  deliveryNote: "",
+} as Supplier;
+const offers = rosskoPartsToOffers(aeSupplier, search.parts);
+assert.ok(offers.length >= 3, `expected root stocks + analog, got ${offers.length}`);
+assert.ok(offers.some((o) => o.sku === "290074" && /аналог/i.test(o.name)));
+assert.ok(offers.some((o) => o.sku === "333114" && o.stockId === "HST154"));
 
 const table = xmlToTable(GET_SEARCH_XML);
 assert.ok(table.headers.includes("guid") || table.headers.includes("Номенклатура"));

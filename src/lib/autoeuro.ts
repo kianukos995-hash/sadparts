@@ -322,9 +322,12 @@ function parseAutoeuroQuery(query: string): { brand?: string; code: string } {
   return { code: trimmed.replace(/\s+/g, "") };
 }
 
+/** Сколько брендов с search_brands сразу гнать в search_items (как Росско: сразу офферы+кроссы). */
+const AUTOEURO_BRAND_SEARCH_CAP = 8;
+
 /**
- * Live search: article [brand].
- * Many brands without explicit brand → brandOptions (UI picks) instead of flooding search_items.
+ * Live search: артикул → search_brands → search_items с кроссами и партнёрскими офферами.
+ * Без явного бренда не блокируем UI: тянем топ брендов и аналоги (как Росско).
  */
 export async function autoeuroSearch(
   supplier: Supplier,
@@ -356,39 +359,31 @@ export async function autoeuroSearch(
     const parsed = parseAutoeuroQuery(trimmed);
     const preferred = (opts?.brand || parsed.brand || "").trim();
     let pairs: AutoeuroBrandHit[] = [];
+    let allBrandOptions: AutoeuroBrandHit[] | undefined;
 
     if (preferred) {
       pairs = [{ brand: preferred, code: parsed.code }];
     } else {
-      pairs = await autoeuroSearchBrands(ready, parsed.code);
-      if (!pairs.length) {
+      const brands = await autoeuroSearchBrands(ready, parsed.code);
+      if (!brands.length) {
         return {
           offers: fileHits,
           live: true,
           message: "search_brands: бренд не найден",
         };
       }
-      // Много брендов на один артикул — сначала выборка, иначе UI/API «отваливаются».
-      if (pairs.length > 1) {
-        return {
-          offers: fileHits,
-          live: true,
-          needsBrand: true,
-          brandOptions: pairs.slice(0, 40),
-          message: `Найдено брендов: ${pairs.length}. Выберите бренд для точной проценки.`,
-        };
-      }
+      allBrandOptions = brands.slice(0, 40);
+      pairs = brands.slice(0, AUTOEURO_BRAND_SEARCH_CAP);
     }
 
-    const brandPairs = pairs.slice(0, preferred ? 1 : 1);
     const batches = await Promise.all(
-      brandPairs.map((pair) =>
+      pairs.map((pair) =>
         autoeuroSearchItems(ready, {
           brand: pair.brand,
           code: pair.code,
           deliveryKey,
           withCrosses: true,
-          withOffers: false,
+          withOffers: true,
         }).catch(() => [] as AutoeuroItem[]),
       ),
     );
@@ -398,10 +393,18 @@ export async function autoeuroSearch(
     for (const offer of [...live, ...fileHits]) {
       if (!map.has(offer.id)) map.set(offer.id, offer);
     }
+    const manyBrands = Boolean(allBrandOptions && allBrandOptions.length > 1);
     return {
       offers: Array.from(map.values()).sort((a, b) => a.price - b.price || a.deliveryDays - b.deliveryDays),
       live: true,
-      message: live.length ? undefined : "search_items: пусто",
+      brandOptions: allBrandOptions,
+      // Чипы бренда для уточнения, но таблица уже с офферами/кроссами — не пустой экран.
+      needsBrand: manyBrands && live.length === 0,
+      message: live.length
+        ? undefined
+        : manyBrands
+          ? `Брендов: ${allBrandOptions!.length}. Выберите бренд или проверьте delivery_key.`
+          : "search_items: пусто",
     };
   } catch (error) {
     return {

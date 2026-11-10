@@ -13,10 +13,20 @@ import { isShateSupplier, shateSearch } from "@/lib/shate-m";
 import type { Offer, Supplier } from "@/lib/types";
 
 export interface QueryFilters extends CatalogBrowseFilter {
+  /** Один поставщик (legacy). */
   supplierId?: string;
+  /** Несколько поставщиков; пусто/undefined = все. Имеет приоритет над supplierId. */
+  supplierIds?: string[];
   live?: boolean;
   page?: number;
   pageSize?: number;
+}
+
+function selectedSupplierIds(filters: QueryFilters): Set<string> | null {
+  const multi = (filters.supplierIds ?? []).map((id) => id.trim()).filter(Boolean);
+  if (multi.length) return new Set(multi);
+  if (filters.supplierId?.trim()) return new Set([filters.supplierId.trim()]);
+  return null;
 }
 
 const LIVE_OFFER_CAP = 400;
@@ -46,8 +56,9 @@ export async function queryPriceOffers(
   const page = Math.max(filters.page ?? 0, 0);
   const pageSize = Math.min(Math.max(filters.pageSize ?? 40, 1), 120);
   const offset = page * pageSize;
+  const onlyIds = selectedSupplierIds(filters);
   const selected = suppliers.filter(
-    (item) => item.active !== false && (!filters.supplierId || item.id === filters.supplierId),
+    (item) => item.active !== false && (!onlyIds || onlyIds.has(item.id)),
   );
   const brandMap = new Map<string, number>();
   const q = (filters.q ?? "").trim().toLowerCase();
@@ -111,7 +122,7 @@ export async function queryPriceOffers(
 
   const demoHits = selected.length
     ? demoOffers.filter((offer) => {
-        if (filters.supplierId && offer.supplierId !== filters.supplierId) return false;
+        if (onlyIds && !onlyIds.has(offer.supplierId)) return false;
         if (!passesOfferFilters(offer, filters)) return false;
         if (!q) return true;
         const field = filters.qField || "any";
@@ -155,9 +166,11 @@ export async function queryPriceOffers(
       ) => {
         try {
           const live = await run();
-          if (live.needsBrand && live.brandOptions?.length) {
-            needsBrand = true;
-            brandHint = live.message || brandHint;
+          if (live.brandOptions?.length) {
+            if (live.needsBrand) {
+              needsBrand = true;
+              brandHint = live.message || brandHint;
+            }
             for (const hit of live.brandOptions) {
               const name = hit.brand?.trim();
               if (!name) continue;
