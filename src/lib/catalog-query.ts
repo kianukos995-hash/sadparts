@@ -102,7 +102,9 @@ export async function queryPriceOffers(
     seen.add(offer.id);
   }
 
+  let liveHits = 0;
   if (filters.live && q.length >= 2) {
+    const beforeLive = offers.length;
     for (const supplier of selected) {
       const mergeLive = async (
         run: () => Promise<{ offers: Offer[] }>,
@@ -153,6 +155,7 @@ export async function queryPriceOffers(
         await mergeLive(() => ixoraSearch(supplier, q));
       }
     }
+    liveHits = Math.max(0, offers.length - beforeLive);
   }
 
   const brands = Array.from(brandMap.entries())
@@ -162,11 +165,12 @@ export async function queryPriceOffers(
 
   return {
     offers: offers.slice(0, pageSize + demoSlice.length),
-    total: total + demoHits.length,
+    total: total + demoHits.length + liveHits,
     page,
     pageSize,
     brands,
     catalogRows,
+    liveHits,
   };
 }
 

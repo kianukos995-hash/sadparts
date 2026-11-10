@@ -33,14 +33,20 @@ export async function GET(request: NextRequest) {
     return Response.json(await priceMeta(scopedSuppliers));
   }
   const settings = await readSettings();
-  const live = url.searchParams.get("live") === "1" && user.role === "admin";
+  const qRaw = url.searchParams.get("q") ?? "";
+  const liveParam = url.searchParams.get("live");
+  // Admin: online supplier APIs on by default when searching; ?live=0 to file-only.
+  const live =
+    user.role === "admin" &&
+    liveParam !== "0" &&
+    (liveParam === "1" || qRaw.trim().length >= 2);
   const requestedSupplier = hideSuppliersFor(user.role)
     ? undefined
     : url.searchParams.get("supplierId") || undefined;
   if (requestedSupplier && !allowedIds.has(requestedSupplier)) {
     return Response.json({ offers: [], total: 0, page: 0, pageSize: 40 });
   }
-  const q = url.searchParams.get("q") ?? "";
+  const q = qRaw;
   const category = url.searchParams.get("category") || undefined;
   const brand = url.searchParams.get("brand") || undefined;
   if (clientNavOnly(user.role) && !q.trim() && !category) {

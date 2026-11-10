@@ -72,7 +72,7 @@ function QuotePageInner() {
   const [maxDays, setMaxDays] = useState("");
   const [inStock, setInStock] = useState(false);
   const [changedOnly, setChangedOnly] = useState(false);
-  const [live, setLive] = useState(false);
+  const [live, setLive] = useState(true);
   const [clientId, setClientId] = useState(searchParams.get("clientId") ?? "");
   const [orderId, setOrderId] = useState(searchParams.get("orderId") ?? "");
   const [repriceOpen, setRepriceOpen] = useState(searchParams.get("reprice") === "1");
@@ -466,7 +466,7 @@ function QuotePageInner() {
               {viewer.showAdminCost ? (
                 <label className="flex items-center gap-2 text-sm">
                   <Checkbox checked={live} onCheckedChange={(checked) => setLive(checked === true)} />
-                  <Label className="font-normal">Живой Росско</Label>
+                  <Label className="font-normal">Онлайн API (АвтоЕвро / Росско…)</Label>
                 </label>
               ) : null}
             </div>
