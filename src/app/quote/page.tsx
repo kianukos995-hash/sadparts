@@ -26,6 +26,7 @@ import {
   type QuoteMenuState,
 } from "@/components/add-to-order";
 import { QuoteContextMenu } from "@/components/quote-context-menu";
+import { CopyableSku } from "@/components/copyable-sku";
 import { ClientCartBar } from "@/components/client-carts";
 import { SearchPick } from "@/components/search-pick";
 import { SupplierFilter } from "@/components/supplier-filter";
@@ -680,11 +681,13 @@ function QuotePageInner() {
                     }}
                     onContextMenu={(event) => openQuoteContextMenu(event, offer, setMenu)}
                   >
-                    <TableCell className={cn(
-                      "font-mono text-xs",
-                      problemSkus.has(offer.sku.replace(/\s+/g, "").toUpperCase()) && "font-semibold text-amber-900",
-                    )}>
-                      {offer.sku}
+                    <TableCell
+                      className={cn(
+                        problemSkus.has(offer.sku.replace(/\s+/g, "").toUpperCase()) && "font-semibold text-amber-900",
+                      )}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <CopyableSku sku={offer.sku} />
                       {offer.pairSide ? (
                         <p className="text-[10px] text-muted-foreground">{pairLabel(offer.pairSide)}</p>
                       ) : null}

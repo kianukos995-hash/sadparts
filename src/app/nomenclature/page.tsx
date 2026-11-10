@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { OfferSpecs } from "@/components/offer-specs";
 import { OfferMedia } from "@/components/offer-media";
+import { CopyableSku } from "@/components/copyable-sku";
 import { NomenclatureEdit } from "@/components/nomenclature-edit";
 import { AddToOrderButtons } from "@/components/add-to-order";
 import { SearchPick } from "@/components/search-pick";
@@ -249,7 +250,7 @@ function NomenclatureInner() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <p className="font-mono text-xs text-muted-foreground">{offer.sku}</p>
+                        <CopyableSku sku={offer.sku} className="text-muted-foreground" />
                         <h2 className="text-base font-medium">
                           {offer.brand} · {offer.displayName || offer.name}
                         </h2>

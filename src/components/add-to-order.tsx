@@ -121,14 +121,26 @@ export type QuoteMenuState = {
   x: number;
   y: number;
   offer: Offer;
+  selectedText?: string;
 };
 
 export function openQuoteContextMenu(
-  event: MouseEvent,
+  event: { preventDefault(): void; stopPropagation(): void; clientX: number; clientY: number; target: EventTarget | null },
   offer: Offer,
   setMenu: (menu: QuoteMenuState) => void,
 ) {
+  const el = event.target instanceof Element ? event.target : null;
+  // Поля ввода — системное/Electron меню Копировать·Вставить
+  if (el?.closest("input, textarea, [contenteditable='true']")) {
+    return;
+  }
   event.preventDefault();
   event.stopPropagation();
-  setMenu({ x: event.clientX, y: event.clientY, offer });
+  const selectedText = typeof window !== "undefined" ? window.getSelection()?.toString().trim() : "";
+  setMenu({
+    x: event.clientX,
+    y: event.clientY,
+    offer,
+    selectedText: selectedText || undefined,
+  });
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { CopyableSku } from "@/components/copyable-sku";
 import {
   Table,
   TableBody,
@@ -59,7 +60,9 @@ export function PartsTable({
               className={cn(onSelect && "cursor-pointer")}
               onClick={() => onSelect?.(offer)}
             >
-              <TableCell className="font-mono text-xs">{offer.sku}</TableCell>
+              <TableCell onClick={(event) => event.stopPropagation()}>
+                <CopyableSku sku={offer.sku} />
+              </TableCell>
               <TableCell>{offer.brand}</TableCell>
               <TableCell>
                 <div className="flex flex-col">

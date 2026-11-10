@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell } = require("electron");
+const { app, BrowserWindow, Menu, shell } = require("electron");
 const { spawn } = require("node:child_process");
 const { createConnection } = require("node:net");
 const fs = require("node:fs");
@@ -180,6 +180,25 @@ async function createWindow() {
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: "deny" };
+  });
+
+  // ПКМ: Вырезать / Копировать / Вставить (в Electron нет системного edit-меню по умолчанию).
+  mainWindow.webContents.on("context-menu", (_event, params) => {
+    const { editFlags, isEditable, selectionText } = params;
+    if (!isEditable && !selectionText) return;
+    /** @type {Electron.MenuItemConstructorOptions[]} */
+    const items = [];
+    if (isEditable && editFlags.canCut) items.push({ role: "cut", label: "Вырезать" });
+    if ((isEditable && editFlags.canCopy) || Boolean(selectionText)) {
+      items.push({ role: "copy", label: "Копировать" });
+    }
+    if (isEditable && editFlags.canPaste) items.push({ role: "paste", label: "Вставить" });
+    if (isEditable && editFlags.canSelectAll) {
+      if (items.length) items.push({ type: "separator" });
+      items.push({ role: "selectAll", label: "Выделить всё" });
+    }
+    if (!items.length || !mainWindow) return;
+    Menu.buildFromTemplate(items).popup({ window: mainWindow });
   });
 
   await mainWindow.loadURL(URL);

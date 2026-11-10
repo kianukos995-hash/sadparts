@@ -59,16 +59,41 @@ function MenuBody({
     };
   }, [onClose]);
 
+  function copyText(text: string) {
+    const value = text.trim();
+    if (!value) return;
+    void navigator.clipboard.writeText(value).finally(() => onClose());
+  }
+
   return (
     <div
       className="fixed z-80 min-w-52 rounded-lg border bg-popover p-1 text-sm shadow-md"
       style={{ left: menu.x, top: menu.y }}
       onClick={(event) => event.stopPropagation()}
-      onContextMenu={(event) => event.preventDefault()}
+      onContextMenu={(event) => {
+        if (event.target instanceof Element && event.target.closest("input, textarea")) return;
+        event.preventDefault();
+      }}
     >
       <p className="px-2 py-1 text-xs text-muted-foreground">
         {menu.offer.sku} · {menu.offer.warehouse || "склад"}
       </p>
+      <Button
+        variant="ghost"
+        className="w-full justify-start"
+        onClick={() => copyText(menu.offer.sku)}
+      >
+        Копировать артикул
+      </Button>
+      {menu.selectedText ? (
+        <Button
+          variant="ghost"
+          className="w-full justify-start"
+          onClick={() => copyText(menu.selectedText!)}
+        >
+          Копировать выделенное
+        </Button>
+      ) : null}
       <Button
         variant="ghost"
         className="w-full justify-start"

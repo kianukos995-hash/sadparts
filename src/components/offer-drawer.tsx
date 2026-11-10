@@ -16,6 +16,7 @@ import {
 import { OfferSpecs } from "@/components/offer-specs";
 import { OfferMedia } from "@/components/offer-media";
 import { BrandDialog, BrandMark } from "@/components/brand-mark";
+import { CopyableSku } from "@/components/copyable-sku";
 import { PriceChange } from "@/components/price-change";
 import { AddToOrderButtons } from "@/components/add-to-order";
 import { Textarea } from "@/components/ui/textarea";
@@ -141,13 +142,14 @@ function DrawerBody({
       <SheetHeader>
         <SheetTitle>{offerTitle(offer)}</SheetTitle>
         <SheetDescription>
-          {offer.brand} · {offer.sku}
+          {offer.brand}
           {oems.length ? ` · OEM ${oems.join(" / ")}` : ""}
           {offer.pairSide ? ` · ${pairLabel(offer.pairSide)}` : ""}
         </SheetDescription>
       </SheetHeader>
       <div className="flex flex-col gap-4 px-4 pb-6">
         <div className="flex flex-wrap items-center gap-2">
+          <CopyableSku sku={offer.sku} className="rounded-md border px-2 py-1" />
           <BrandMark brand={offer.brand} onOpen={() => setBrandOpen(true)} />
           <Badge variant="secondary">{offer.category}</Badge>
           {viewer.locked ? (
