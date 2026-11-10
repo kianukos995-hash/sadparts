@@ -196,7 +196,7 @@ export async function queryPriceOffers(
       }
       if (supplier.adapter === "abcp" || isAbcpSupplier(supplier)) {
         if (!supplier.apiUrl.trim() || !supplier.apiKey.trim() || !supplier.apiKey2.trim()) continue;
-        await mergeLive(() => abcpSearch(supplier, q));
+        await mergeLive(() => abcpSearch(supplier, q, { brand: preferredBrand }));
         continue;
       }
       if (supplier.adapter === "shate" || isShateSupplier(supplier)) {

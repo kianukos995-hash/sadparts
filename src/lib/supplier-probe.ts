@@ -193,6 +193,7 @@ export async function probeSupplier(supplier: Supplier, origin: URL): Promise<Pr
         ok: true,
         stage: "parse",
         code: "ok",
+        method: result.method || "search/brands",
         message: result.message,
         items: result.items,
         url: result.supplier.apiUrl,

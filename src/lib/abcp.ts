@@ -7,6 +7,8 @@ import type { Offer, Supplier } from "@/lib/types";
 
 const TIMEOUT_MS = 25_000;
 
+export type AbcpBrandHit = { brand: string; code: string; name?: string };
+
 function asArray<T>(value: unknown): T[] {
   if (Array.isArray(value)) return value as T[];
   if (value && typeof value === "object") return [value as T];
@@ -42,8 +44,64 @@ export function normalizeAbcpBaseUrl(base?: string) {
   let root = (base || "").trim().replace(/\/+$/, "");
   if (!root) return "";
   root = root.replace(/^http:\/\//i, "https://");
-  root = root.replace(/\/search\/articles\/?$/i, "");
+  // docs: site.public.api.abcp.ru — hostname обычно в нижнем регистре
+  try {
+    const u = new URL(root);
+    u.hostname = u.hostname.toLowerCase();
+    root = u.toString().replace(/\/+$/, "");
+  } catch {
+    // keep as-is
+  }
+  root = root.replace(/\/search\/(articles|brands)\/?$/i, "");
   return root.replace(/\/+$/, "");
+}
+
+function explainAbcpHttp(status: number, body: string): string {
+  let apiMsg = "";
+  let errorCode = "";
+  try {
+    const json = JSON.parse(body) as { errorCode?: number | string; errorMessage?: string; message?: string };
+    if (json && typeof json === "object") {
+      errorCode = json.errorCode != null ? String(json.errorCode) : "";
+      apiMsg = str(json.errorMessage || json.message);
+    }
+  } catch {
+    // empty / non-json
+  }
+  const codeBit = errorCode ? ` errorCode ${errorCode}` : "";
+  const ipDenied =
+    /IP address requires permission|whitelist|бел(ый|ом) спис|разреш/i.test(apiMsg) ||
+    errorCode === "103" ||
+    errorCode === "104";
+  if (ipDenied) {
+    return (
+      `ABCP HTTP ${status}${codeBit}: IP не в белом списке API. ` +
+      `Исходящий IP этого ПК нужно добавить у менеджера сайта (Авторусь/STparts/ABCP). ` +
+      (apiMsg ? `Ответ: ${apiMsg}` : "")
+    ).trim();
+  }
+  if (apiMsg) return `ABCP HTTP ${status}${codeBit}: ${apiMsg}`;
+
+  if (status === 418 || (status === 403 && !body.trim())) {
+    return (
+      `ABCP HTTP ${status}: пустой ответ nginx (до API). ` +
+      `Чаще всего IP этого ПК не в белом списке сайта или Public API не включён. ` +
+      `Попросите менеджера добавить исходящий IP и проверить host *.public.api.abcp.ru.`
+    );
+  }
+  if (status === 403) {
+    return `ABCP HTTP 403${codeBit}: доступ запрещён (логин/права/IP). Проверьте userlogin, MD5-пароль и белый список IP.`;
+  }
+  if (status === 401) {
+    return `ABCP HTTP 401${codeBit}: ошибка аутентификации. Проверьте KEY1 (userlogin) и KEY2 (пароль или уже MD5).`;
+  }
+  return `ABCP HTTP ${status}${codeBit}${body.trim() ? `: ${body.trim().slice(0, 160)}` : ""}`;
+}
+
+/** Docs paths end with trailing slash: /search/articles/ */
+function abcpPath(path: string) {
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  return clean.endsWith("/") ? clean : `${clean}/`;
 }
 
 async function abcpGet(
@@ -61,7 +119,7 @@ async function abcpGet(
   }
   const psw = abcpMd5(passwordOrHash);
   const origin = new URL(host);
-  const target = await resolveSafeUrl(`${host}${path.startsWith("/") ? path : `/${path}`}`, origin);
+  const target = await resolveSafeUrl(`${host}${abcpPath(path)}`, origin);
   target.searchParams.set("userlogin", login.trim());
   target.searchParams.set("userpsw", psw);
   for (const [key, value] of Object.entries(params)) {
@@ -72,7 +130,10 @@ async function abcpGet(
   try {
     const response = await fetch(target, {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "SadParts/abcp",
+      },
       cache: "no-store",
       signal: controller.signal,
     });
@@ -90,7 +151,7 @@ async function abcpGet(
       },
     });
     if (!response.ok) {
-      throw new Error(`ABCP ${path} ответил ${response.status}`);
+      throw new Error(explainAbcpHttp(response.status, text));
     }
     let json: unknown;
     try {
@@ -123,22 +184,23 @@ export function abcpRowsToOffers(supplier: Supplier, rows: Record<string, unknow
   const now = new Date().toISOString();
   return rows
     .map((row) => {
-      const sku = str(row.numberFix ?? row.number ?? row.articleCode ?? row.code).replace(/\s+/g, "");
+      const sku = str(row.articleCodeFix || row.articleCode || row.numberFix || row.number).replace(/[\s,]+/g, "");
       if (!sku) return null;
-      const itemKey = str(row.itemKey ?? row.item_key ?? row.id);
+      const brand = str(row.brand) || "—";
+      const itemKey = str(row.itemKey || row.supplierCode || row.distributorId);
       return {
         id: offerKey(supplier.id, sku, itemKey || str(row.distributorId ?? row.supplierCode) || "abcp"),
         supplierId: supplier.id,
         sku,
-        brand: str(row.brand ?? row.brandName) || "—",
-        name: str(row.description ?? row.name) || sku,
+        brand,
+        name: str(row.description || row.descriptionRu || sku),
         displayName: "",
         oem: normalizeSku(sku),
-        crossOems: [],
+        crossOems: [] as string[],
         category: "Расходники",
         price: num(row.price),
-        currency: str(row.currency) || "RUB",
-        stock: num(row.availability ?? row.avail ?? row.quantity ?? row.stock),
+        currency: str(row.currency || "RUB") || "RUB",
+        stock: Math.max(0, num(row.availability ?? row.avail ?? row.quantity ?? row.stock)),
         warehouse: str(row.supplierDescription ?? row.supplierCode ?? row.distributorName) || "ABCP",
         multiplicity: Math.max(1, num(row.packing ?? row.packaging, 1) || 1),
         deliveryDays: Math.max(
@@ -155,22 +217,43 @@ export function abcpRowsToOffers(supplier: Supplier, rows: Record<string, unknow
     .filter(Boolean) as Offer[];
 }
 
+function parseAbcpBrandRows(json: unknown, code: string): AbcpBrandHit[] {
+  const rows = asArray<Record<string, unknown>>(json);
+  const out: AbcpBrandHit[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const brand = str(row.brand || row.brandName || row.name);
+    if (!brand) continue;
+    const key = brand.toUpperCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      brand,
+      code: str(row.numberFix || row.number || row.articleCodeFix || row.articleCode) || code,
+      name: str(row.description || row.descriptionRu) || undefined,
+    });
+  }
+  return out;
+}
+
+/** Probe: /search/brands/ — только number, без brand (как в доке). */
 export async function abcpProbe(supplier: Supplier) {
   const host = normalizeAbcpBaseUrl(supplier.apiUrl);
   if (!host) throw new Error("Укажите host ABCP Public API из настроек сайта");
-  // search/articles with empty-ish number still validates auth (error vs HTTP)
   const json = await abcpGet(
-    "/search/articles",
+    "/search/brands/",
     supplier.apiKey,
     supplier.apiKey2,
-    { number: "OC47", useOnlineStocks: "0", withOutAnalogs: "1" },
+    { number: "OC47" },
     host,
     supplier.id,
   );
+  const brands = parseAbcpBrandRows(json, "OC47");
   return {
     ok: true,
-    message: "Live OK: ABCP search/articles",
-    items: asArray(json).length,
+    message: `Live OK: ABCP search/brands (${brands.length} бренд.)`,
+    items: brands.length,
+    method: "search/brands",
     supplier: {
       ...supplier,
       apiUrl: host,
@@ -182,10 +265,33 @@ export async function abcpProbe(supplier: Supplier) {
   };
 }
 
+function parseAbcpQuery(query: string): { brand?: string; code: string } {
+  const trimmed = query.trim();
+  const parts = trimmed.split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return { code: trimmed.replace(/\s+/g, "") };
+  const a = parts[0];
+  const b = parts.slice(1).join("");
+  const aHasDigit = /\d/.test(a);
+  const bHasDigit = /\d/.test(b);
+  const aLooksBrand = /^[A-Za-zА-Яа-яЁё]/.test(a) && !/^\d/.test(a);
+  const bLooksBrand = /^[A-Za-zА-Яа-яЁё]/.test(b) && !/^\d/.test(b);
+  if (aLooksBrand && bHasDigit) return { brand: a, code: b };
+  if (aHasDigit && bLooksBrand) return { brand: b, code: a.replace(/\s+/g, "") };
+  if (aLooksBrand) return { brand: a, code: b };
+  return { code: trimmed.replace(/\s+/g, "") };
+}
+
 export async function abcpSearch(
   supplier: Supplier,
   query: string,
-): Promise<{ offers: Offer[]; message?: string; live: boolean }> {
+  opts?: { brand?: string },
+): Promise<{
+  offers: Offer[];
+  message?: string;
+  live: boolean;
+  brandOptions?: AbcpBrandHit[];
+  needsBrand?: boolean;
+}> {
   const fileHits = await searchCatalog(supplier, query, 80);
   const trimmed = query.trim();
   if (!trimmed) return { offers: fileHits, live: false, message: "Пустой запрос" };
@@ -196,20 +302,66 @@ export async function abcpSearch(
       message: fileHits.length ? undefined : "Нет host/login/пароля ABCP",
     };
   }
-  const parts = trimmed.split(/\s+/);
-  const brand = parts.length >= 2 ? parts[0] : "";
-  const number = parts.length >= 2 ? parts.slice(1).join("") : trimmed.replace(/\s+/g, "");
+  const parsed = parseAbcpQuery(trimmed);
+  const preferred = (opts?.brand || parsed.brand || "").trim();
   try {
-    const params: Record<string, string> = {
-      number,
-      useOnlineStocks: "1",
-    };
-    if (brand) params.brand = brand;
+    if (!preferred) {
+      const brandsJson = await abcpGet(
+        "/search/brands/",
+        supplier.apiKey,
+        supplier.apiKey2,
+        { number: parsed.code },
+        supplier.apiUrl,
+        supplier.id,
+      );
+      const pairs = parseAbcpBrandRows(brandsJson, parsed.code);
+      if (!pairs.length) {
+        return { offers: fileHits, live: true, message: "search/brands: бренд не найден" };
+      }
+      if (pairs.length > 1) {
+        return {
+          offers: fileHits,
+          live: true,
+          needsBrand: true,
+          brandOptions: pairs.slice(0, 40),
+          message: `Найдено брендов: ${pairs.length}. Выберите бренд для точной проценки.`,
+        };
+      }
+      // one brand — continue
+      const only = pairs[0]!;
+      const json = await abcpGet(
+        "/search/articles/",
+        supplier.apiKey,
+        supplier.apiKey2,
+        {
+          number: only.code || parsed.code,
+          brand: only.brand,
+          useOnlineStocks: "1",
+        },
+        supplier.apiUrl,
+        supplier.id,
+      );
+      const live = abcpRowsToOffers(supplier, asArray<Record<string, unknown>>(json));
+      const map = new Map<string, Offer>();
+      for (const offer of [...live, ...fileHits]) {
+        if (!map.has(offer.id)) map.set(offer.id, offer);
+      }
+      return {
+        offers: Array.from(map.values()).sort((a, b) => a.price - b.price || a.deliveryDays - b.deliveryDays),
+        live: true,
+        message: live.length ? undefined : "search/articles: пусто",
+      };
+    }
+
     const json = await abcpGet(
-      "/search/articles",
+      "/search/articles/",
       supplier.apiKey,
       supplier.apiKey2,
-      params,
+      {
+        number: parsed.code,
+        brand: preferred,
+        useOnlineStocks: "1",
+      },
       supplier.apiUrl,
       supplier.id,
     );

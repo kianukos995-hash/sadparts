@@ -89,11 +89,26 @@ export function classifyFetchError(error: unknown): {
   if (/mock-suppliers|mock-эндпоинт|не live/i.test(message)) {
     return { code: "mock", message };
   }
-  const http = message.match(/ответил\s+(\d{3})/i) || message.match(/\b([45]\d{2})\b/);
+  const http = message.match(/ответил\s+(\d{3})/i) || message.match(/\bHTTP\s+([45]\d{2})\b/i) || message.match(/\b([45]\d{2})\b/);
   if (http) {
     const status = Number(http[1]);
     if (status === 401 || status === 403) {
-      return { code: "auth", status, message: `Auth: сервер ответил ${status} (ключ отклонён)` };
+      // Не затирать уже понятное сообщение адаптера (ABCP/IP и т.п.)
+      if (
+        /ABCP|IP address|IP не|бел(ый|ом)|whitelist|permission|менеджер|аутентификац|логин|errorCode/i.test(
+          message,
+        )
+      ) {
+        return { code: "auth", status, message };
+      }
+      return {
+        code: "auth",
+        status,
+        message: `Auth HTTP ${status}: ключ/права отклонены. Если ABCP — чаще нужен белый список IP у менеджера.`,
+      };
+    }
+    if (/^HTTP\s+\d{3}/i.test(message) || /^ABCP HTTP\s+\d{3}/i.test(message)) {
+      return { code: "http", status, message };
     }
     return { code: "http", status, message: `HTTP ${status}: ${message}` };
   }

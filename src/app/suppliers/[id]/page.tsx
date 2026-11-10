@@ -220,11 +220,9 @@ function SupplierDetailInner() {
                 `${supplier.lastProbeOk ? "OK" : "Ошибка"} · ${supplier.lastProbeMethod || "probe"} · ${formatDateTime(supplier.lastProbeAt)}${
                   supplier.lastProbeMessage ? ` · ${supplier.lastProbeMessage}` : ""
                 }`}
-              {supplier.lastProbeStatus != null ? ` · HTTP/код ${supplier.lastProbeStatus}` : ""}
-              {" · "}
-              {(supplier.catalogCount ?? 0) === 0
-                ? "0 поз. прайса не означает offline"
-                : `${supplier.catalogCount} поз. в файле`}
+              {supplier.lastProbeOk
+                ? ` · ${(supplier.catalogCount ?? 0) === 0 ? "прайс не обязателен для live" : `${supplier.catalogCount} поз. в файле`}`
+                : ""}
             </p>
           ) : null}
         </div>
