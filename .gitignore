@@ -3,6 +3,9 @@ data/
 .sadparts-chrome/
 node_modules/
 .next/
+release/
+dist/
+dist-electron/
 *.log
 .DS_Store
 *.tmp

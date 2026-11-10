@@ -63,9 +63,11 @@ export async function POST(request: NextRequest) {
       telegramOffset: 0,
     });
     await logActivity({
-      type: "settings_clear",
-      text: `Администратор ${user.email} сбросил настройки Telegram бота`,
-      actor: user.email,
+      action: "settings_clear",
+      detail: `Администратор ${user.email} сбросил настройки Telegram бота`,
+      email: user.email,
+      userId: user.id,
+      role: user.role,
     });
     const store = await readStore();
     return Response.json(publicSettingsFor({ id: "usr-admin", email: "", name: "", role: "admin", status: "active" }, next, organizationOf(null, store)));
@@ -127,9 +129,11 @@ export async function POST(request: NextRequest) {
         telegramOffset: 0,
       });
       await logActivity({
-        type: "settings_update",
-        text: `Администратор ${user.email} обновил настройки и подключил Telegram бота @${me.username}`,
-        actor: user.email,
+        action: "settings_update",
+        detail: `Администратор ${user.email} обновил настройки и подключил Telegram бота @${me.username}`,
+        email: user.email,
+        userId: user.id,
+        role: user.role,
       });
       return Response.json(publicSettingsFor(user, next, org));
     } catch (error) {
@@ -146,9 +150,11 @@ export async function POST(request: NextRequest) {
   });
 
   await logActivity({
-    type: "settings_update",
-    text: `Администратор ${user.email} обновил системные настройки/ценовые коридоры`,
-    actor: user.email,
+    action: "settings_update",
+    detail: `Администратор ${user.email} обновил системные настройки/ценовые коридоры`,
+    email: user.email,
+    userId: user.id,
+    role: user.role,
   });
 
   return Response.json(publicSettingsFor(user, next, org));

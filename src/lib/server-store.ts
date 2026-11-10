@@ -231,7 +231,9 @@ function stripDemoSnapshot(store: StoreSnapshot): StoreSnapshot {
     orders,
     logs: store.logs.filter((item) => keepSupplier.has(item.supplierId) && !item.id.startsWith("log-seed-")),
     managerMemberships: store.managerMemberships.filter((item) => item.userId !== "usr-manager"),
-    supplierRequests: (store.supplierRequests ?? []).filter((item) => keepSupplier.has(item.supplierId)),
+    supplierRequests: (store.supplierRequests ?? []).filter(
+      (item) => Boolean(item.supplierId) && keepSupplier.has(item.supplierId as string),
+    ),
   };
 }
 
@@ -324,7 +326,7 @@ async function readStoreFile(): Promise<StoreSnapshot> {
   });
 
   if (record && record.data && typeof record.data === "object") {
-    const parsed = record.data as StoreSnapshot;
+    const parsed = record.data as unknown as StoreSnapshot;
     if (isStore(parsed)) {
       const migrated = migrateStore(parsed);
       const versionChanged = parsed.version !== migrated.version;

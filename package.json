@@ -2,13 +2,19 @@
   "name": "sadparts-prices",
   "version": "0.1.0",
   "private": true,
+  "main": "electron/main.cjs",
+  "description": "SadParts — desktop prices and parts workstation",
+  "author": "SadParts",
   "scripts": {
     "dev": "node scripts/dev-keepalive.mjs",
     "build": "next build",
     "start": "node scripts/start.mjs",
     "pack": "node scripts/pack-release.mjs",
     "lint": "eslint",
-    "desktop": "node scripts/desktop.mjs",
+    "desktop": "electron .",
+    "desktop:chrome": "node scripts/desktop.mjs",
+    "desktop:prepare": "node scripts/prepare-electron.mjs",
+    "dist:win": "npm run desktop:prepare && electron-builder --win",
     "test:rossko": "npx --yes tsx scripts/rossko-soap-check.ts",
     "test:import": "npx --yes tsx scripts/price-import-check.ts && npx --yes tsx scripts/invoice-check.ts && npx --yes tsx scripts/money-check.ts && npx --yes tsx scripts/suppliers-hr-check.ts && npx --yes tsx scripts/key-login-check.ts && npx --yes tsx scripts/org-policy-check.ts && npx --yes tsx scripts/supplier-presets-check.ts && npx --yes tsx scripts/mailbox-check.ts && npx --yes tsx scripts/reprice-check.ts",
     "postinstall": "prisma skills sync || exit 0"
@@ -36,10 +42,63 @@
     "@types/papaparse": "^5.5.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12",
     "eslint": "^9",
     "eslint-config-next": "16.3.5",
     "prisma": "6.19.3",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "build": {
+    "appId": "com.sadparts.desk",
+    "productName": "SadParts",
+    "copyright": "Copyright © SadParts",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".next/standalone",
+        "to": "standalone",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "afterPack": "./scripts/electron-after-pack.cjs",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "SadParts-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SadParts"
+    },
+    "asar": true
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true,
+    "electron@39.8.10": true,
+    "electron-winstaller@5.4.0": true,
+    "unrs-resolver@1.12.2": true
   }
 }

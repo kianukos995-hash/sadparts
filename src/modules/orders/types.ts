@@ -1,11 +1,11 @@
-import type { Order, Client, AppSettings, OrderStatus } from "@/lib/types";
+import type { Order, Client, PublicSettings, OrderStatus } from "@/lib/types";
 
 export type OrdersTabType = "drafts" | "posted" | "paid";
 
 export interface OrdersTableProps {
   orders: Order[];
   clients: Client[];
-  settings: AppSettings;
+  settings: PublicSettings;
   onOpen: (order: Order) => void;
   onDelete: (orderId: string, number: string) => void;
 }
