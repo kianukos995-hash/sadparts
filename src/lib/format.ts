@@ -77,8 +77,9 @@ export function daysSince(iso?: string) {
 }
 
 export function formatDays(days?: number) {
-  const value = Math.round(days || 0);
-  if (value <= 0) return "—";
+  if (days == null || !Number.isFinite(days)) return "—";
+  const value = Math.round(days);
+  if (value <= 0) return "сегодня";
   if (value === 1) return "1 день";
   if (value < 5) return `${value} дня`;
   return `${value} дней`;

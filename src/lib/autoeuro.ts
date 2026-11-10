@@ -230,8 +230,9 @@ export async function autoeuroSearchItems(
 }
 
 function daysFromDeliveryTime(value?: string | null, fallback = 2) {
-  if (!value) return fallback;
-  const at = Date.parse(value.replace(" ", "T"));
+  // Docs: NULL delivery_time = товар уже на выбранном ПВЗ/складе → 0 дней.
+  if (value == null || String(value).trim() === "") return 0;
+  const at = Date.parse(String(value).replace(" ", "T"));
   if (!Number.isFinite(at)) return fallback;
   const days = Math.ceil((at - Date.now()) / 86_400_000);
   return Math.max(0, days);
@@ -290,7 +291,10 @@ export function autoeuroItemsToOffers(supplier: Supplier, items: AutoeuroItem[])
         stock: num(item.amount),
         warehouse: String(item.warehouse_name || item.warehouse_key || "АвтоЕвро"),
         multiplicity: Math.max(1, num(item.packing, 1) || 1),
-        deliveryDays: daysFromDeliveryTime(item.delivery_time, supplier.deliveryDaysMoscow || 2),
+        deliveryDays: daysFromDeliveryTime(
+          item.delivery_time ?? item.delivery_time_max,
+          supplier.deliveryDaysMoscow || 2,
+        ),
         stockId: item.offer_key || "",
         vendorCode: sku,
         notes: label || undefined,

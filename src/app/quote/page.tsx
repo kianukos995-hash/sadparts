@@ -224,12 +224,24 @@ function QuotePageInner() {
     setExpanded((current) => (current === offer.id ? null : offer.id));
     const local = displayed.filter((item) => normalizeSku(item.sku) === key);
     setSkuOffers(local);
-    void fetch(
-      `/api/catalog/browse?q=${encodeURIComponent(offer.sku)}&field=sku&pageSize=40${quoteClientId ? `&clientId=${quoteClientId}` : ""}`,
-    )
+    const params = new URLSearchParams();
+    params.set("q", offer.sku);
+    params.set("field", "sku");
+    params.set("pageSize", "120");
+    params.set("page", "0");
+    if (!viewer.locked) params.set("live", live ? "1" : "0");
+    if (quoteClientId) params.set("clientId", quoteClientId);
+    void fetch(`/api/catalog/browse?${params}`)
       .then(async (response) => {
         const data = (await response.json()) as { offers?: Offer[] };
-        const rows = (data.offers ?? []).filter((item) => normalizeSku(item.sku) === key);
+        const rows = (data.offers ?? [])
+          .filter((item) => normalizeSku(item.sku) === key)
+          .sort(
+            (a, b) =>
+              a.deliveryDays - b.deliveryDays ||
+              a.price - b.price ||
+              (a.warehouse || "").localeCompare(b.warehouse || "", "ru"),
+          );
         setSkuOffers(rows.length ? rows : local);
       })
       .catch(() => setSkuOffers(local));
