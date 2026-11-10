@@ -326,18 +326,24 @@ function QuotePageInner() {
             <Input
               placeholder="Артикул или OEM…"
               value={sku}
-              onChange={(e) => setSku(e.target.value)}
+              onChange={(e) => {
+                setSku(e.target.value);
+                setPage(0);
+              }}
               onKeyDown={(e) => e.key === "Enter" && load()}
               className="h-11 text-base shadow-inner bg-background"
             />
             <Input
               placeholder="Название или Бренд…"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setPage(0);
+              }}
               onKeyDown={(e) => e.key === "Enter" && load()}
               className="h-11 text-base shadow-inner bg-background"
             />
-            <Button size="lg" onClick={load} className="h-11 px-8 font-semibold">
+            <Button size="lg" onClick={() => { setPage(0); load(); }} className="h-11 px-8 font-semibold">
               <Search className="mr-2 size-4" /> Найти
             </Button>
           </div>
