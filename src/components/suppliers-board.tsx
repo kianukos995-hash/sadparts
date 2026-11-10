@@ -99,19 +99,14 @@ export function SuppliersBoard({ kind }: { kind: "file" | "api" }) {
     if (supplier.adapter === "rossko") {
       setSyncingId(supplier.id);
       try {
-        const response = await fetch("/api/rossko", {
+        const response = await fetch("/api/supplier-probe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "test", supplierId: supplier.id }),
+          body: JSON.stringify({ supplierId: supplier.id }),
         });
-        const data = (await response.json()) as {
-          error?: string;
-          details?: { deliveries: { name: string }[] };
-        };
-        if (!response.ok) throw new Error(data.error || "Ключи Росско не приняты");
-        toast.success(
-          `KEY1/KEY2 работают. Доставка: ${(data.details?.deliveries ?? []).map((item) => item.name).join(", ") || "ок"}`,
-        );
+        const data = (await response.json()) as { ok?: boolean; message?: string; error?: string };
+        if (!response.ok || !data.ok) throw new Error(data.message || data.error || "Ключи Росско не приняты");
+        toast.success(data.message || "Live OK: KEY1/KEY2");
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Ошибка Росско");
       } finally {

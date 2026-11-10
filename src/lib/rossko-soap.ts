@@ -1,5 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
 import { ROSSKO_API_BASE } from "@/lib/constants";
+import { captureSupplierResponse, classifyFetchError } from "@/lib/supplier-debug-log";
 
 const NS = "https://api.rossko.ru/";
 const TIMEOUT_MS = 25_000;
@@ -520,17 +521,56 @@ export function flattenRosskoParts(parts: RosskoPart[]) {
   return rows;
 }
 
+/** Docs (15.05.2026): use HTTPS; HTTP will be retired. Also strip stale /Get* suffixes. */
+export function normalizeRosskoBaseUrl(base?: string) {
+  let root = (base || ROSSKO_API_BASE).trim();
+  if (!root) root = ROSSKO_API_BASE;
+  root = root.replace(/^http:\/\//i, "https://");
+  root = root.replace(/\/+$/, "").replace(/\/Get\w+$/i, "");
+  if (!/\/service\/v2\.1$/i.test(root)) {
+    // Accept bare https://api.rossko.ru → service/v2.1
+    if (/^https:\/\/api\.rossko\.ru\/?$/i.test(root)) {
+      root = ROSSKO_API_BASE;
+    }
+  }
+  return root;
+}
+
 function endpoint(base: string, action: string) {
-  const root = (base || ROSSKO_API_BASE).replace(/\/+$/, "").replace(/\/Get\w+$/, "");
-  return `${root}/${action}`;
+  return `${normalizeRosskoBaseUrl(base)}/${action}`;
+}
+
+export function isRosskoPickupDelivery(nameOrId: string) {
+  return /самовывоз|pickup|000000001/i.test(nameOrId);
+}
+
+/** Line comment limit from GetCheckout docs. */
+export function clipRosskoComment(value?: string) {
+  const text = (value ?? "").trim();
+  if (!text) return undefined;
+  return text.length > 50 ? text.slice(0, 50) : text;
+}
+
+function extractSoapKeys(inner: string) {
+  const key1 = inner.match(/<(?:[\w.-]+:)?KEY1>([^<]*)<\/(?:[\w.-]+:)?KEY1>/i)?.[1];
+  const key2 = inner.match(/<(?:[\w.-]+:)?KEY2>([^<]*)<\/(?:[\w.-]+:)?KEY2>/i)?.[1];
+  return [key1, key2];
 }
 
 export async function rosskoSoap(action: RosskoSoapAction, inner: string, baseUrl = ROSSKO_API_BASE) {
   const url = endpoint(baseUrl, action);
   const body = envelope(action, inner);
+  const secrets = extractSoapKeys(inner);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
+    await captureSupplierResponse({
+      label: `rossko ${action} request`,
+      kind: "soap-xml",
+      body,
+      secrets,
+      meta: { url },
+    });
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -542,13 +582,24 @@ export async function rosskoSoap(action: RosskoSoapAction, inner: string, baseUr
       signal: controller.signal,
     });
     const text = await response.text();
+    await captureSupplierResponse({
+      label: `rossko ${action} response`,
+      kind: "soap-xml",
+      body: text,
+      secrets,
+      meta: { url, status: response.status, ok: response.ok },
+    });
     if (!response.ok) {
       throw new Error(`Росско ${action} ответил ${response.status}`);
     }
     return parseSoapXml(text);
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
-      throw new Error("Росско не ответил вовремя");
+      throw new Error("Timeout: Росско не ответил вовремя");
+    }
+    const classified = classifyFetchError(error);
+    if (classified.code === "offline") {
+      throw new Error(classified.message);
     }
     throw error;
   } finally {
@@ -564,6 +615,13 @@ export async function rosskoGetSearch(
   addressId?: string,
   baseUrl?: string,
 ): Promise<RosskoSearchResult> {
+  if (!deliveryId?.trim()) {
+    throw new Error("GetSearch: нужен delivery_id из GetCheckoutDetails");
+  }
+  // Docs: address_id required when delivery is not pickup.
+  if (!isRosskoPickupDelivery(deliveryId) && !addressId?.trim()) {
+    throw new Error("GetSearch: для доставки (не самовывоз) нужен address_id из GetCheckoutDetails");
+  }
   const inner = [
     tag("KEY1", key1),
     tag("KEY2", key2),
@@ -590,10 +648,30 @@ export async function rosskoGetCheckout(
   input: RosskoCheckoutInput,
   baseUrl?: string,
 ): Promise<RosskoCheckoutResult> {
+  if (!input.deliveryId?.trim()) {
+    throw new Error("GetCheckout: нужен delivery_id из GetCheckoutDetails");
+  }
+  if (!input.paymentId) {
+    throw new Error("GetCheckout: нужен payment_id из GetCheckoutDetails");
+  }
+  if (!input.contactName?.trim() || !input.contactPhone?.trim()) {
+    throw new Error("GetCheckout: нужны contact.name и contact.phone");
+  }
+  if (!input.parts.length) {
+    throw new Error("GetCheckout: пустой список PARTS");
+  }
+  for (const part of input.parts) {
+    if (!part.partnumber?.trim() || !part.brand?.trim() || !part.stock?.trim() || !part.count) {
+      throw new Error("GetCheckout: у каждой позиции нужны partnumber, brand, stock, count");
+    }
+  }
+  if (!isRosskoPickupDelivery(input.deliveryId) && !input.addressId?.trim()) {
+    throw new Error("GetCheckout: для доставки (не самовывоз) нужен address_id");
+  }
   const partsXml = input.parts
     .map(
       (part) =>
-        `<ns:Part>${tag("partnumber", part.partnumber)}${tag("brand", part.brand)}${tag("stock", part.stock)}${tag("count", part.count)}${tag("comment", part.comment)}</ns:Part>`,
+        `<ns:Part>${tag("partnumber", part.partnumber)}${tag("brand", part.brand)}${tag("stock", part.stock)}${tag("count", part.count)}${tag("comment", clipRosskoComment(part.comment))}</ns:Part>`,
     )
     .join("");
   const addressId = input.addressId ? Number.parseInt(input.addressId, 10) || input.addressId : undefined;
@@ -602,7 +680,7 @@ export async function rosskoGetCheckout(
     tag("KEY2", key2),
     `<ns:delivery>${tag("delivery_id", input.deliveryId)}${addressId !== undefined ? tag("address_id", addressId) : ""}</ns:delivery>`,
     `<ns:payment>${tag("payment_id", input.paymentId)}${input.requisiteId ? tag("requisite_id", input.requisiteId) : ""}</ns:payment>`,
-    `<ns:contact>${tag("name", input.contactName)}${tag("phone", input.contactPhone)}${tag("comment", input.comment)}</ns:contact>`,
+    `<ns:contact>${tag("name", input.contactName)}${tag("phone", input.contactPhone)}${tag("comment", clipRosskoComment(input.comment))}</ns:contact>`,
     tag("delivery_parts", input.deliveryParts),
     `<ns:PARTS>${partsXml}</ns:PARTS>`,
   ].join("");
@@ -646,8 +724,28 @@ export async function rosskoGetDeliveryDetails(
   return parseDeliveryDetails(await rosskoSoap("GetDeliveryDetails", inner, baseUrl));
 }
 
-export async function rosskoGetSettlements(key1: string, key2: string, baseUrl?: string) {
-  return parseSettlements(await rosskoSoap("GetSettlements", `${tag("KEY1", key1)}${tag("KEY2", key2)}`, baseUrl));
+export async function rosskoGetSettlements(
+  key1: string,
+  key2: string,
+  baseUrl?: string,
+  extra?: {
+    contractor?: string;
+    offset?: number;
+    startDate?: string;
+    endDate?: string;
+    status?: string;
+  },
+) {
+  const inner = [
+    tag("KEY1", key1),
+    tag("KEY2", key2),
+    extra?.contractor ? tag("contractor", extra.contractor) : "",
+    extra?.offset != null ? tag("offset", extra.offset) : "",
+    extra?.startDate ? tag("startDate", extra.startDate) : "",
+    extra?.endDate ? tag("endDate", extra.endDate) : "",
+    extra?.status ? tag("status", extra.status) : "",
+  ].join("");
+  return parseSettlements(await rosskoSoap("GetSettlements", inner, baseUrl));
 }
 
 export async function rosskoGetBrokenWave(

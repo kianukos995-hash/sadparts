@@ -14,9 +14,10 @@ export async function fetchSupplierPayload(supplier: Supplier) {
       authHeaderName: supplier.authHeaderName,
       authQueryParam: supplier.authQueryParam,
       jsonOnly: true,
+      supplierId: supplier.id,
     }),
   });
-  const data = (await response.json()) as { payload?: unknown; error?: string };
+  const data = (await response.json()) as { payload?: unknown; error?: string; code?: string };
   if (!response.ok || data.error) {
     throw new Error(data.error || "Не удалось получить прайс");
   }

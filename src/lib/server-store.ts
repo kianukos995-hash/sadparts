@@ -197,7 +197,7 @@ function migrateStore(store: StoreSnapshot): StoreSnapshot {
     scheduleArchives: Array.isArray(store.scheduleArchives) ? store.scheduleArchives : [],
     supplierRequests: Array.isArray(store.supplierRequests) ? store.supplierRequests : [],
   };
-  return from < 17 ? stripDemoSnapshot(next) : next;
+  return from < 18 ? stripDemoSnapshot(next) : next;
 }
 
 const DEMO_SUPPLIER_IDS = new Set(["sup-rossko", "sup-autopiter", "sup-exist", "sup-file"]);
@@ -205,11 +205,22 @@ const DEMO_CLIENT_IDS = new Set(["cli-cash", "cli-sto", "cli-key-demo", "cli-opt
 const DEMO_ORDER_IDS = new Set(["ord-reprice-sto", "ord-reprice-org", "ord-reprice-mgr"]);
 const DEMO_KEY_VALUES = new Set<string>(Object.values(DEMO_KEYS));
 
+function hasLiveApiKey(supplier: Supplier) {
+  const key1 = supplier.apiKey?.trim() ?? "";
+  const key2 = supplier.apiKey2?.trim() ?? "";
+  if (key1 && !DEMO_KEY_VALUES.has(key1)) return true;
+  if (key2 && !DEMO_KEY_VALUES.has(key2)) return true;
+  return false;
+}
+
+/** Strip only clear demo/mock connectors. Keep user suppliers with live keys even on seed ids. */
 function isDemoSupplier(supplier: Supplier) {
-  if (DEMO_SUPPLIER_IDS.has(supplier.id) || supplier.id.startsWith("sup-test")) return true;
-  if (supplier.adapter === "demo" || Boolean(supplier.demoSlug)) return true;
   if (supplier.apiUrl?.includes("/api/mock-suppliers")) return true;
+  if (supplier.adapter === "demo") return true;
   if (DEMO_KEY_VALUES.has(supplier.apiKey) || DEMO_KEY_VALUES.has(supplier.apiKey2)) return true;
+  if (supplier.id.startsWith("sup-test")) return true;
+  if (DEMO_SUPPLIER_IDS.has(supplier.id) && !hasLiveApiKey(supplier)) return true;
+  if (supplier.demoSlug && !hasLiveApiKey(supplier) && supplier.adapter !== "rossko") return true;
   return false;
 }
 

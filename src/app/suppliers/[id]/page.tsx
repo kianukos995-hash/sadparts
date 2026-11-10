@@ -17,7 +17,7 @@ import { useAvtoPrice } from "@/hooks/use-avtoprice";
 import { useAuth } from "@/hooks/use-auth";
 import { AUTH_MODE_LABELS } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
-import { fetchSupplierPayload, payloadToOffers, buildSyncLog, syncSupplier } from "@/lib/sync";
+import { buildSyncLog, syncSupplier } from "@/lib/sync";
 import { isApiSupplier } from "@/lib/money";
 import { canEditSupplier, isAdminOwnedSupplier } from "@/lib/suppliers-scope";
 import { cn } from "@/lib/utils";
@@ -101,20 +101,23 @@ function SupplierDetailInner() {
     if (!supplier) return;
     setBusy("test");
     try {
-      if (supplier.adapter === "rossko") {
-        const response = await fetch("/api/rossko", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "test", supplierId: supplier.id }),
-        });
-        const data = (await response.json()) as { error?: string };
-        if (!response.ok) throw new Error(data.error || "Ключи не приняты");
-        toast.success("GetCheckoutDetails: KEY1 и KEY2 приняты");
-        return;
+      const response = await fetch("/api/supplier-probe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ supplierId: supplier.id }),
+      });
+      const data = (await response.json()) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+        code?: string;
+        items?: number;
+        deliveries?: number;
+      };
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || data.error || "Проверка не удалась");
       }
-      const payload = await fetchSupplierPayload(supplier);
-      const result = payloadToOffers(payload, supplier);
-      toast.success(`Ответ получен: ${result.offers.length} позиций, без записи в каталог`);
+      toast.success(data.message || "Live OK");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Проверка не удалась");
     } finally {

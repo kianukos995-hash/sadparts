@@ -1,0 +1,103 @@
+import { mkdir, appendFile } from "node:fs/promises";
+import path from "node:path";
+import { maskKey } from "@/lib/format";
+
+const CAPTURE_DIR = path.join(process.cwd(), "data", "supplier-captures");
+const MAX_LOG_CHARS = 200_000;
+
+/** Mask known secrets and common KEY1/KEY2 / Bearer patterns for safe debug logs. */
+export function maskSecrets(text: string, secrets: Array<string | undefined | null> = []) {
+  let out = text;
+  for (const secret of secrets) {
+    const value = secret?.trim();
+    if (!value || value.length < 4) continue;
+    out = out.split(value).join(maskKey(value));
+  }
+  out = out.replace(
+    /(<(?:[\w.-]+:)?KEY\s*[12]\s*>)([^<]*)(<\/(?:[\w.-]+:)?KEY\s*[12]\s*>)/gi,
+    (_m, open: string, value: string, close: string) => `${open}${maskKey(value)}${close}`,
+  );
+  out = out.replace(/(Bearer\s+)(\S+)/gi, (_m, prefix: string, token: string) => `${prefix}${maskKey(token)}`);
+  out = out.replace(
+    /(["']?(?:api[_-]?key|apikey|token|password|KEY1|KEY2)["']?\s*[:=]\s*["']?)([^"',\s}<>]+)/gi,
+    (_m, prefix: string, value: string) => `${prefix}${maskKey(value)}`,
+  );
+  return out;
+}
+
+export type CaptureKind = "json" | "soap-xml" | "text";
+
+export async function captureSupplierResponse(input: {
+  supplierId?: string;
+  label: string;
+  kind: CaptureKind;
+  body: string;
+  secrets?: Array<string | undefined | null>;
+  meta?: Record<string, unknown>;
+}) {
+  const masked = maskSecrets(input.body, input.secrets ?? []);
+  const clipped = masked.length > MAX_LOG_CHARS ? `${masked.slice(0, MAX_LOG_CHARS)}\n…[truncated]` : masked;
+  const stamp = new Date().toISOString();
+  const header = `[${stamp}] ${input.label}${input.supplierId ? ` · ${input.supplierId}` : ""}`;
+  console.info(header);
+  if (input.meta) console.info(JSON.stringify(input.meta));
+  console.info(clipped);
+
+  try {
+    await mkdir(CAPTURE_DIR, { recursive: true });
+    const safeId = (input.supplierId || "anon").replace(/[^\w.-]+/g, "_").slice(0, 64);
+    const file = path.join(CAPTURE_DIR, `${safeId}.log`);
+    const block = [
+      header,
+      input.meta ? JSON.stringify(input.meta) : "",
+      `kind=${input.kind}`,
+      clipped,
+      "----",
+      "",
+    ]
+      .filter((line, index, arr) => line !== "" || (index > 0 && arr[index - 1] !== ""))
+      .join("\n");
+    await appendFile(file, block, "utf8");
+  } catch {
+    // logging must never break live fetch
+  }
+
+  return clipped;
+}
+
+export function classifyFetchError(error: unknown): {
+  code: "offline" | "timeout" | "auth" | "http" | "parse" | "demo" | "mock" | "other";
+  message: string;
+  status?: number;
+} {
+  const message = error instanceof Error ? error.message : String(error);
+  const name = error instanceof Error ? error.name : "";
+  if (name === "AbortError" || /время ожидания|timeout|aborted/i.test(message)) {
+    return { code: "timeout", message: "Timeout: сервер не ответил вовремя" };
+  }
+  if (/демо-ключ|demo-ключ|демо-коннектор|отключены/i.test(message)) {
+    return { code: "demo", message };
+  }
+  if (/mock-suppliers|mock-эндпоинт|не live/i.test(message)) {
+    return { code: "mock", message };
+  }
+  const http = message.match(/ответил\s+(\d{3})/i) || message.match(/\b([45]\d{2})\b/);
+  if (http) {
+    const status = Number(http[1]);
+    if (status === 401 || status === 403) {
+      return { code: "auth", status, message: `Auth: сервер ответил ${status} (ключ отклонён)` };
+    }
+    return { code: "http", status, message: `HTTP ${status}: ${message}` };
+  }
+  if (
+    /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ENETUNREACH|fetch failed|getaddrinfo|network|сети|частным сетям|недоступен/i.test(
+      message,
+    )
+  ) {
+    return { code: "offline", message: `Offline / сеть: ${message}` };
+  }
+  if (/JSON|не является|нет массива|парс/i.test(message)) {
+    return { code: "parse", message };
+  }
+  return { code: "other", message };
+}

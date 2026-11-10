@@ -104,7 +104,13 @@ export async function fetchFeed(input: FetchFeedInput) {
     };
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
-      throw new Error("Превышено время ожидания ответа");
+      throw new Error("Timeout: превышено время ожидания ответа");
+    }
+    const message = error instanceof Error ? error.message : String(error);
+    if (
+      /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ENETUNREACH|fetch failed|getaddrinfo/i.test(message)
+    ) {
+      throw new Error(`Offline / сеть: ${message}`);
     }
     throw error;
   } finally {

@@ -5,10 +5,16 @@ import { searchCatalog } from "@/lib/file-catalog";
 import { uniqueUrls } from "@/lib/media";
 import {
   checkoutPartnumber,
+  clipRosskoComment,
+  isRosskoPickupDelivery,
+  normalizeRosskoBaseUrl,
+  rosskoGetBrokenWave,
   rosskoGetCheckout,
   rosskoGetCheckoutDetails,
+  rosskoGetDeliveryDetails,
   rosskoGetOrders,
   rosskoGetSearch,
+  rosskoGetSettlements,
   type RosskoCheckoutInput,
   type RosskoPart,
 } from "@/lib/rossko-soap";
@@ -33,7 +39,13 @@ function keys(supplier: Supplier) {
   if (!key1 || !key2) {
     throw new Error("Для Росско нужны оба ключа: KEY1 и KEY2 из личного кабинета.");
   }
-  return { key1, key2, base: supplier.apiUrl || ROSSKO_API_BASE };
+  return { key1, key2, base: normalizeRosskoBaseUrl(supplier.apiUrl || ROSSKO_API_BASE) };
+}
+
+function requireLive(supplier: Supplier) {
+  if (isRosskoDemo(supplier)) {
+    throw new Error("Демо-ключи Росско отключены. Укажите KEY1 и KEY2 из кабинета api.rossko.ru.");
+  }
 }
 
 export function rosskoPartsToOffers(supplier: Supplier, parts: RosskoPart[]): Offer[] {
@@ -87,28 +99,65 @@ export function rosskoPartsToOffers(supplier: Supplier, parts: RosskoPart[]): Of
 }
 
 export async function rosskoDetails(supplier: Supplier) {
-  if (isRosskoDemo(supplier)) {
-    throw new Error("Демо-ключи Росско отключены. Укажите KEY1 и KEY2 из кабинета.");
-  }
+  requireLive(supplier);
   const { key1, key2, base } = keys(supplier);
   return rosskoGetCheckoutDetails(key1, key2, base);
 }
 
+/**
+ * Docs: GetSearch/GetCheckout need delivery_id; address_id required unless pickup.
+ * Prefer самовывоз (000000001) so search works without address.
+ */
 export async function ensureRosskoDelivery(supplier: Supplier) {
-  if (supplier.rosskoDeliveryId) return supplier;
-  const details = await rosskoDetails(supplier);
+  const httpsUrl = normalizeRosskoBaseUrl(supplier.apiUrl || ROSSKO_API_BASE);
+  let next: Supplier = {
+    ...supplier,
+    apiUrl: httpsUrl,
+    adapter: "rossko",
+  };
+
+  if (next.rosskoDeliveryId) {
+    if (
+      !isRosskoPickupDelivery(next.rosskoDeliveryId) &&
+      !next.rosskoAddressId?.trim()
+    ) {
+      const details = await rosskoDetails(next);
+      if (!details.success) throw new Error(details.message || "GetCheckoutDetails не удался");
+      const addr =
+        details.addresses.find((item) => item.deliveryIds.includes(next.rosskoDeliveryId!)) ??
+        details.addresses[0];
+      if (!addr) {
+        throw new Error(
+          "Для выбранной доставки нужен address_id. Добавьте адрес в ЛК Росско или выберите самовывоз.",
+        );
+      }
+      next = { ...next, rosskoAddressId: String(addr.id) };
+    }
+    return next;
+  }
+
+  const details = await rosskoDetails(next);
   if (!details.success) throw new Error(details.message || "GetCheckoutDetails не удался");
   const pickup =
-    details.deliveries.find((item) => /самовывоз|pickup/i.test(item.name)) ?? details.deliveries[0];
-  if (!pickup) throw new Error("В кабинете Росско нет способов доставки");
+    details.deliveries.find((item) => /самовывоз|pickup/i.test(item.name)) ??
+    details.deliveries.find((item) => item.id === "000000001") ??
+    details.deliveries[0];
+  if (!pickup) throw new Error("В кабинете Росско нет способов доставки (GetCheckoutDetails)");
+  const needAddress = !isRosskoPickupDelivery(pickup.id) && !/самовывоз|pickup/i.test(pickup.name);
+  const addr = needAddress
+    ? details.addresses.find((item) => item.deliveryIds.includes(pickup.id)) ?? details.addresses[0]
+    : details.addresses[0];
   return {
-    ...supplier,
+    ...next,
     rosskoDeliveryId: pickup.id,
-    rosskoAddressId: supplier.rosskoAddressId || (details.addresses[0] ? String(details.addresses[0].id) : ""),
+    rosskoAddressId: next.rosskoAddressId || (addr ? String(addr.id) : ""),
   };
 }
 
-export async function rosskoSearch(supplier: Supplier, query: string): Promise<{ offers: Offer[]; message?: string; live: boolean }> {
+export async function rosskoSearch(
+  supplier: Supplier,
+  query: string,
+): Promise<{ offers: Offer[]; message?: string; live: boolean }> {
   const fileHits = await searchCatalog(supplier, query, 80);
   if (isRosskoDemo(supplier)) {
     return {
@@ -153,8 +202,7 @@ function mergeOffers(offers: Offer[]) {
         specs: offer.specs && Object.keys(offer.specs).length ? offer.specs : current?.specs,
         images: uniqueUrls([...(current?.images ?? []), ...(offer.images ?? [])]),
       });
-    }
-    else if (!current) map.set(offer.id, offer);
+    } else if (!current) map.set(offer.id, offer);
   }
   return Array.from(map.values()).sort((a, b) => a.price - b.price || a.deliveryDays - b.deliveryDays);
 }
@@ -193,25 +241,70 @@ export async function rosskoResolveLines(supplier: Supplier, lines: OrderLine[])
 }
 
 export async function rosskoCheckout(supplier: Supplier, input: RosskoCheckoutInput) {
-  if (isRosskoDemo(supplier)) {
-    throw new Error("Демо-ключи Росско отключены. Укажите KEY1 и KEY2 из кабинета.");
-  }
+  requireLive(supplier);
   const ready = await ensureRosskoDelivery(supplier);
   const { key1, key2, base } = keys(ready);
   return rosskoGetCheckout(
     key1,
     key2,
-    { ...input, deliveryId: input.deliveryId || ready.rosskoDeliveryId || "" },
+    {
+      ...input,
+      deliveryId: input.deliveryId || ready.rosskoDeliveryId || "",
+      addressId: input.addressId || ready.rosskoAddressId,
+      comment: clipRosskoComment(input.comment),
+    },
     base,
   );
 }
 
-export async function rosskoOrders(supplier: Supplier, orderIds: string[] = []) {
-  if (isRosskoDemo(supplier)) {
-    return { success: false, message: "Демо-ключи Росско отключены", orders: [] };
-  }
+export async function rosskoOrders(
+  supplier: Supplier,
+  orderIds: string[] = [],
+  extra?: { limit?: number; type?: number; startDate?: string; endDate?: string },
+) {
+  requireLive(supplier);
   const { key1, key2, base } = keys(supplier);
-  return rosskoGetOrders(key1, key2, orderIds, 20, base);
+  return rosskoGetOrders(key1, key2, orderIds, extra?.limit ?? 20, base, {
+    type: extra?.type,
+    startDate: extra?.startDate,
+    endDate: extra?.endDate,
+  });
+}
+
+/** GetDeliveryDetails — waves for a date + address_id */
+export async function rosskoDeliveryDetails(supplier: Supplier, date: string, addressId?: string) {
+  requireLive(supplier);
+  const ready = await ensureRosskoDelivery(supplier);
+  const addr = addressId || ready.rosskoAddressId;
+  if (!addr) throw new Error("GetDeliveryDetails: нужен address_id из GetCheckoutDetails");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new Error("GetDeliveryDetails: date в формате Y-m-d");
+  }
+  const { key1, key2, base } = keys(ready);
+  return rosskoGetDeliveryDetails(key1, key2, date, addr, base);
+}
+
+/** GetSettlements — balance / invoices */
+export async function rosskoSettlements(
+  supplier: Supplier,
+  extra?: {
+    contractor?: string;
+    offset?: number;
+    startDate?: string;
+    endDate?: string;
+    status?: string;
+  },
+) {
+  requireLive(supplier);
+  const { key1, key2, base } = keys(supplier);
+  return rosskoGetSettlements(key1, key2, base, extra);
+}
+
+/** GetBrokenWave — list or unlock blocked delivery waves */
+export async function rosskoBrokenWave(supplier: Supplier, guidList: string[] = []) {
+  requireLive(supplier);
+  const { key1, key2, base } = keys(supplier);
+  return rosskoGetBrokenWave(key1, key2, guidList, base);
 }
 
 export function orderLinesToRosskoParts(lines: OrderLine[]) {
