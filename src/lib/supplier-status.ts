@@ -1,7 +1,6 @@
 import { isLiveAdapter } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
-import { isMotexSupplier } from "@/lib/motex";
-import { isStpartsSupplier } from "@/lib/stparts";
+import { isMotexSupplier, isStpartsSupplier } from "@/lib/supplier-identity";
 import type { Supplier } from "@/lib/types";
 
 /** Канал подключения для обзора / карточки. */

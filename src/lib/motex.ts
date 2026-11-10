@@ -4,16 +4,14 @@
  */
 import { captureSupplierResponse, classifyFetchError } from "@/lib/supplier-debug-log";
 import { resolveSafeUrl } from "@/lib/safe-fetch";
+import { isMotexSupplier } from "@/lib/supplier-identity";
 import type { Offer, Supplier } from "@/lib/types";
 import { searchCatalog } from "@/lib/file-catalog";
 
+export { isMotexSupplier };
+
 export const MOTEX_WAITING_DOCS =
   "MoTexC/Motix: ждём API-доку и host от менеджера. Ключ можно сохранить заранее; live probe заработает после URL.";
-
-export function isMotexSupplier(supplier: Supplier) {
-  const blob = `${supplier.name} ${supplier.code} ${supplier.presetId || ""} ${supplier.apiUrl || ""}`;
-  return /motex|мотекс|motix|motexc/i.test(blob);
-}
 
 export async function motexProbe(supplier: Supplier): Promise<{
   ok: boolean;

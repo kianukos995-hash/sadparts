@@ -9,14 +9,12 @@ import {
   normalizeAbcpBaseUrl,
   type AbcpBrandHit,
 } from "@/lib/abcp";
+import { isStpartsSupplier } from "@/lib/supplier-identity";
 import type { Offer, Supplier } from "@/lib/types";
 
-export const STPARTS_DEFAULT_HOST = "https://stparts.public.api.abcp.ru";
+export { isStpartsSupplier };
 
-export function isStpartsSupplier(supplier: Supplier) {
-  const blob = `${supplier.name} ${supplier.code} ${supplier.presetId || ""} ${supplier.apiUrl || ""}`;
-  return /stparts|стпартс|st parts/i.test(blob);
-}
+export const STPARTS_DEFAULT_HOST = "https://stparts.public.api.abcp.ru";
 
 export function ensureStpartsAbcpShape(supplier: Supplier): Supplier {
   const host = normalizeAbcpBaseUrl(supplier.apiUrl) || STPARTS_DEFAULT_HOST;
