@@ -81,6 +81,9 @@ function QuotePageInner() {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [total, setTotal] = useState(0);
   const [brands, setBrands] = useState<{ name: string; count: number }[]>([]);
+  const [brandOptions, setBrandOptions] = useState<{ name: string; count: number }[]>([]);
+  const [needsBrand, setNeedsBrand] = useState(false);
+  const [brandHint, setBrandHint] = useState("");
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<Offer | null>(null);
   const [brandInfo, setBrandInfo] = useState<string | null>(null);
@@ -164,10 +167,16 @@ function QuotePageInner() {
           offers?: Offer[];
           total?: number;
           brands?: { name: string; count: number }[];
+          brandOptions?: { name: string; count: number }[];
+          needsBrand?: boolean;
+          brandHint?: string;
         };
         setOffers(data.offers ?? []);
         setTotal(data.total ?? 0);
         if (data.brands?.length) setBrands(data.brands);
+        setBrandOptions(data.brandOptions ?? []);
+        setNeedsBrand(Boolean(data.needsBrand));
+        setBrandHint(data.brandHint ?? "");
       })
       .finally(() => setBusy(false));
   }, [
@@ -543,12 +552,58 @@ function QuotePageInner() {
         <ClientCartBar clientId={quoteClientId} onClientId={setClientId} onSelectDraft={setOrderId} />
       ) : null}
 
+      {needsBrand && brandOptions.length > 0 ? (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
+          <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
+            {brandHint || "На этот артикул несколько брендов — выберите бренд для проценки."}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Пример: <span className="font-mono">ZIC 202615</span> или клик по бренду ниже.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {brandOptions.slice(0, 30).map((item) => (
+              <button
+                key={item.name}
+                type="button"
+                className={cn(
+                  "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
+                  brand === item.name
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-transparent bg-muted text-muted-foreground hover:bg-muted/80",
+                )}
+                onClick={() => {
+                  setBrand(item.name);
+                  setFiltersOpen(true);
+                  setPage(0);
+                }}
+              >
+                {item.name}
+              </button>
+            ))}
+            {brand !== "all" ? (
+              <button
+                type="button"
+                className="inline-flex items-center rounded-full border border-transparent px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted/80"
+                onClick={() => {
+                  setBrand("all");
+                  setPage(0);
+                }}
+              >
+                Сбросить бренд
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       <p className="text-xs text-muted-foreground">
         {viewer.locked && !searched
           ? "Введите артикул, название или выберите категорию — полный список скрыт."
           : busy
             ? "Ищу…"
-            : `${total.toLocaleString("ru-RU")} позиций`}
+            : needsBrand && brand === "all"
+              ? `Выберите бренд · ${brandOptions.length} вариантов`
+              : `${total.toLocaleString("ru-RU")} позиций`}
         {searched || !viewer.locked ? ` · страница ${page + 1}/${pages}` : ""}
       </p>
 
@@ -556,6 +611,8 @@ function QuotePageInner() {
         <p className="rounded-xl border border-dashed px-4 py-12 text-center text-sm text-muted-foreground">
           {viewer.locked && !searched
             ? "Полный каталог закрыт. Найдите запчасть по артикулу, OEM, названию или категории с главной."
+            : needsBrand && brand === "all"
+              ? "Слишком много брендов на артикул. Выберите бренд выше (например ZIC)."
             : viewer.locked
               ? "По этому запросу позиций нет. Попробуйте другой артикул или категорию."
               : "Позиций нет. Включите «Онлайн API» в фильтрах или загрузите прайс в карточке поставщика."}

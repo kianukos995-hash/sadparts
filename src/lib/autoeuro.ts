@@ -305,13 +305,38 @@ export function autoeuroItemsToOffers(supplier: Supplier, items: AutoeuroItem[])
     .filter(Boolean) as Offer[];
 }
 
+function parseAutoeuroQuery(query: string): { brand?: string; code: string } {
+  const trimmed = query.trim();
+  const parts = trimmed.split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return { code: trimmed.replace(/\s+/g, "") };
+  const a = parts[0];
+  const b = parts.slice(1).join(" ");
+  const aHasDigit = /\d/.test(a);
+  const bHasDigit = /\d/.test(b);
+  const aLooksBrand = /^[A-Za-zА-Яа-яЁё]/.test(a) && !/^\d/.test(a);
+  const bLooksBrand = /^[A-Za-zА-Яа-яЁё]/.test(b) && !/^\d/.test(b);
+  // "ZIC 202615" or "202615 ZIC"
+  if (aLooksBrand && bHasDigit) return { brand: a, code: b.replace(/\s+/g, "") };
+  if (aHasDigit && bLooksBrand) return { brand: b, code: a.replace(/\s+/g, "") };
+  if (aLooksBrand) return { brand: a, code: b.replace(/\s+/g, "") };
+  return { code: trimmed.replace(/\s+/g, "") };
+}
+
 /**
- * Live search: article [brand]. Without brand → search_brands then search_items per brand.
+ * Live search: article [brand].
+ * Many brands without explicit brand → brandOptions (UI picks) instead of flooding search_items.
  */
 export async function autoeuroSearch(
   supplier: Supplier,
   query: string,
-): Promise<{ offers: Offer[]; message?: string; live: boolean }> {
+  opts?: { brand?: string },
+): Promise<{
+  offers: Offer[];
+  message?: string;
+  live: boolean;
+  brandOptions?: AutoeuroBrandHit[];
+  needsBrand?: boolean;
+}> {
   const fileHits = await searchCatalog(supplier, query, 80);
   const trimmed = query.trim();
   if (!trimmed) {
@@ -328,14 +353,14 @@ export async function autoeuroSearch(
   try {
     const ready = await ensureAutoeuroDelivery(supplier);
     const deliveryKey = ready.deliveryKey!.trim();
-    const parts = trimmed.split(/\s+/);
+    const parsed = parseAutoeuroQuery(trimmed);
+    const preferred = (opts?.brand || parsed.brand || "").trim();
     let pairs: AutoeuroBrandHit[] = [];
-    if (parts.length >= 2) {
-      const maybeBrand = parts[0];
-      const code = parts.slice(1).join("");
-      pairs = [{ brand: maybeBrand, code }];
+
+    if (preferred) {
+      pairs = [{ brand: preferred, code: parsed.code }];
     } else {
-      pairs = await autoeuroSearchBrands(ready, trimmed);
+      pairs = await autoeuroSearchBrands(ready, parsed.code);
       if (!pairs.length) {
         return {
           offers: fileHits,
@@ -343,9 +368,19 @@ export async function autoeuroSearch(
           message: "search_brands: бренд не найден",
         };
       }
+      // Много брендов на один артикул — сначала выборка, иначе UI/API «отваливаются».
+      if (pairs.length > 1) {
+        return {
+          offers: fileHits,
+          live: true,
+          needsBrand: true,
+          brandOptions: pairs.slice(0, 40),
+          message: `Найдено брендов: ${pairs.length}. Выберите бренд для точной проценки.`,
+        };
+      }
     }
 
-    const brandPairs = pairs.slice(0, 6);
+    const brandPairs = pairs.slice(0, preferred ? 1 : 1);
     const batches = await Promise.all(
       brandPairs.map((pair) =>
         autoeuroSearchItems(ready, {

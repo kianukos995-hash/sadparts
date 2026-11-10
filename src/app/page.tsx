@@ -105,9 +105,6 @@ function HomeInner() {
             <Wallet className="size-4 mr-1.5" /> Деньги
           </Link>
         ) : null}
-        <Link href="/catalog" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-          <Database className="size-4 mr-1.5" /> Каталог
-        </Link>
         <Link href="/settings" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
           Настройки
         </Link>

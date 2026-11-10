@@ -373,9 +373,6 @@ function SupplierDetailInner() {
               ? ` · ${(fileTotal || catalogHint).toLocaleString("ru-RU")}`
               : ""}
           </span>
-          <Link href="/catalog" className="text-sm font-normal text-muted-foreground hover:underline">
-            Каталог
-          </Link>
           <Link href="/quote" className="text-sm font-normal text-muted-foreground hover:underline">
             Проценка
           </Link>

@@ -14,7 +14,6 @@ import {
   BookOpen,
   LogOut,
   Menu,
-  PackageSearch,
   Search,
   Send,
   Settings,
@@ -49,7 +48,6 @@ const ALL_GROUPS = [
     roles: ["admin", "organization", "manager"] as UserRole[],
     items: [
       { href: "/", label: "Обзор", icon: LayoutGrid },
-      { href: "/catalog", label: "Каталог", icon: PackageSearch },
       { href: "/quote", label: "Проценка", icon: Search },
       { href: "/nomenclature", label: "Номенклатура", icon: BookOpen },
     ],

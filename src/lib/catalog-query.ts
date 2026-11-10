@@ -135,12 +135,32 @@ export async function queryPriceOffers(
   }
 
   let liveHits = 0;
+  const brandOptionMap = new Map<string, number>();
+  let needsBrand = false;
+  let brandHint = "";
   if (liveMode) {
     const beforeLive = offers.length;
+    const preferredBrand = filters.brand?.trim();
     for (const supplier of selected) {
-      const mergeLive = async (run: () => Promise<{ offers: Offer[] }>) => {
+      const mergeLive = async (
+        run: () => Promise<{
+          offers: Offer[];
+          brandOptions?: { brand: string; code?: string; name?: string }[];
+          needsBrand?: boolean;
+          message?: string;
+        }>,
+      ) => {
         try {
           const live = await run();
+          if (live.needsBrand && live.brandOptions?.length) {
+            needsBrand = true;
+            brandHint = live.message || brandHint;
+            for (const hit of live.brandOptions) {
+              const name = hit.brand?.trim();
+              if (!name) continue;
+              brandOptionMap.set(name, (brandOptionMap.get(name) ?? 0) + 1);
+            }
+          }
           for (const offer of live.offers) {
             if (seen.has(offer.id)) continue;
             if (!passesOfferFilters(offer, filters)) continue;
@@ -158,7 +178,7 @@ export async function queryPriceOffers(
       }
       if (supplier.adapter === "autoeuro" || isAutoeuroSupplier(supplier)) {
         if (!supplier.apiKey.trim()) continue;
-        await mergeLive(() => autoeuroSearch(supplier, q));
+        await mergeLive(() => autoeuroSearch(supplier, q, { brand: preferredBrand }));
         continue;
       }
       if (supplier.adapter === "forum" || isForumAutoSupplier(supplier)) {
@@ -194,6 +214,16 @@ export async function queryPriceOffers(
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ru"))
     .slice(0, 250);
 
+  const brandOptions = Array.from(brandOptionMap.entries())
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ru"));
+
+  // Prefer API brand suggestions when Autoeuro asks to pick a brand.
+  const brandsOut =
+    brandOptions.length > 0
+      ? brandOptions
+      : brands;
+
   if (liveMode) {
     offers.sort(sortOffersByPrice);
     const capped = offers.slice(0, LIVE_OFFER_CAP);
@@ -202,7 +232,10 @@ export async function queryPriceOffers(
       total: capped.length,
       page,
       pageSize,
-      brands,
+      brands: brandsOut,
+      brandOptions,
+      needsBrand,
+      brandHint,
       catalogRows,
       liveHits: Math.min(liveHits, LIVE_OFFER_CAP),
     };
@@ -213,7 +246,10 @@ export async function queryPriceOffers(
     total: total + demoHits.length,
     page,
     pageSize,
-    brands,
+    brands: brandsOut,
+    brandOptions: [],
+    needsBrand: false,
+    brandHint: "",
     catalogRows,
     liveHits: 0,
   };
