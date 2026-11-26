@@ -1,0 +1,67 @@
+{
+  "source": "https://demo-admin.parts-soft.ru/web_services",
+  "capturedAt": "2026-11-26",
+  "note": "No credentials stored. Hosts/classes only.",
+  "orderStatusCodes": [
+    {"id": 1, "name": "Обрабатывается", "code": "processing"},
+    {"id": 2, "name": "В работе", "code": "commit"},
+    {"id": 3, "name": "В заказе", "code": "v-zakaze"},
+    {"id": 4, "name": "Размещено у поставщика", "code": "supplier-commit"},
+    {"id": 5, "name": "В пути", "code": "transit"},
+    {"id": 6, "name": "Отгружено поставщиком", "code": "supplier-accept"},
+    {"id": 7, "name": "готов к выдаче", "code": "prishlo"},
+    {"id": 8, "name": "Выдано", "code": "vydano"},
+    {"id": 9, "name": "Отказ", "code": "otkaz"},
+    {"id": 10, "name": "Снят", "code": "snyat"},
+    {"id": 11, "name": "Возврат", "code": "vozvrat"}
+  ],
+  "partsSoftSearchApi": [
+    "GET /api/v1/search/get_brands_by_oem?api_key=&oem=",
+    "GET /api/v1/search/get_offers_by_oem_and_make_name?api_key=&make_name=&oem="
+  ],
+  "partsSoftAdminApiV3Order": [
+    "POST /api/v3/order_items/change_status",
+    "POST /api/v3/supplier_order_items/accept",
+    "POST /api/v3/supplier_order_items/not_accept",
+    "POST /api/v3/supplier_order_items/change_status",
+    "PUT /api/v3/supplier_order_items/:id/add_income"
+  ],
+  "webServices": [
+    {"id": "73", "klass": "AbsAutoV2", "name": "ABS Auto", "host": "https://abstd.ru", "prefix": "BS", "sadparts": null},
+    {"id": "105", "klass": "PartsSoft", "name": "API parts-soft.ru", "host": "http://demo.parts-soft.ru", "prefix": "", "sadparts": "partssoft-api"},
+    {"id": "85", "klass": "AutoTrast", "name": "AutoTrust", "host": "https://ws.a-trast.ru", "prefix": "TAA", "sadparts": null},
+    {"id": "98", "klass": "AvdMotors", "name": "AvdMotors", "host": "http://ws1.avdmotors.ru/AvdUserService.svc?wsdl", "prefix": "AV", "sadparts": null},
+    {"id": "46", "klass": "Carreta", "name": "Carreta.ru", "host": "http://api.carreta.ru", "prefix": "", "sadparts": null},
+    {"id": "67", "klass": "Carreta", "name": "Carreta.ru", "host": "http://api.carreta.ru", "prefix": "", "sadparts": null},
+    {"id": "71", "klass": "Froza", "name": "Froza", "host": "https://www.froza.ru/", "prefix": "SP", "sadparts": null},
+    {"id": "66", "klass": "IxoraEmexWS", "name": "Ixora", "host": "http://ws.ixora-auto.ru", "prefix": "", "sadparts": "ixora"},
+    {"id": "96", "klass": "MikadoParts", "name": "Mikado", "host": "http://www.mikado-parts.ru/ws/service.asmx?WSDL", "prefix": "MK", "sadparts": null},
+    {"id": "108", "klass": "MikadoParts", "name": "Mikado", "host": "http://www.mikado-parts.ru/ws/service.asmx?WSDL", "prefix": "MK", "sadparts": null},
+    {"id": "72", "klass": "NipponMotors", "name": "Nippon Motors", "host": "http://nipponfz.com:3030", "prefix": "NPN", "sadparts": null},
+    {"id": "56", "klass": "AllAutoParts", "name": "allautoparts.ru", "host": "https://allautoparts.ru/WEBService/SearchService.svc/wsdl?wsdl", "prefix": "", "sadparts": null},
+    {"id": "92", "klass": "Tradesoft", "name": "tradesoft.ru", "host": "https://service.tradesoft.ru/3/", "prefix": "TIRO", "sadparts": null},
+    {"id": "97", "klass": "AutoEuro", "name": "АвтоЕвро", "host": "https://api.autoeuro.ru", "prefix": "", "sadparts": "autoeuro"},
+    {"id": "52", "klass": "AutoEuro", "name": "АвтоЕвро", "host": "https://api.autoeuro.ru", "prefix": "", "sadparts": "autoeuro"},
+    {"id": "64", "klass": "AutoEuro", "name": "АвтоЕвро", "host": "https://api.autoeuro.ru", "prefix": "", "sadparts": "autoeuro"},
+    {"id": "38", "klass": "AutoToWs", "name": "АвтоТО", "host": "http://www.avtoto.ru/services/search/soap.wsdl", "prefix": "AT", "sadparts": null},
+    {"id": "107", "klass": "Arkoni", "name": "Аркона36", "host": "http://213.129.103.126:8096", "prefix": "", "sadparts": null},
+    {"id": "94", "klass": "BergWS", "name": "Берг", "host": "https://api.berg.ru/", "prefix": "BG", "sadparts": "berg"},
+    {"id": "93", "klass": "BergWS", "name": "Берг", "host": "https://api.berg.ru/", "prefix": "BG", "sadparts": "berg"},
+    {"id": "55", "klass": "Voshod", "name": "Восход/АвтоРусь ABCP", "host": "https://autorus.public.api.abcp.ru", "prefix": "VH", "sadparts": "abcp"},
+    {"id": "53", "klass": "Voshod", "name": "Восход/АвтоРусь ABCP", "host": "https://autorus.public.api.abcp.ru", "prefix": "VH", "sadparts": "abcp"},
+    {"id": "99", "klass": "EuroautoWsNew", "name": "ЕвроАвто", "host": "https://whls.euroauto.ru", "prefix": "EAA", "sadparts": null},
+    {"id": "70", "klass": "GeneralAbcp", "name": "Общий ABCP", "host": "https://general.public.api.abcp.ru", "prefix": "GP", "sadparts": "abcp"},
+    {"id": "69", "klass": "AbcpTheSklad", "name": "ABCP Orders V2", "host": "https://general.public.api.abcp.ru", "prefix": "TSA", "sadparts": "abcp"},
+    {"id": "62", "klass": "Optipart", "name": "Оптипарт", "host": "http://optipart.ru", "prefix": "", "sadparts": null},
+    {"id": "58", "klass": "RosskoWS", "name": "Росско v2.1", "host": "http://api.rossko.ru/service/v2.1/GetSearch", "prefix": "", "sadparts": "rossko"},
+    {"id": "59", "klass": "RosskoWS", "name": "Росско v2.1", "host": "http://api.rossko.ru/service/v2.1/GetSearch", "prefix": "", "sadparts": "rossko"},
+    {"id": "65", "klass": "RosskoWS", "name": "Росско v2.1", "host": "http://api.rossko.ru/service/v2.1/GetSearch", "prefix": "", "sadparts": "rossko"}
+  ],
+  "methodCheatsheet": {
+    "autoeuro": ["get_balance", "get_deliveries", "get_warehouses", "get_payers", "search_brands", "search_items", "create_order", "get_orders", "get_statuses"],
+    "rossko": ["GetSearch", "GetCheckoutDetails", "GetCheckout", "GetOrders", "GetDeliveryDetails", "GetSettlements", "GetBrokenWave"],
+    "abcp": ["/search/brands/", "/search/articles/", "ABCP Orders V2 (AbcpTheSklad)"],
+    "berg": ["/ordering/get_stock.json"],
+    "partssoft": ["/api/v1/search/get_brands_by_oem", "/api/v1/search/get_offers_by_oem_and_make_name"]
+  }
+}

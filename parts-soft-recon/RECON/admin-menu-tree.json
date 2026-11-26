@@ -1,0 +1,1217 @@
+{
+  "TOP": [
+    {
+      "t": "0",
+      "h": "/manager_tasks"
+    },
+    {
+      "t": "Новая задача",
+      "h": "/manager_tasks/new"
+    },
+    {
+      "t": "Мои задачи 0",
+      "h": "/manager_tasks"
+    },
+    {
+      "t": "Настройки",
+      "h": "/users/1/edit"
+    },
+    {
+      "t": "Уведомления в Telegram",
+      "h": "/bot_clients/status"
+    },
+    {
+      "t": "Перейти в клиентскую часть",
+      "h": ""
+    },
+    {
+      "t": "Выход",
+      "h": "/logout"
+    },
+    {
+      "t": "Заказы клиента",
+      "h": "http://demo-admin.parts-soft.ru/order_items"
+    }
+  ],
+  "Контрагенты": [
+    {
+      "t": "Создать физ. лицо",
+      "h": "/customers/new?ur_type=1"
+    },
+    {
+      "t": "Создать юр. лицо",
+      "h": "/customers/new?ur_type=0"
+    },
+    {
+      "t": "Все",
+      "h": "/customers"
+    },
+    {
+      "t": "Клиенты",
+      "h": "/customers?global_filter=true&search%5Broles_name_eq%5D=client"
+    },
+    {
+      "t": "Поставщики",
+      "h": "/customers?global_filter=true&search%5Broles_name_eq%5D=supplier"
+    },
+    {
+      "t": "Шаблоны загрузки",
+      "h": "/load_customers"
+    },
+    {
+      "t": "Загрузить клиентов",
+      "h": "/load_customers/accept"
+    },
+    {
+      "t": "Объединить клиентов",
+      "h": "/customers/join"
+    },
+    {
+      "t": "Значения по умолчанию",
+      "h": "/customers/defaults"
+    },
+    {
+      "t": "Клиентские группы",
+      "h": "/customer_groups"
+    }
+  ],
+  "Сообщения": [
+    {
+      "t": "Все",
+      "h": "/dialogs"
+    },
+    {
+      "t": "Заказы",
+      "h": "/dialogs?subject_type=OrderItem"
+    },
+    {
+      "t": "VIN запросы",
+      "h": "/dialogs?subject_type=VinQueryPart"
+    },
+    {
+      "t": "Редактировать темы",
+      "h": "/topics"
+    },
+    {
+      "t": "VIN запросы",
+      "h": "/vin_queries"
+    }
+  ],
+  "Заказы клиента": [
+    {
+      "t": "Все",
+      "h": "/order_items"
+    },
+    {
+      "t": "По группам",
+      "h": "/orders"
+    },
+    {
+      "t": "Внешние заказы",
+      "h": "/external_orders"
+    },
+    {
+      "t": "Выдача",
+      "h": "/orders/outcome"
+    },
+    {
+      "t": "Заявки",
+      "h": "/leads"
+    },
+    {
+      "t": "Единичный заказ",
+      "h": "/orders/new"
+    },
+    {
+      "t": "Загрузить заказ",
+      "h": "/load_orders/accept"
+    },
+    {
+      "t": "Шаблоны загрузки",
+      "h": "/load_orders"
+    },
+    {
+      "t": "Возвраты",
+      "h": "/product_return_reason_requests"
+    },
+    {
+      "t": "Корзины",
+      "h": "/baskets/abandoned"
+    },
+    {
+      "t": "Наборы запчастей",
+      "h": "/parts_kits"
+    },
+    {
+      "t": "Список",
+      "h": "/workshop_orders/client"
+    },
+    {
+      "t": "Рекомендации",
+      "h": "/workshop_orders/recommendation"
+    }
+  ],
+  "Заказы поставщику": [
+    {
+      "t": "Группы",
+      "h": "/supplier_orders"
+    },
+    {
+      "t": "Позиции",
+      "h": "/supplier_order_items"
+    },
+    {
+      "t": "Приход",
+      "h": "/supplier_order_items/income"
+    },
+    {
+      "t": "Загрузить ответ",
+      "h": "/supplier_orders/accept"
+    },
+    {
+      "t": "Шаблоны ответов",
+      "h": "/invoice_loads"
+    },
+    {
+      "t": "Автоформат",
+      "h": "/invoice_loads/autoformat"
+    },
+    {
+      "t": "Задания водителю",
+      "h": "/driver_tasks"
+    }
+  ],
+  "Возвраты 1": [
+    {
+      "t": "Возвраты 1",
+      "h": "/product_return_reason_requests"
+    },
+    {
+      "t": "Накладные",
+      "h": "/return_invoices"
+    },
+    {
+      "t": "Возвраты",
+      "h": "/supplier_product_return_reason_requests"
+    },
+    {
+      "t": "Накладные",
+      "h": "/supplier_return_invoices"
+    },
+    {
+      "t": "Статусы возвратов",
+      "h": "/return_request_statuses"
+    },
+    {
+      "t": "Правила синхронизации статусов возвратов",
+      "h": "/return_status_sync_rules"
+    }
+  ],
+  "Прайсы": [
+    {
+      "t": "Все",
+      "h": "/prices"
+    },
+    {
+      "t": "Создать",
+      "h": "/prices/new"
+    },
+    {
+      "t": "Веб-сервисы",
+      "h": "/web_services"
+    },
+    {
+      "t": "Поиск",
+      "h": "/prices/search"
+    },
+    {
+      "t": "Мониторинг",
+      "h": "/price_monitorings"
+    },
+    {
+      "t": "Просмотр файла",
+      "h": "/prices/preshow"
+    },
+    {
+      "t": "Загрузка email",
+      "h": "/prices/email_load"
+    },
+    {
+      "t": "Каталоги прайс-листов",
+      "h": "/catalog_from_prices"
+    },
+    {
+      "t": "Проценка",
+      "h": "/package_requests"
+    },
+    {
+      "t": "Ограничения",
+      "h": "/package_request_prices"
+    },
+    {
+      "t": "Все автомобили",
+      "h": "/autos"
+    }
+  ],
+  "Выгрузки": [
+    {
+      "t": "Все",
+      "h": "/unload_prices"
+    },
+    {
+      "t": "Замена брендов",
+      "h": "/unload_make_name_packets"
+    },
+    {
+      "t": "Обновление карт YML",
+      "h": "/products/update_yml_description"
+    },
+    {
+      "t": "Кеш данных API PARTS SOFT",
+      "h": "/unload_price_enrichment_cache"
+    },
+    {
+      "t": "Список",
+      "h": "/ident_cloud_categories"
+    },
+    {
+      "t": "Протестировать дистрибутив",
+      "h": "/ident_cloud_categories/check_category_distributions"
+    }
+  ],
+  "Основной склад": [
+    {
+      "t": "Остатки",
+      "h": "/warehouse_accounting/stocks/15/stock_remains"
+    },
+    {
+      "t": "Движение",
+      "h": "/warehouse_accounting/stocks/15/document_movements"
+    },
+    {
+      "t": "Места хранения",
+      "h": "/warehouse_accounting/stocks/15/storage_places"
+    },
+    {
+      "t": "Сборка",
+      "h": "/warehouse_accounting/stocks/15/picking"
+    },
+    {
+      "t": "Опции товаров",
+      "h": "/warehouse_accounting/stocks/15/stock_product_options"
+    },
+    {
+      "t": "Настройки",
+      "h": "/warehouse_accounting/stocks/15/edit"
+    }
+  ],
+  "Основной": [
+    {
+      "t": "Остатки",
+      "h": "/warehouse_accounting/stocks/19/stock_remains"
+    },
+    {
+      "t": "Движение",
+      "h": "/warehouse_accounting/stocks/19/document_movements"
+    },
+    {
+      "t": "Места хранения",
+      "h": "/warehouse_accounting/stocks/19/storage_places"
+    },
+    {
+      "t": "Сборка",
+      "h": "/warehouse_accounting/stocks/19/picking"
+    },
+    {
+      "t": "Опции товаров",
+      "h": "/warehouse_accounting/stocks/19/stock_product_options"
+    },
+    {
+      "t": "Настройки",
+      "h": "/warehouse_accounting/stocks/19/edit"
+    }
+  ],
+  "Приемка": [
+    {
+      "t": "Остатки",
+      "h": "/warehouse_accounting/stocks/20/stock_remains"
+    },
+    {
+      "t": "Движение",
+      "h": "/warehouse_accounting/stocks/20/document_movements"
+    },
+    {
+      "t": "Места хранения",
+      "h": "/warehouse_accounting/stocks/20/storage_places"
+    },
+    {
+      "t": "Сборка",
+      "h": "/warehouse_accounting/stocks/20/picking"
+    },
+    {
+      "t": "Опции товаров",
+      "h": "/warehouse_accounting/stocks/20/stock_product_options"
+    },
+    {
+      "t": "Настройки",
+      "h": "/warehouse_accounting/stocks/20/edit"
+    }
+  ],
+  "Склад": [
+    {
+      "t": "Склад / Сборка",
+      "h": "/warehouse_accounting/stocks/16/document_movements/assembly"
+    },
+    {
+      "t": "Остатки",
+      "h": "/warehouse_accounting/stocks/16/stock_remains"
+    },
+    {
+      "t": "Движение",
+      "h": "/warehouse_accounting/stocks/16/document_movements"
+    },
+    {
+      "t": "Места хранения",
+      "h": "/warehouse_accounting/stocks/16/storage_places"
+    },
+    {
+      "t": "Сборка",
+      "h": "/warehouse_accounting/stocks/16/picking"
+    },
+    {
+      "t": "Опции товаров",
+      "h": "/warehouse_accounting/stocks/16/stock_product_options"
+    },
+    {
+      "t": "Настройки",
+      "h": "/warehouse_accounting/stocks/16/edit"
+    }
+  ],
+  "Документы": [
+    {
+      "t": "Накладные",
+      "h": "/invoices"
+    },
+    {
+      "t": "Накладные поставщика",
+      "h": "/supplier_invoices"
+    },
+    {
+      "t": "Ответы поставщика",
+      "h": "/supplier_answeres"
+    },
+    {
+      "t": "Счета",
+      "h": "/bills"
+    },
+    {
+      "t": "Отправки",
+      "h": "/shipments"
+    },
+    {
+      "t": "Движение по балансу",
+      "h": "/balances"
+    },
+    {
+      "t": "Договоры",
+      "h": "/contracts"
+    },
+    {
+      "t": "Выписки",
+      "h": "/bank_document_loads"
+    },
+    {
+      "t": "Выписки маркетплейсов",
+      "h": "/marketplace_documents"
+    },
+    {
+      "t": "Чеки",
+      "h": "/cash_box_checks"
+    },
+    {
+      "t": "Список",
+      "h": "/packing_lists"
+    },
+    {
+      "t": "Сборка",
+      "h": "/packing_lists/places"
+    }
+  ],
+  "Отчеты": [
+    {
+      "t": "Базовые",
+      "h": "/reports"
+    },
+    {
+      "t": "Статистика по артикулу",
+      "h": "/article_stats/sales"
+    },
+    {
+      "t": "Внесение платежей",
+      "h": "/balances/income_type_report"
+    },
+    {
+      "t": "Статистика",
+      "h": "/block_statistics"
+    },
+    {
+      "t": "По прибыли",
+      "h": "/reports/profit"
+    },
+    {
+      "t": "По продажам",
+      "h": "/reports/sales"
+    },
+    {
+      "t": "По отсутствующим позициям",
+      "h": "/reports/absent_positions"
+    },
+    {
+      "t": "По просроченным позициям",
+      "h": "/reports/overdue"
+    },
+    {
+      "t": "По накладным",
+      "h": "/reports/invoice_control"
+    },
+    {
+      "t": "По новым позициям",
+      "h": "/reports/new_products"
+    }
+  ],
+  "Запросы": [
+    {
+      "t": "Запросы поиска",
+      "h": "/price_requests"
+    },
+    {
+      "t": "Топ запросы",
+      "h": "/price_requests/top_results"
+    },
+    {
+      "t": "Топ клиенты по запросам",
+      "h": "/price_requests/top_results_by_customer"
+    },
+    {
+      "t": "Звонки",
+      "h": "/call_logs"
+    },
+    {
+      "t": "IP адреса клиентов",
+      "h": "/client_ips"
+    },
+    {
+      "t": "Laximo",
+      "h": "/laximo_requests"
+    },
+    {
+      "t": "Acat",
+      "h": "/laximo_requests?search%5Bcatalog_type_eq%5D=Acat"
+    },
+    {
+      "t": "Список",
+      "h": "/spectrum_requests"
+    },
+    {
+      "t": "IP адреса",
+      "h": "/spectrum_access_ips"
+    }
+  ],
+  "Служебные": [
+    {
+      "t": "Задачи",
+      "h": "/manager_tasks"
+    },
+    {
+      "t": "Пользовательские скрипты",
+      "h": "/user_scripts"
+    },
+    {
+      "t": "Пользовательские виджеты",
+      "h": "/user_widgets"
+    },
+    {
+      "t": "Рассылки",
+      "h": "/mailings"
+    },
+    {
+      "t": "Настройки email",
+      "h": "/email_configs"
+    },
+    {
+      "t": "Шаблоны HTML (письма, СМС и т. п.)",
+      "h": "/liquid_templates"
+    },
+    {
+      "t": "Шаблоны документов",
+      "h": "/doc_templates"
+    },
+    {
+      "t": "Настройки валидации",
+      "h": "/validation_settings"
+    },
+    {
+      "t": "Стикеры",
+      "h": "/label_templates"
+    },
+    {
+      "t": "PS Агенты",
+      "h": "/print_queues"
+    },
+    {
+      "t": "Проверка настройки сканера",
+      "h": "/scanner_checks"
+    },
+    {
+      "t": "Товары",
+      "h": "/products"
+    },
+    {
+      "t": "Отзывы",
+      "h": "/product_reviews"
+    },
+    {
+      "t": "Атрибуты",
+      "h": "/product_attributes"
+    },
+    {
+      "t": "Категории",
+      "h": "/product_categories"
+    },
+    {
+      "t": "Взрыв-схемы",
+      "h": "/catalog_auto_diagrams"
+    },
+    {
+      "t": "Штрихкоды поставщиков",
+      "h": "/supplier_barcodes"
+    },
+    {
+      "t": "Загрузка модельного каталога",
+      "h": "/catalog_loader_batches"
+    },
+    {
+      "t": "Прямые кроссы",
+      "h": "/price_crosses"
+    },
+    {
+      "t": "Добавить кросс",
+      "h": "/price_crosses/new"
+    },
+    {
+      "t": "Рекомендации",
+      "h": "/recommend_products"
+    },
+    {
+      "t": "Исключение брендов по номеру",
+      "h": "/standard_oems"
+    },
+    {
+      "t": "Произвольные фото",
+      "h": "/free_photos"
+    },
+    {
+      "t": "Группы кроссирования",
+      "h": "/cross_groups"
+    }
+  ],
+  "Синонимы номеров": [
+    {
+      "t": "Сервисы",
+      "h": "/systems"
+    },
+    {
+      "t": "Перерасчёт баланса",
+      "h": "/systems/balance_recalc"
+    },
+    {
+      "t": "Очередь",
+      "h": "/queues"
+    },
+    {
+      "t": "Логи",
+      "h": "/log_viewers"
+    },
+    {
+      "t": "Загрузить с почты",
+      "h": "/email_configs/load"
+    },
+    {
+      "t": "Лог почты",
+      "h": "/email_logs"
+    },
+    {
+      "t": "Статус",
+      "h": "/status_dashboard"
+    },
+    {
+      "t": "Лицензия",
+      "h": "/licences"
+    },
+    {
+      "t": "Добавить",
+      "h": "/catalog_types"
+    },
+    {
+      "t": "Заявки на пополнение каталогов",
+      "h": "/catalog_miss_requests"
+    },
+    {
+      "t": "Настройки",
+      "h": "/catalog_access/1/edit"
+    }
+  ],
+  "Резервное копирование": [],
+  "Активные": [
+    {
+      "t": "Сервисы",
+      "h": "/notification_services"
+    },
+    {
+      "t": "Сообщения",
+      "h": "/notification_messages"
+    }
+  ],
+  "Справочники": [
+    {
+      "t": "Управление справочниками",
+      "h": "/custom_dictionaries"
+    },
+    {
+      "t": "Документы сертификации",
+      "h": "/certificates"
+    },
+    {
+      "t": "Статусы заказов",
+      "h": "/order_status_types"
+    },
+    {
+      "t": "Группы статусов заказа",
+      "h": "/order_status_type_groups"
+    },
+    {
+      "t": "Статусы накладных",
+      "h": "/invoice_status_types"
+    },
+    {
+      "t": "Правила обработки статусов накладной",
+      "h": "/invoice_status_type_rules"
+    },
+    {
+      "t": "Статусы возвратных накладных",
+      "h": "/return_invoice_statuses"
+    },
+    {
+      "t": "Статусы отправок",
+      "h": "/shipment_statuses"
+    },
+    {
+      "t": "Типы клиентов",
+      "h": "/client_types"
+    },
+    {
+      "t": "Типы оплат",
+      "h": "/payment_types"
+    },
+    {
+      "t": "Настройки сжатия изображений",
+      "h": "/image_compression_settings"
+    },
+    {
+      "t": "Методы пополнения баланса",
+      "h": "/payment_methods"
+    },
+    {
+      "t": "Группы скидок",
+      "h": "/discount_types"
+    },
+    {
+      "t": "Правила автопересчёта скидок",
+      "h": "/discount_type_recalculation_rules"
+    },
+    {
+      "t": "Скидки корзины",
+      "h": "/basket_discount_rules"
+    },
+    {
+      "t": "Бонусы МЛМ",
+      "h": "/mlm_plans"
+    },
+    {
+      "t": "Шаблоны наценок",
+      "h": "/markup_templates"
+    },
+    {
+      "t": "Шаблоны бонусов",
+      "h": "/bonus_templates"
+    },
+    {
+      "t": "Шаблон времени отправки заказа",
+      "h": "/auto_send_order_templates"
+    },
+    {
+      "t": "Шаблоны исключений",
+      "h": "/price_item_exclusion_templates"
+    },
+    {
+      "t": "Шаблоны исключений БУ деталей",
+      "h": "/bu_price_item_exclusion_templates"
+    },
+    {
+      "t": "Шаблоны опции заказа",
+      "h": "/price_supplier_order_option_templates"
+    },
+    {
+      "t": "Типы доставки",
+      "h": "/delivery_types"
+    },
+    {
+      "t": "Пункты выдачи",
+      "h": "/delivery_points"
+    },
+    {
+      "t": "Связка статусов веб-сервисов",
+      "h": "/web_services/statuses"
+    },
+    {
+      "t": "АТС",
+      "h": "/pbxes"
+    },
+    {
+      "t": "Маркетплейсы",
+      "h": "/remote_web_services"
+    },
+    {
+      "t": "Мошенники на маркетплейсах",
+      "h": "/marketplace_scammers"
+    },
+    {
+      "t": "Роли пользователей",
+      "h": "/user_roles"
+    },
+    {
+      "t": "Регионы",
+      "h": "/regions"
+    },
+    {
+      "t": "Курсы валют",
+      "h": "/currency_rates"
+    },
+    {
+      "t": "Платежные системы",
+      "h": "/payment_systems"
+    },
+    {
+      "t": "Зоны видимости прайсов",
+      "h": "/visible_zones"
+    },
+    {
+      "t": "Опции корзины",
+      "h": "/basket_options"
+    },
+    {
+      "t": "Условия возврата товаров",
+      "h": "/product_return_reasons"
+    },
+    {
+      "t": "Устаревшие номера деталей",
+      "h": "/outdated_oems"
+    },
+    {
+      "t": "Службы доставки",
+      "h": "/delivery_services"
+    },
+    {
+      "t": "Фулфилмент",
+      "h": "/fulfillments"
+    },
+    {
+      "t": "Настраиваемые поля",
+      "h": "/custom_fields"
+    },
+    {
+      "t": "Настраиваемые выгрузки",
+      "h": "/custom_unloads"
+    },
+    {
+      "t": "Онлайн-кассы для фискализации",
+      "h": "/cash_boxes"
+    },
+    {
+      "t": "Маршруты доставки",
+      "h": "/delivery_routes"
+    },
+    {
+      "t": "Регионы доставки",
+      "h": "/delivery_route_regions"
+    },
+    {
+      "t": "Синонимы поиска по названию",
+      "h": "/fulltext_search_synonims"
+    },
+    {
+      "t": "Разделение заказов",
+      "h": "/tax_rules_for_order_splits"
+    },
+    {
+      "t": "Защитник BotShield",
+      "h": "/bot_shield_config/edit"
+    },
+    {
+      "t": "Коды маркировки",
+      "h": "/product_marking_codes"
+    },
+    {
+      "t": "Сверка маркировки по филиалу",
+      "h": "/filial_marking_reconciliations/new"
+    },
+    {
+      "t": "Коды ТН ВЭД",
+      "h": "/tnved_codes"
+    },
+    {
+      "t": "Список",
+      "h": "/discount_cards"
+    },
+    {
+      "t": "Активированные карты",
+      "h": "/discount_card_activities"
+    },
+    {
+      "t": "Склады",
+      "h": "/warehouse_accounting/stocks"
+    },
+    {
+      "t": "Партии товаров",
+      "h": "/warehouse_accounting/stock_batches"
+    },
+    {
+      "t": "Типы документов",
+      "h": "/warehouse_accounting/document_types"
+    },
+    {
+      "t": "Список",
+      "h": "/users"
+    },
+    {
+      "t": "Создать",
+      "h": "/users/new"
+    },
+    {
+      "t": "Лог действий",
+      "h": "/manager_action_logs"
+    },
+    {
+      "t": "Подписки в TG",
+      "h": "/bot_clients"
+    },
+    {
+      "t": "Задачи",
+      "h": "/gpt_tasks"
+    },
+    {
+      "t": "Доступы",
+      "h": "/gpt_accesses"
+    },
+    {
+      "t": "Провайдеры ЭДО",
+      "h": "/edo_providers"
+    },
+    {
+      "t": "Организации",
+      "h": "/edo_organisations"
+    },
+    {
+      "t": "Статусы",
+      "h": "/edo_statuses"
+    },
+    {
+      "t": "Грузоперевозчики",
+      "h": "/carriers"
+    },
+    {
+      "t": "Автомобили",
+      "h": "/logistic_vehicles"
+    },
+    {
+      "t": "Водители",
+      "h": "/logistic_drivers"
+    },
+    {
+      "t": "Список",
+      "h": "/global_price_replacements"
+    },
+    {
+      "t": "Загрузка",
+      "h": "/global_price_replacements_uploader/new"
+    },
+    {
+      "t": "Мой Склад",
+      "h": "/moysklad_settings"
+    },
+    {
+      "t": "amoCRM",
+      "h": "/amo_crm_settings"
+    },
+    {
+      "t": "Сервис SendPulse",
+      "h": "/send_pulse_settings"
+    },
+    {
+      "t": "Веб-хуки",
+      "h": "/webhooks"
+    }
+  ],
+  "Сайт": [
+    {
+      "t": "Общие настройки",
+      "h": "/site_configs/1/edit"
+    },
+    {
+      "t": "Внешний вид",
+      "h": "/visual_settings/1/edit"
+    },
+    {
+      "t": "Настройки страницы поиска",
+      "h": "/search_settings"
+    },
+    {
+      "t": "Строки",
+      "h": "/localizes"
+    },
+    {
+      "t": "Меню сайта",
+      "h": "/menus"
+    },
+    {
+      "t": "Отзывы",
+      "h": "/reviews"
+    },
+    {
+      "t": "Произвольные файлы",
+      "h": "/free_files"
+    },
+    {
+      "t": "Формы",
+      "h": "/web_forms"
+    },
+    {
+      "t": "Уведомления",
+      "h": "/notification_systems"
+    },
+    {
+      "t": "Локали",
+      "h": "/locales"
+    },
+    {
+      "t": "Параметры PWA приложения",
+      "h": "/pwa/edit"
+    },
+    {
+      "t": "Список",
+      "h": "/pages"
+    },
+    {
+      "t": "Создать",
+      "h": "/pages/new"
+    },
+    {
+      "t": "Позиции",
+      "h": "/page_system_positions"
+    },
+    {
+      "t": "Список",
+      "h": "/page_categories"
+    },
+    {
+      "t": "Создать",
+      "h": "/page_categories/new"
+    },
+    {
+      "t": "Список",
+      "h": "/news"
+    },
+    {
+      "t": "Создать",
+      "h": "/news/new"
+    },
+    {
+      "t": "Настройки URL",
+      "h": "/product_urls"
+    },
+    {
+      "t": "Базовые настройки",
+      "h": "/seo_configs/1/edit"
+    },
+    {
+      "t": "Страницы категорий",
+      "h": "/seo_catalog_categories"
+    },
+    {
+      "t": "SEO каталог на базе TecDoc",
+      "h": "/seo_parts_catalogs"
+    }
+  ],
+  "Расширенные": [
+    {
+      "t": "Блокировки по PATH",
+      "h": "/path_access_rules"
+    },
+    {
+      "t": "Список",
+      "h": "/banners"
+    },
+    {
+      "t": "Создать",
+      "h": "/banners/new"
+    },
+    {
+      "t": "Позиции",
+      "h": "/banner_positions"
+    },
+    {
+      "t": "Список",
+      "h": "/site_templates"
+    },
+    {
+      "t": "Создать",
+      "h": "/site_templates/new"
+    },
+    {
+      "t": "Список",
+      "h": "/redirects"
+    },
+    {
+      "t": "Создать",
+      "h": "/redirects/new"
+    },
+    {
+      "t": "Пакетная загрузка",
+      "h": "/redirects_uploader/new"
+    },
+    {
+      "t": "Главная",
+      "h": "/"
+    },
+    {
+      "t": "YUUH",
+      "h": "/prices/345"
+    },
+    {
+      "t": "API parts-soft.ru",
+      "h": "/prices/417"
+    },
+    {
+      "t": "1",
+      "h": "/prices/366"
+    },
+    {
+      "t": "123",
+      "h": "/prices/396"
+    },
+    {
+      "t": "Carreta.ru",
+      "h": "/prices/264"
+    },
+    {
+      "t": "Carreta.ru",
+      "h": "/prices/354"
+    },
+    {
+      "t": "Не активен. Нажмите для создания связанного прайс-листа",
+      "h": "/prices/new?price%5Bname%5D=Froza&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=71"
+    },
+    {
+      "t": "Ix",
+      "h": "/prices/312"
+    },
+    {
+      "t": "Mikado",
+      "h": "/prices/377"
+    },
+    {
+      "t": "Не активен. Нажмите для создания связанного прайс-листа",
+      "h": "/prices/new?price%5Bname%5D=Mikado&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=108"
+    },
+    {
+      "t": "Nippon Motors (http://nipponfz.com/)",
+      "h": "/prices/364"
+    },
+    {
+      "t": "allautoparts.ru (autostels.ru)",
+      "h": "/prices/299"
+    },
+    {
+      "t": "Не активен. Нажмите для создания связанного прайс-листа",
+      "h": "/prices/new?price%5Bname%5D=tradesoft.ru+%28%D0%BF%D0%BE%D0%B4%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B5+%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D1%89%D0%B8%D0%BA%D0%BE%D0%B2+%D0%BD%D0%B0+%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D0%B5+tradesoft.ru%29&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=92"
+    },
+    {
+      "t": "Не активен. Нажмите для создания связанного прайс-листа",
+      "h": "/prices/new?price%5Bname%5D=%D0%90%D0%B2%D1%82%D0%BE%D0%95%D0%B2%D1%80%D0%BE+%D0%BE%D1%84%D0%B8%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81+%28https%3A%2F%2Fautoeuro.ru%2F%29&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=97"
+    },
+    {
+      "t": "Не активен. Нажмите для создания связанного прайс-листа",
+      "h": "/prices/new?price%5Bname%5D=%D0%90%D0%B2%D1%82%D0%BE%D0%95%D0%B2%D1%80%D0%BE+%D0%BE%D1%84%D0%B8%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81+%28https%3A%2F%2Fautoeuro.ru%2F%29&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=52"
+    },
+    {
+      "t": "АвтоЕвро официальный веб-сервис (https://autoeuro.ru/)",
+      "h": "/prices/321"
+    },
+    {
+      "t": "АвтоТО (avtoto.ru)",
+      "h": "/prices/231"
+    },
+    {
+      "t": "Аркона36 (https://arkona36.ru/ru/)",
+      "h": "/prices/415"
+    },
+    {
+      "t": "Не активен. Нажмите для создания связанного прайс-листа",
+      "h": "/prices/new?price%5Bname%5D=%D0%91%D0%B5%D1%80%D0%B3+%28berg.ru%29&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=94"
+    },
+    {
+      "t": "Берг 14956",
+      "h": "/prices/399"
+    },
+    {
+      "t": "1234",
+      "h": "/prices/398"
+    },
+    {
+      "t": "12",
+      "h": "/prices/289"
+    },
+    {
+      "t": "ЕвроАвто (qzen)",
+      "h": "/prices/380"
+    },
+    {
+      "t": "Не активен. Нажмите для создания связанного прайс-листа",
+      "h": "/prices/new?price%5Bname%5D=%D0%9E%D0%B1%D1%89%D0%B8%D0%B9+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81+%D0%B4%D0%BB%D1%8F+%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D1%8B++ABCP&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=70"
+    },
+    {
+      "t": "Не активен. Нажмите для создания связанного прайс-листа",
+      "h": "/prices/new?price%5Bname%5D=%D0%9E%D0%B1%D1%89%D0%B8%D0%B9+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81+%D0%B4%D0%BB%D1%8F+%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D1%8B++ABCP+%28%D0%A1%D0%A2%D0%A0%D0%9E%D0%93%D0%9E+%D0%92%D0%95%D0%A0%D0%A1%D0%98%D0%AF+%D0%97%D0%90%D0%9A%D0%90%D0%97%D0%9E%D0%92+ABCP+V2%29&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=69"
+    },
+    {
+      "t": "вафля",
+      "h": "/prices/382"
+    },
+    {
+      "t": "Росско вторая версия веб-сервиса (23.05.2018) rossko.ru",
+      "h": "/prices/301"
+    },
+    {
+      "t": "Не активен. Нажмите для создания связанного прайс-листа",
+      "h": "/prices/new?price%5Bname%5D=%D0%A0%D0%BE%D1%81%D1%81%D0%BA%D0%BE+%D0%B2%D1%82%D0%BE%D1%80%D0%B0%D1%8F+%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0+%2823.05.2018%29+rossko.ru&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=59"
+    },
+    {
+      "t": "Не активен. Нажмите для создания связанного прайс-листа",
+      "h": "/prices/new?price%5Bname%5D=%D0%A0%D0%BE%D1%81%D1%81%D0%BA%D0%BE+%D0%B2%D1%82%D0%BE%D1%80%D0%B0%D1%8F+%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0+%2823.05.2018%29+rossko.ru&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=65"
+    },
+    {
+      "t": "Подключить",
+      "h": "/web_services/api_all"
+    }
+  ]
+}

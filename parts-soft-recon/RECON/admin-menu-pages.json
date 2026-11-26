@@ -1,0 +1,3701 @@
+{
+  "menu": [
+    {
+      "h": "/manager_tasks",
+      "t": "0"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/manager_tasks/new",
+      "t": "Новая задача"
+    },
+    {
+      "h": "/manager_tasks",
+      "t": "Мои задачи 0"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/users/1/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/bot_clients/status",
+      "t": "Уведомления в Telegram"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru",
+      "t": "Перейти в клиентскую часть"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/logout",
+      "t": "Выход"
+    },
+    {
+      "h": "http://demo-admin.parts-soft.ru/order_items",
+      "t": "Заказы клиента"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Контрагенты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/customers/new?ur_type=1",
+      "t": "Создать физ. лицо"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/customers/new?ur_type=0",
+      "t": "Создать юр. лицо"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/customers",
+      "t": "Все"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/customers?global_filter=true&search%5Broles_name_eq%5D=client",
+      "t": "Клиенты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/customers?global_filter=true&search%5Broles_name_eq%5D=supplier",
+      "t": "Поставщики"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/load_customers",
+      "t": "Шаблоны загрузки"
+    },
+    {
+      "h": "/load_customers/accept",
+      "t": "Загрузить клиентов"
+    },
+    {
+      "h": "/customers/join",
+      "t": "Объединить клиентов"
+    },
+    {
+      "h": "/customers/defaults",
+      "t": "Значения по умолчанию"
+    },
+    {
+      "h": "/customer_groups",
+      "t": "Клиентские группы"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Сообщения"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/dialogs",
+      "t": "Все"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/dialogs?subject_type=OrderItem",
+      "t": "Заказы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/dialogs?subject_type=VinQueryPart",
+      "t": "VIN запросы"
+    },
+    {
+      "h": "/topics",
+      "t": "Редактировать темы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/vin_queries",
+      "t": "VIN запросы"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Заказы клиента"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/order_items",
+      "t": "Все"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/orders",
+      "t": "По группам"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/external_orders",
+      "t": "Внешние заказы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/orders/outcome",
+      "t": "Выдача"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/leads",
+      "t": "Заявки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/orders/new",
+      "t": "Единичный заказ"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/load_orders/accept",
+      "t": "Загрузить заказ"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/load_orders",
+      "t": "Шаблоны загрузки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/product_return_reason_requests",
+      "t": "Возвраты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/baskets/abandoned",
+      "t": "Корзины"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/parts_kits",
+      "t": "Наборы запчастей"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/workshop_orders/client",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/workshop_orders/recommendation",
+      "t": "Рекомендации"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Заказы поставщику"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/supplier_orders",
+      "t": "Группы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/supplier_order_items",
+      "t": "Позиции"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/supplier_order_items/income",
+      "t": "Приход"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/supplier_orders/accept",
+      "t": "Загрузить ответ"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/invoice_loads",
+      "t": "Шаблоны ответов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/invoice_loads/autoformat",
+      "t": "Автоформат"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/driver_tasks",
+      "t": "Задания водителю"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Возвраты 1"
+    },
+    {
+      "h": "/product_return_reason_requests",
+      "t": "Возвраты 1"
+    },
+    {
+      "h": "/return_invoices",
+      "t": "Накладные"
+    },
+    {
+      "h": "/supplier_product_return_reason_requests",
+      "t": "Возвраты"
+    },
+    {
+      "h": "/supplier_return_invoices",
+      "t": "Накладные"
+    },
+    {
+      "h": "/return_request_statuses",
+      "t": "Статусы возвратов"
+    },
+    {
+      "h": "/return_status_sync_rules",
+      "t": "Правила синхронизации статусов возвратов"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Прайсы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices",
+      "t": "Все"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new",
+      "t": "Создать"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services",
+      "t": "Веб-сервисы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/search",
+      "t": "Поиск"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/price_monitorings",
+      "t": "Мониторинг"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/preshow",
+      "t": "Просмотр файла"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/email_load",
+      "t": "Загрузка email"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/catalog_from_prices",
+      "t": "Каталоги прайс-листов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/package_requests",
+      "t": "Проценка"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/package_request_prices",
+      "t": "Ограничения"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/autos",
+      "t": "Все автомобили"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Выгрузки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/unload_prices",
+      "t": "Все"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/unload_make_name_packets",
+      "t": "Замена брендов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/products/update_yml_description",
+      "t": "Обновление карт YML"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/unload_price_enrichment_cache",
+      "t": "Кеш данных API PARTS SOFT"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/ident_cloud_categories",
+      "t": "Список"
+    },
+    {
+      "h": "/ident_cloud_categories/check_category_distributions",
+      "t": "Протестировать дистрибутив"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Основной склад"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/15/stock_remains",
+      "t": "Остатки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/15/document_movements",
+      "t": "Движение"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/15/storage_places",
+      "t": "Места хранения"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/15/picking",
+      "t": "Сборка"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/15/stock_product_options",
+      "t": "Опции товаров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/15/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Основной"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/19/stock_remains",
+      "t": "Остатки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/19/document_movements",
+      "t": "Движение"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/19/storage_places",
+      "t": "Места хранения"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/19/picking",
+      "t": "Сборка"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/19/stock_product_options",
+      "t": "Опции товаров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/19/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Приемка"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/20/stock_remains",
+      "t": "Остатки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/20/document_movements",
+      "t": "Движение"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/20/storage_places",
+      "t": "Места хранения"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/20/picking",
+      "t": "Сборка"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/20/stock_product_options",
+      "t": "Опции товаров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/20/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Склад"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/16/document_movements/assembly",
+      "t": "Склад / Сборка"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/16/stock_remains",
+      "t": "Остатки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/16/document_movements",
+      "t": "Движение"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/16/storage_places",
+      "t": "Места хранения"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/16/picking",
+      "t": "Сборка"
+    },
+    {
+      "h": "/warehouse_accounting/stocks/16/stock_product_options",
+      "t": "Опции товаров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks/16/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Документы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/invoices",
+      "t": "Накладные"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/supplier_invoices",
+      "t": "Накладные поставщика"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/supplier_answeres",
+      "t": "Ответы поставщика"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/bills",
+      "t": "Счета"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/shipments",
+      "t": "Отправки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/balances",
+      "t": "Движение по балансу"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/contracts",
+      "t": "Договоры"
+    },
+    {
+      "h": "/bank_document_loads",
+      "t": "Выписки"
+    },
+    {
+      "h": "/marketplace_documents",
+      "t": "Выписки маркетплейсов"
+    },
+    {
+      "h": "/cash_box_checks",
+      "t": "Чеки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/packing_lists",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/packing_lists/places",
+      "t": "Сборка"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Отчеты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/reports",
+      "t": "Базовые"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/article_stats/sales",
+      "t": "Статистика по артикулу"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/balances/income_type_report",
+      "t": "Внесение платежей"
+    },
+    {
+      "h": "/block_statistics",
+      "t": "Статистика"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/reports/profit",
+      "t": "По прибыли"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/reports/sales",
+      "t": "По продажам"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/reports/absent_positions",
+      "t": "По отсутствующим позициям"
+    },
+    {
+      "h": "/reports/overdue",
+      "t": "По просроченным позициям"
+    },
+    {
+      "h": "/reports/invoice_control",
+      "t": "По накладным"
+    },
+    {
+      "h": "/reports/new_products",
+      "t": "По новым позициям"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Запросы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/price_requests",
+      "t": "Запросы поиска"
+    },
+    {
+      "h": "/price_requests/top_results",
+      "t": "Топ запросы"
+    },
+    {
+      "h": "/price_requests/top_results_by_customer",
+      "t": "Топ клиенты по запросам"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/call_logs",
+      "t": "Звонки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/client_ips",
+      "t": "IP адреса клиентов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/laximo_requests",
+      "t": "Laximo"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/laximo_requests?search%5Bcatalog_type_eq%5D=Acat",
+      "t": "Acat"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/spectrum_requests",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/spectrum_access_ips",
+      "t": "IP адреса"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Служебные"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/manager_tasks",
+      "t": "Задачи"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/user_scripts",
+      "t": "Пользовательские скрипты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/user_widgets",
+      "t": "Пользовательские виджеты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/mailings",
+      "t": "Рассылки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/email_configs",
+      "t": "Настройки email"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/liquid_templates",
+      "t": "Шаблоны HTML (письма, СМС и т. п.)"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/doc_templates",
+      "t": "Шаблоны документов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/validation_settings",
+      "t": "Настройки валидации"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/label_templates",
+      "t": "Стикеры"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/print_queues",
+      "t": "PS Агенты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/scanner_checks",
+      "t": "Проверка настройки сканера"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/products",
+      "t": "Товары"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/product_reviews",
+      "t": "Отзывы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/product_attributes",
+      "t": "Атрибуты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/product_categories",
+      "t": "Категории"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/catalog_auto_diagrams",
+      "t": "Взрыв-схемы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/supplier_barcodes",
+      "t": "Штрихкоды поставщиков"
+    },
+    {
+      "h": "/catalog_loader_batches",
+      "t": "Загрузка модельного каталога"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/price_crosses",
+      "t": "Прямые кроссы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/price_crosses/new",
+      "t": "Добавить кросс"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/recommend_products",
+      "t": "Рекомендации"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/standard_oems",
+      "t": "Исключение брендов по номеру"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/free_photos",
+      "t": "Произвольные фото"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/cross_groups",
+      "t": "Группы кроссирования"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Синонимы номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/systems",
+      "t": "Сервисы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/systems/balance_recalc",
+      "t": "Перерасчёт баланса"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/queues",
+      "t": "Очередь"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/log_viewers",
+      "t": "Логи"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/email_configs/load",
+      "t": "Загрузить с почты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/email_logs",
+      "t": "Лог почты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/status_dashboard",
+      "t": "Статус"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/licences",
+      "t": "Лицензия"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/catalog_types",
+      "t": "Добавить"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/catalog_miss_requests",
+      "t": "Заявки на пополнение каталогов"
+    },
+    {
+      "h": "/catalog_access/1/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Резервное копирование"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Активные"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/notification_services",
+      "t": "Сервисы"
+    },
+    {
+      "h": "/notification_messages",
+      "t": "Сообщения"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Справочники"
+    },
+    {
+      "h": "/custom_dictionaries",
+      "t": "Управление справочниками"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/certificates",
+      "t": "Документы сертификации"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/order_status_types",
+      "t": "Статусы заказов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/order_status_type_groups",
+      "t": "Группы статусов заказа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/invoice_status_types",
+      "t": "Статусы накладных"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/invoice_status_type_rules",
+      "t": "Правила обработки статусов накладной"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/return_invoice_statuses",
+      "t": "Статусы возвратных накладных"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/shipment_statuses",
+      "t": "Статусы отправок"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/client_types",
+      "t": "Типы клиентов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/payment_types",
+      "t": "Типы оплат"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/image_compression_settings",
+      "t": "Настройки сжатия изображений"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/payment_methods",
+      "t": "Методы пополнения баланса"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/discount_types",
+      "t": "Группы скидок"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/discount_type_recalculation_rules",
+      "t": "Правила автопересчёта скидок"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/basket_discount_rules",
+      "t": "Скидки корзины"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/mlm_plans",
+      "t": "Бонусы МЛМ"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/markup_templates",
+      "t": "Шаблоны наценок"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/bonus_templates",
+      "t": "Шаблоны бонусов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/auto_send_order_templates",
+      "t": "Шаблон времени отправки заказа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/price_item_exclusion_templates",
+      "t": "Шаблоны исключений"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/bu_price_item_exclusion_templates",
+      "t": "Шаблоны исключений БУ деталей"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/price_supplier_order_option_templates",
+      "t": "Шаблоны опции заказа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/delivery_types",
+      "t": "Типы доставки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/delivery_points",
+      "t": "Пункты выдачи"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/statuses",
+      "t": "Связка статусов веб-сервисов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/pbxes",
+      "t": "АТС"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/remote_web_services",
+      "t": "Маркетплейсы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/marketplace_scammers",
+      "t": "Мошенники на маркетплейсах"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/user_roles",
+      "t": "Роли пользователей"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/regions",
+      "t": "Регионы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/currency_rates",
+      "t": "Курсы валют"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/payment_systems",
+      "t": "Платежные системы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/visible_zones",
+      "t": "Зоны видимости прайсов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/basket_options",
+      "t": "Опции корзины"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/product_return_reasons",
+      "t": "Условия возврата товаров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/outdated_oems",
+      "t": "Устаревшие номера деталей"
+    },
+    {
+      "h": "/delivery_services",
+      "t": "Службы доставки"
+    },
+    {
+      "h": "/fulfillments",
+      "t": "Фулфилмент"
+    },
+    {
+      "h": "/custom_fields",
+      "t": "Настраиваемые поля"
+    },
+    {
+      "h": "/custom_unloads",
+      "t": "Настраиваемые выгрузки"
+    },
+    {
+      "h": "/cash_boxes",
+      "t": "Онлайн-кассы для фискализации"
+    },
+    {
+      "h": "/delivery_routes",
+      "t": "Маршруты доставки"
+    },
+    {
+      "h": "/delivery_route_regions",
+      "t": "Регионы доставки"
+    },
+    {
+      "h": "/fulltext_search_synonims",
+      "t": "Синонимы поиска по названию"
+    },
+    {
+      "h": "/tax_rules_for_order_splits",
+      "t": "Разделение заказов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/bot_shield_config/edit",
+      "t": "Защитник BotShield"
+    },
+    {
+      "h": "/product_marking_codes",
+      "t": "Коды маркировки"
+    },
+    {
+      "h": "/filial_marking_reconciliations/new",
+      "t": "Сверка маркировки по филиалу"
+    },
+    {
+      "h": "/tnved_codes",
+      "t": "Коды ТН ВЭД"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/discount_cards",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/discount_card_activities",
+      "t": "Активированные карты"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stocks",
+      "t": "Склады"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/stock_batches",
+      "t": "Партии товаров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/warehouse_accounting/document_types",
+      "t": "Типы документов"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/users",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/users/new",
+      "t": "Создать"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/manager_action_logs",
+      "t": "Лог действий"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/bot_clients",
+      "t": "Подписки в TG"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/gpt_tasks",
+      "t": "Задачи"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/gpt_accesses",
+      "t": "Доступы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/edo_providers",
+      "t": "Провайдеры ЭДО"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/edo_organisations",
+      "t": "Организации"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/edo_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "/carriers",
+      "t": "Грузоперевозчики"
+    },
+    {
+      "h": "/logistic_vehicles",
+      "t": "Автомобили"
+    },
+    {
+      "h": "/logistic_drivers",
+      "t": "Водители"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/global_price_replacements",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/global_price_replacements_uploader/new",
+      "t": "Загрузка"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/moysklad_settings",
+      "t": "Мой Склад"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/amo_crm_settings",
+      "t": "amoCRM"
+    },
+    {
+      "h": "/send_pulse_settings",
+      "t": "Сервис SendPulse"
+    },
+    {
+      "h": "/webhooks",
+      "t": "Веб-хуки"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Сайт"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/site_configs/1/edit",
+      "t": "Общие настройки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/visual_settings/1/edit",
+      "t": "Внешний вид"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/search_settings",
+      "t": "Настройки страницы поиска"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/localizes",
+      "t": "Строки"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/menus",
+      "t": "Меню сайта"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/reviews",
+      "t": "Отзывы"
+    },
+    {
+      "h": "/free_files",
+      "t": "Произвольные файлы"
+    },
+    {
+      "h": "/web_forms",
+      "t": "Формы"
+    },
+    {
+      "h": "/notification_systems",
+      "t": "Уведомления"
+    },
+    {
+      "h": "/locales",
+      "t": "Локали"
+    },
+    {
+      "h": "/pwa/edit",
+      "t": "Параметры PWA приложения"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/pages",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/pages/new",
+      "t": "Создать"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/page_system_positions",
+      "t": "Позиции"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/page_categories",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/page_categories/new",
+      "t": "Создать"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/news",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/news/new",
+      "t": "Создать"
+    },
+    {
+      "h": "/product_urls",
+      "t": "Настройки URL"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/seo_configs/1/edit",
+      "t": "Базовые настройки"
+    },
+    {
+      "h": "/seo_catalog_categories",
+      "t": "Страницы категорий"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/seo_parts_catalogs",
+      "t": "SEO каталог на базе TecDoc"
+    },
+    {
+      "h": "#",
+      "section": true,
+      "t": "Расширенные"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/path_access_rules",
+      "t": "Блокировки по PATH"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/banners",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/banners/new",
+      "t": "Создать"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/banner_positions",
+      "t": "Позиции"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/site_templates",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/site_templates/new",
+      "t": "Создать"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/redirects",
+      "t": "Список"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/redirects/new",
+      "t": "Создать"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/redirects_uploader/new",
+      "t": "Пакетная загрузка"
+    },
+    {
+      "h": "/",
+      "t": "Главная"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/107/edit",
+      "t": "Аркона36 (https://arkona36.ru/ru/)"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/345",
+      "t": "YUUH"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/73/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/73/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/73/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/73/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/73/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/417",
+      "t": "API parts-soft.ru"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/105/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/105/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/105/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/105/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/105/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/366",
+      "t": "1"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/85/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/85/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/85/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/85/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/85/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/396",
+      "t": "123"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/98/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/98/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/98/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/98/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/98/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/264",
+      "t": "Carreta.ru"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/46/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/46/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/46/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/46/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/46/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/354",
+      "t": "Carreta.ru"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/67/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/67/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/67/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/67/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/67/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new?price%5Bname%5D=Froza&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=71",
+      "t": "Не активен. Нажмите для создания связанного прайс-листа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/71/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/71/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/71/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/71/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/71/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/312",
+      "t": "Ix"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/66/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/66/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/66/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/66/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/66/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/377",
+      "t": "Mikado"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/96/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/96/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/96/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/96/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/96/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new?price%5Bname%5D=Mikado&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=108",
+      "t": "Не активен. Нажмите для создания связанного прайс-листа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/108/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/108/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/108/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/108/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/108/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/364",
+      "t": "Nippon Motors (http://nipponfz.com/)"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/72/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/72/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/72/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/72/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/72/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/299",
+      "t": "allautoparts.ru (autostels.ru)"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/56/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/56/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/56/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/56/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/56/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new?price%5Bname%5D=tradesoft.ru+%28%D0%BF%D0%BE%D0%B4%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B5+%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D1%89%D0%B8%D0%BA%D0%BE%D0%B2+%D0%BD%D0%B0+%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D0%B5+tradesoft.ru%29&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=92",
+      "t": "Не активен. Нажмите для создания связанного прайс-листа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/92/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/92/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/92/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/92/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/92/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/97/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new?price%5Bname%5D=%D0%90%D0%B2%D1%82%D0%BE%D0%95%D0%B2%D1%80%D0%BE+%D0%BE%D1%84%D0%B8%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81+%28https%3A%2F%2Fautoeuro.ru%2F%29&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=97",
+      "t": "Не активен. Нажмите для создания связанного прайс-листа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/97/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/97/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/97/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/97/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/97/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/52/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new?price%5Bname%5D=%D0%90%D0%B2%D1%82%D0%BE%D0%95%D0%B2%D1%80%D0%BE+%D0%BE%D1%84%D0%B8%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81+%28https%3A%2F%2Fautoeuro.ru%2F%29&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=52",
+      "t": "Не активен. Нажмите для создания связанного прайс-листа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/52/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/52/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/52/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/52/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/52/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/64/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/321",
+      "t": "АвтоЕвро официальный веб-сервис (https://autoeuro.ru/)"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/64/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/64/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/64/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/64/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/64/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/231",
+      "t": "АвтоТО (avtoto.ru)"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/38/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/38/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/38/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/38/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/38/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/415",
+      "t": "Аркона36 (https://arkona36.ru/ru/)"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/107/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/107/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/107/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/107/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/107/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/94/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new?price%5Bname%5D=%D0%91%D0%B5%D1%80%D0%B3+%28berg.ru%29&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=94",
+      "t": "Не активен. Нажмите для создания связанного прайс-листа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/94/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/94/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/94/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/94/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/94/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/93/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/399",
+      "t": "Берг 14956"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/93/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/93/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/93/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/93/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/93/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/55/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/398",
+      "t": "1234"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/55/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/55/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/55/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/55/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/55/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/53/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/289",
+      "t": "12"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/53/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/53/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/53/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/53/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/53/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/380",
+      "t": "ЕвроАвто (qzen)"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/99/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/99/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/99/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/99/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/99/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/70/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new?price%5Bname%5D=%D0%9E%D0%B1%D1%89%D0%B8%D0%B9+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81+%D0%B4%D0%BB%D1%8F+%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D1%8B++ABCP&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=70",
+      "t": "Не активен. Нажмите для создания связанного прайс-листа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/70/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/70/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/70/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/70/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/70/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/69/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new?price%5Bname%5D=%D0%9E%D0%B1%D1%89%D0%B8%D0%B9+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81+%D0%B4%D0%BB%D1%8F+%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D1%8B++ABCP+%28%D0%A1%D0%A2%D0%A0%D0%9E%D0%93%D0%9E+%D0%92%D0%95%D0%A0%D0%A1%D0%98%D0%AF+%D0%97%D0%90%D0%9A%D0%90%D0%97%D0%9E%D0%92+ABCP+V2%29&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=69",
+      "t": "Не активен. Нажмите для создания связанного прайс-листа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/69/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/69/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/69/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/69/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/69/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/382",
+      "t": "вафля"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/62/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/62/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/62/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/62/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/62/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/58/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/301",
+      "t": "Росско вторая версия веб-сервиса (23.05.2018) rossko.ru"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/58/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/58/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/58/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/58/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/58/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/59/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new?price%5Bname%5D=%D0%A0%D0%BE%D1%81%D1%81%D0%BA%D0%BE+%D0%B2%D1%82%D0%BE%D1%80%D0%B0%D1%8F+%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0+%2823.05.2018%29+rossko.ru&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=59",
+      "t": "Не активен. Нажмите для создания связанного прайс-листа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/59/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/59/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/59/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/59/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/59/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/65/errors",
+      "t": "Возможны ошибки настройки! Подробнее..."
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/prices/new?price%5Bname%5D=%D0%A0%D0%BE%D1%81%D1%81%D0%BA%D0%BE+%D0%B2%D1%82%D0%BE%D1%80%D0%B0%D1%8F+%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F+%D0%B2%D0%B5%D0%B1-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0+%2823.05.2018%29+rossko.ru&price%5Bprice_type_id%5D=web_service&price%5Bweb_service_id%5D=65",
+      "t": "Не активен. Нажмите для создания связанного прайс-листа"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/65/edit",
+      "t": "Настройки"
+    },
+    {
+      "h": "/web_services/65/web_service_sup_names",
+      "t": "Поставщики"
+    },
+    {
+      "h": "/web_services/65/web_service_statuses",
+      "t": "Статусы"
+    },
+    {
+      "h": "https://demo-admin.parts-soft.ru/web_services/65/check",
+      "t": "Тест"
+    },
+    {
+      "h": "/web_services/65/formatted_oems",
+      "t": "Подмена номеров"
+    },
+    {
+      "h": "/web_services/api_all",
+      "t": "Подключить"
+    }
+  ],
+  "pages": {
+    "/balances": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сбросить",
+        "Печать",
+        "ПКО",
+        "В xls"
+      ],
+      "h1": "Движение по балансу",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Фильтры",
+        "Редактирование запрещено",
+        "Редактирование разрешено"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/bills": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сбросить",
+        "Печать",
+        "Счёт",
+        "Стандарт - Счет",
+        "Создать новый счет"
+      ],
+      "h1": "Счета",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Оплачен",
+        "Ждёт оплаты"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/customer_groups": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Создать"
+      ],
+      "h1": "Клиентские группы",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/customers/defaults": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск"
+      ],
+      "h1": "Значения по умолчанию",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Активирован",
+        "Запретить редактировать профиль",
+        "Не отправлять массовые рассылки",
+        "Получать рассылку новостей",
+        "Тип клиента",
+        "Кредитный лимит (0 - нет кредита)",
+        "Дней отсрочки платежа (0 - нет отсрочки)",
+        "Выставлять счет автоматом",
+        "Отправлять Email",
+        "Отправлять SMS",
+        "Показывать информацию о складе",
+        "Создавать авто при создании VIN запроса из клиентской части",
+        "Проводить последние заказы, если оплаченный счет не привязан к заказу",
+        "Не отправлять документы после создания накладной",
+        "Показывать номера",
+        "Запрет на создание накладных при наличии просроченной задолженности",
+        "Максимальное количество запросов (Laximo) за сутки",
+        "Максимальное в пакетной проценке",
+        "Максимальное количество запросов к API в день",
+        "Включить доступ к API по логину/паролю",
+        "Теги",
+        "Действие при заказе",
+        "Привязка к зоне видимости",
+        "Отключить зону видимости по умолчанию",
+        "Разрешённый метод оплаты",
+        "Маршрут доставки",
+        "Запрет на автоматическое назначение скидки",
+        "Доступные типы доставки",
+        "Работает с НДС",
+        "Регион"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/customers/join": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск"
+      ],
+      "h1": "Объединение клиентов",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Клиент, которого объединяем",
+        "Клиент, с которым объединяем"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/customers/new?ur_type=0": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сохранить"
+      ],
+      "h1": "Контрагенты",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Покупатель",
+        "Поставщик",
+        "Электронная почта ?",
+        "Не использовать основной Email",
+        "Телефон ?",
+        "Пароль ?",
+        "Подтвердите пароль ?",
+        "Фамилия ?",
+        "Имя ?",
+        "Отчество ?",
+        "Активирован ?",
+        "Запретить редактировать профиль ?",
+        "Показывать номера ?",
+        "Форма собственности ?",
+        "Название компании ?",
+        "ИНН ?",
+        "КПП ?",
+        "Фамилия",
+        "Имя",
+        "Отчество",
+        "Банк ?",
+        "БИК ?",
+        "ОГРН ?",
+        "Дата присвоения ОГРН",
+        "ОКПО ?",
+        "Корр. счет ?",
+        "Счет ?",
+        "Работает с НДС ?",
+        "Skype ?",
+        "Дополнительный телефон ?",
+        "ICQ ?",
+        "Адрес сайта ?",
+        "Электронная почта организации",
+        "Группа скидок ?",
+        "Разрешить клиенту назначать себе группу скидок",
+        "Шаблон ответа",
+        "Формат файла",
+        "Отправка ответа",
+        "Шаблон заголовка ответа",
+        "Замена в имени файла ответа (regexp)",
+        "Объединять разделённые позиции в ответе на заказ",
+        "Кредитный лимит (0 - нет кредита) ?",
+        "Дней отсрочки платежа (0 - нет отсрочки) ?",
+        "Тип клиента ?",
+        "Максимум обращений за последние 24 часа ?",
+        "Максимум обращений за последний час ?",
+        "Исключить бренды из блокировки ?"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/customers/new?ur_type=1": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сохранить"
+      ],
+      "h1": "Контрагенты",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Фамилия",
+        "Имя",
+        "Отчество",
+        "Телефон",
+        "Пароль",
+        "Подтвердите пароль",
+        "Активирован ?",
+        "Запретить редактировать профиль ?",
+        "Показывать номера ?",
+        "Электронная почта",
+        "Не использовать основной Email",
+        "Skype",
+        "Дополнительный телефон",
+        "ICQ",
+        "Адрес сайта",
+        "Тип клиента ?",
+        "Шаблон ответа",
+        "Формат файла",
+        "Отправка ответа",
+        "Шаблон заголовка ответа",
+        "Замена в имени файла ответа (regexp)",
+        "Объединять разделённые позиции в ответе на заказ",
+        "Группа скидок ?",
+        "Разрешить клиенту назначать себе группу скидок",
+        "Кредитный лимит (0 - не установлен) ?",
+        "Дни отсрочки платежа (0 - нет отсрочки) ?",
+        "Дисконтная карта номер ?",
+        "Промокод (многократная дисконтная карта)",
+        "1С ID",
+        "Отключить синхронизацию с AmoCRM",
+        "Запрос на удаление аккаунта",
+        "Причина удаления аккаунта",
+        "Выставлять счет автоматом ?",
+        "Отправлять Email ?",
+        "Получать рассылку новостей ?",
+        "Не отправлять массовые рассылки ?",
+        "Показывать второе имя прайс-листа ?",
+        "Отправлять SMS ?",
+        "Уведомить через мессенджер",
+        "Не уведомлять о регистрации",
+        "Показывать информацию о складе ?",
+        "Запрет на автоматическое назначение скидки ?",
+        "Игнорировать при анализе просрочки поставки",
+        "Разрешить распечатывать корзину",
+        "Минимальная сумма заказа",
+        "Режим ограничения минимальной суммы заказа",
+        "Запрет на создание накладных при наличии просроченной задолженности"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/dialogs": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск"
+      ],
+      "h1": "Сообщения",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Включить диалоги подчинённых"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/external_orders": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск"
+      ],
+      "h1": "Внешние заказы",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/integrations": {
+      "actions": [],
+      "h1": "The page you were looking for doesn't exist.",
+      "labels": [],
+      "ok": true,
+      "related": [],
+      "title": "The page you were looking for doesn't exist (404)"
+    },
+    "/invoices": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сбросить",
+        "Создана",
+        "УПД ИП",
+        "УПД",
+        "Произвольный формат",
+        "Стандарт - Накладная (xls)",
+        "Стандарт - Счет-фактура",
+        "Стандарт - Счет-фактура (без НДС)",
+        "Стандарт - Торг-12",
+        "Стандарт - Торг-12 (без НДС)",
+        "Стандарт - УПД",
+        "Стандарт - УПД (без НДС)",
+        "Стандарт - Счет-фактура 2021",
+        "Стандарт - УПД 2021",
+        "Стандарт - Расходная накладная",
+        "Стандарт - УПД 2024",
+        "УПД ИП 07.05.2026",
+        "Стандарт - УПД (2026)",
+        "УПД 07.05.2026",
+        "Отправить смс",
+        "Создать счет",
+        "Создать чек на основе накладной",
+        "Список позиций",
+        "Удалить накладную",
+        "Сформировать маршрутный лист",
+        "Создать упаковочный лист"
+      ],
+      "h1": "Накладные",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Фильтры",
+        "Выделить все",
+        "Массовые изменения"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/leads": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Выгрузить в xls"
+      ],
+      "h1": "Заявки",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Получение заявки",
+        "Менеджер",
+        "Статус"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/load_customers": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Создать"
+      ],
+      "h1": "Шаблоны загрузки контрагентов и архива заказов",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/order_items": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сбросить",
+        "Вверх",
+        "готов к выдаче",
+        "В работе",
+        "Обрабатывается",
+        "Назад",
+        "Выгрузить в xls"
+      ],
+      "h1": "Заказы",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Показать архив",
+        "Превышен мин. срок",
+        "Превышен макс. срок",
+        "С просроченными статусами",
+        "С оплаченным счетом",
+        "Создана накладная",
+        "Прайс",
+        "Поставщик",
+        "Регион",
+        "Выберите клиентов",
+        "Автомобиль клиента",
+        "Создание заказа:",
+        "Последний статус:",
+        "Дата регистрации клиентов:",
+        "Сортировка по сроку ожидания",
+        "Менеджер клиента",
+        "Менеджер создавший заказ",
+        "Менеджер изменивший статус",
+        "Статус изменен на",
+        "Марка",
+        "OEM",
+        "OEM содержит",
+        "Название содержит",
+        "Пункт доставки",
+        "Тип доставки",
+        "Тип оплаты",
+        "Статус запроса на снятие",
+        "Маршрут доставки",
+        "ID позиции",
+        "Номер заказа в системе клиента",
+        "WS ID позиции",
+        "Тип скидки",
+        "Тип клиента",
+        "Выберите источник заказа",
+        "Исключить статусы",
+        "Комментарий к позиции",
+        "Комментарий компании",
+        "Номер заказа",
+        "Комментарий заказа",
+        "Отправление содержит",
+        "Группа скидок при проценке",
+        "Фильтры",
+        "Выделить всё",
+        "Статус",
+        "Установить статус из группы &quot;Выдано&quot;",
+        "Не переходить на счет после его создания",
+        "Создать накладную"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/orders": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сбросить",
+        "Все позиции",
+        "Показать позиции заказа",
+        "Печать",
+        "Бланк заказа",
+        "Подтверждение заказа менеджеру",
+        "Стандарт - Бланк заказа",
+        "Обработать заказ",
+        "Назад"
+      ],
+      "h1": "Заказы по группам",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Готовые заказы",
+        "Готовые заказы (без полностью отказанных)",
+        "Готовые заказы (без выданных)",
+        "Заказы с ошибками подтверждения в маркетплейсе",
+        "Не звонили",
+        "С оплаченным счетом",
+        "Не обработано",
+        "Пункт доставки",
+        "Тип доставки",
+        "Маршрут доставки",
+        "Регион",
+        "Выберите источник заказа",
+        "Тип клиента",
+        "Тип оплаты",
+        "VIN-проверки",
+        "Номер заказа в системе клиента",
+        "Номер отправления",
+        "Выберите клиентов",
+        "Фильтры",
+        "Выделить все на странице",
+        "Показать ещё 3 Скрыть",
+        "Задание водителю",
+        "Массовые действия"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/orders/outcome": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск"
+      ],
+      "h1": "Выдача",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/package_requests": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Скачать пример",
+        "Скачать"
+      ],
+      "h1": "Пакетная проценка",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Искать с кроссами",
+        "Добавить номера из Excel файла:",
+        "Максимальный срок доставки:",
+        "Минимальная статистика:",
+        "Выбрать пользователя:",
+        "Выбрать скидку:",
+        "Выбрать ограничение:",
+        "Период с",
+        "Период по",
+        "Регионы клиентов"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/prices": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сбросить",
+        "Сортировка",
+        "Массовое изменение",
+        "Журнал изменений"
+      ],
+      "h1": "Прайсы",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Фильтры",
+        "Активность",
+        "Выгрузка в sitemap",
+        "Полнотекстовый поиск",
+        "Цена по запросу",
+        "Код валюты",
+        "Коэффициент валюты",
+        "Коэффициент (factor)",
+        "Стат-группа (stat_group)",
+        "Тип округления",
+        "Вариант округления",
+        "Центральный склад (ЦС)",
+        "Официальный дистрибьютор (ОД)",
+        "Режим видимости для клиентов",
+        "Шаблон наценки",
+        "Шаблон бонусов",
+        "Шаблон исключений",
+        "Политика кратности",
+        "Шаблон автоотправки",
+        "Шаблон опций заказа поставщику",
+        "Опция корзины",
+        "Автоотправка заказов",
+        "Единицы измерения",
+        "Доп. мин. срок к сроку поставщика",
+        "Доп. макс. срок к сроку поставщика",
+        "Мин. срок доставки (от поставщика к вам)",
+        "Макс. срок доставки (от поставщика к вам)",
+        "Считать в календарных днях",
+        "Тип возврата",
+        "Комментарий к возврату",
+        "Виды поиска",
+        "Зоны видимости",
+        "Базовая зона видимости",
+        "Регионы доставки",
+        "Базовый регион доставки",
+        "Б/У шаблоны исключений",
+        "Автоочистка через N дней",
+        "Значение N (дней)",
+        "Единица автоочистки",
+        "&nbsp;"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/products": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сбросить",
+        "Выгрузить фото",
+        "Выгрузить все товары",
+        "Сменить категорию помеченным",
+        "Создать",
+        "Выгрузить"
+      ],
+      "h1": "Справочник продукции",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Распродажа",
+        "Фильтры",
+        "Массовые действия"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/reports": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Активность клиентов за месяц",
+        "Активность клиентов за неделю",
+        "Отчет по прибыли",
+        "Отчёт по заказам",
+        "Отчет по прибыли маркетплейса",
+        "Популярные артикулы",
+        "Отчет по внесению платежей",
+        "Отчет по накладным поставщика",
+        "Отчёт по счетам",
+        "Отчет по личным скидкам",
+        "Статистика артикулов по контрагентам",
+        "Статистика запросов",
+        "Отчет по VIN запросам",
+        "Отчет по движению на складе",
+        "Отчет по поступлению платежей",
+        "Динамика продаж по месяцам",
+        "Отчет по обновлению прайсов",
+        "Отчёт кладовщика",
+        "Отчет по партиям на складах"
+      ],
+      "h1": "Подготовка отчетов",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/shipments": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Не установлено",
+        "Архивировать",
+        "Карточка отправки",
+        "Редактировать",
+        "Удалить",
+        "Назад",
+        "Создать отправку"
+      ],
+      "h1": "Отправки",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Показывать архив",
+        "Выделить все",
+        "Статус",
+        "Архивировать",
+        "Удалить",
+        "Массовые изменения"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/supplier_order_items": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сбросить",
+        "готов к выдаче",
+        "Снят",
+        "В работе",
+        "Отказ",
+        "Обрабатывается",
+        "В xls"
+      ],
+      "h1": "Заказы поставщику",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Выделить все на странице",
+        "Массовые действия"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/supplier_orders": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сбросить",
+        "Все позиции",
+        "Отправить заказ поставщику на Email",
+        "Проверить отправку заказа",
+        "Назад",
+        "Выгрузить в xls"
+      ],
+      "h1": "Заказы поставщику",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Показать архив",
+        "Показать с ошибками отправки",
+        "Фильтры",
+        "Выделить все на странице",
+        "Задание водителю",
+        "Массовые действия"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/systems": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Открыть перерасчёт"
+      ],
+      "h1": "Система",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    },
+    "/vin_queries": {
+      "actions": [
+        "Оформить заказ",
+        "AI поддержка",
+        "Новая задача",
+        "Поиск",
+        "Сбросить",
+        "Создать"
+      ],
+      "h1": "VIN запрос",
+      "labels": [
+        "Показать архив заказов",
+        "Служебные данные",
+        "Отключить мобильную версию",
+        "Фильтры"
+      ],
+      "ok": false,
+      "related": [
+        "/favicon.svg",
+        "/manager_tasks",
+        "/load_customers/accept",
+        "/customers/join",
+        "/customers/defaults",
+        "/customer_groups",
+        "/topics",
+        "/product_return_reason_requests",
+        "/return_invoices",
+        "/supplier_product_return_reason_requests",
+        "/supplier_return_invoices",
+        "/return_request_statuses",
+        "/return_status_sync_rules",
+        "/ident_cloud_categories/check_category_distributions",
+        "/warehouse_accounting/stocks/15/stock_remains",
+        "/warehouse_accounting/stocks/15/picking",
+        "/warehouse_accounting/stocks/15/stock_product_options",
+        "/warehouse_accounting/stocks/19/stock_remains",
+        "/warehouse_accounting/stocks/19/picking",
+        "/warehouse_accounting/stocks/19/stock_product_options",
+        "/warehouse_accounting/stocks/20/stock_remains",
+        "/warehouse_accounting/stocks/20/picking",
+        "/warehouse_accounting/stocks/20/stock_product_options",
+        "/warehouse_accounting/stocks/16/stock_remains",
+        "/warehouse_accounting/stocks/16/picking",
+        "/warehouse_accounting/stocks/16/stock_product_options",
+        "/bank_document_loads",
+        "/marketplace_documents",
+        "/cash_box_checks",
+        "/block_statistics",
+        "/reports/overdue",
+        "/reports/invoice_control",
+        "/reports/new_products",
+        "/price_requests/top_results",
+        "/price_requests/top_results_by_customer",
+        "/catalog_loader_batches",
+        "/catalog_access/1/edit",
+        "/notification_messages",
+        "/custom_dictionaries",
+        "/delivery_services"
+      ],
+      "title": "\nАдмин-панель - Система управления интернет-магазином\n"
+    }
+  }
+}
