@@ -11,9 +11,11 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "*": [
       "./release/**",
+      "./dist/**",
       "./backup/**",
       "./data/**",
       "./.git/**",
+      "./parts-soft-recon/**",
       "./node_modules/electron/**",
       "./node_modules/electron-builder/**",
     ],

@@ -18,6 +18,15 @@ if (!existsSync(standalone)) {
   process.exit(1);
 }
 
+// Strip pack artifacts that Next tracing sometimes pulls into standalone.
+for (const junk of ["dist", "parts-soft-recon", "release", "backup", "data"]) {
+  const p = path.join(standalone, junk);
+  if (existsSync(p)) {
+    rmSync(p, { recursive: true, force: true });
+    console.log(`removed standalone/${junk}`);
+  }
+}
+
 const staticDest = path.join(standalone, ".next", "static");
 mkdirSync(path.dirname(staticDest), { recursive: true });
 if (existsSync(staticSrc)) {
