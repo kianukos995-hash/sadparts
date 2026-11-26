@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { RoleGate } from "@/components/role-gate";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime, formatMoney } from "@/lib/format";
@@ -28,6 +28,21 @@ function HistoryInner() {
       .catch((err: unknown) => setError(err instanceof Error ? err.message : "Ошибка"));
   }, []);
 
+  const topSearches = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const event of events) {
+      if (event.action !== "search") continue;
+      const key = (event.sku || event.detail || "").trim();
+      if (!key) continue;
+      const sku = event.sku?.trim() || key.replace(/^Поиск «(.+?)».*/, "$1");
+      if (!sku) continue;
+      counts.set(sku, (counts.get(sku) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 20);
+  }, [events]);
+
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <div>
@@ -38,6 +53,34 @@ function HistoryInner() {
         </p>
       </div>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Топ поисков</CardTitle>
+          <CardDescription>Артикулы / запросы из журнала (action=search)</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {topSearches.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Пока нет поисков в выборке.</p>
+          ) : (
+            <ol className="grid gap-1.5 text-sm sm:grid-cols-2">
+              {topSearches.map(([sku, count], index) => (
+                <li
+                  key={sku}
+                  className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2"
+                >
+                  <span className="min-w-0 truncate font-mono">
+                    <span className="mr-2 text-muted-foreground">{index + 1}.</span>
+                    {sku}
+                  </span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">{count}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Журнал</CardTitle>

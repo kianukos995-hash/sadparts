@@ -27,8 +27,18 @@ L5 SaaS (логин, API, роли, заказы). Полный клон нец�
 - `src/lib/supplier-adapters-map.ts` — WebService::* → adapter
 - Проведение заказа → `processing`; Telegram send → `commit`
 - Списки заказов/накладных учитывают все posted-статусы
+- **P0:**  
+  - `POST /api/orders/[id]/submit` → `processing` + Telegram (+xlsx) на `telegramNotifyChatId`  
+  - `POST /api/orders/[id]/accept` → `commit` (desk)  
+  - вкладка «Входящие» на `/orders` + «В работу»  
+  - позиции: `status` + `statusLog`, фильтры в карточке, `POST …/line-status`
 
-## Следующий шаг
-1. P0: авто-уведомление админу при `processing` от клиента/гостя
-2. P1: create_order + statusMap для autoeuro/rossko/abcp
-3. P2: дашборд ЛК + гараж
+- **P1:** statusMap + UI; АвтоЕвро create_order; sync-statuses (AE/Росско); ABCP Orders V2 — блокер (нужен orders-host)
+- **P2:** дашборд ЛК (плитки/недавние) + `/garage` (vehicles / VIN)
+
+- **P3 (частично):** выдача `ready`/`issue` (prishlo→vydano); `/addresses`; топ поисков в `/history`
+
+## Следующий шаг / вмешательство
+1. ABCP Orders V2 — **в конце**, когда будут логин+права корзины/заказа.
+2. Остаток P3: накладные поставщика / упаковочные / маркетплейсы — по запросу.
+3. Коммит/пуш — когда скажешь.

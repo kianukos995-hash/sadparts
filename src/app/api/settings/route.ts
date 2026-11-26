@@ -49,6 +49,7 @@ export async function POST(request: NextRequest) {
     priceMailboxImapHost?: string;
     priceMailboxImapPort?: number;
     priceMailboxImapUser?: string;
+    site?: import("@/lib/types").SiteConfig;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -110,6 +111,15 @@ export async function POST(request: NextRequest) {
   }
   if (Array.isArray(body.managerPriceBands)) {
     tradePatch.managerPriceBands = sanitizeBands(body.managerPriceBands);
+  }
+  if (body.site && typeof body.site === "object") {
+    const { resolveSite } = await import("@/lib/site-config");
+    tradePatch.site = resolveSite({
+      site: { ...current.site, ...body.site },
+      sellerTitle: typeof body.sellerTitle === "string" ? body.sellerTitle : current.sellerTitle,
+      sellerAddress:
+        typeof body.sellerAddress === "string" ? body.sellerAddress : current.sellerAddress,
+    });
   }
 
   const store = await readStore();

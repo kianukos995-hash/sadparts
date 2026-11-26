@@ -75,8 +75,8 @@ export const ADAPTER_ORDER_METHODS: Partial<
   },
   abcp: {
     search: ["/search/brands/", "/search/articles/"],
-    order: ["ABCP Orders V2"],
-    statuses: [],
+    order: ["ABCP Orders V2 (нужен отдельный host, не public search)"],
+    statuses: ["через statusMap + Orders V2 host"],
   },
   ixora: {
     search: ["live search"],

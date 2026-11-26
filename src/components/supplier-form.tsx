@@ -644,6 +644,30 @@ function SupplierFormFields({
           </Field>
             </>
           )}
+          {isLiveAdapter(draft.adapter) ? (
+            <Field label="statusMap JSON (внешний код → наш pipeline)">
+              <Textarea
+                rows={3}
+                className="font-mono text-xs"
+                defaultValue={JSON.stringify(draft.statusMap ?? {})}
+                key={draft.id + "-statusMap"}
+                placeholder='{"2":"v-zakaze","shipped":"transit"}'
+                onBlur={(event) => {
+                  try {
+                    const parsed = JSON.parse(event.target.value.trim() || "{}") as NonNullable<
+                      Supplier["statusMap"]
+                    >;
+                    update("statusMap", parsed);
+                  } catch {
+                    /* invalid JSON — оставляем как было */
+                  }
+                }}
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Как web_service_statuses в Parts Soft. Пустой объект = дефолты адаптера.
+              </p>
+            </Field>
+          ) : null}
         </TabsContent>
 
         <TabsContent value="delivery" className="mt-4 grid gap-3">

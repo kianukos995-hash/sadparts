@@ -154,6 +154,27 @@ export interface Supplier {
   deliveryKey?: string;
   /** АвтоЕвро payer_key из get_payers (для create_order). */
   payerKey?: string;
+  /**
+   * Переопределение статусов поставщика → наш pipeline
+   * (как web_service_statuses в Parts Soft). Ключ — внешний код/название.
+   * Только pipeline-коды (не draft/assembled/sent).
+   */
+  statusMap?: Partial<
+    Record<
+      string,
+      | "processing"
+      | "commit"
+      | "v-zakaze"
+      | "supplier-commit"
+      | "transit"
+      | "supplier-accept"
+      | "prishlo"
+      | "vydano"
+      | "otkaz"
+      | "snyat"
+      | "vozvrat"
+    >
+  >;
   ownerRole?: SupplierOwnerRole;
   ownerId?: string;
   lockedByAdmin?: boolean;
@@ -307,6 +328,32 @@ export interface ScheduleArchive {
   archivedAt: string;
 }
 
+/** Адрес доставки клиента. */
+export interface ClientAddress {
+  id: string;
+  title: string;
+  city?: string;
+  street?: string;
+  house?: string;
+  office?: string;
+  comment?: string;
+  /** Подставляется по умолчанию при оформлении. */
+  default?: boolean;
+}
+
+/** Авто в гараже клиента (ЛК). */
+export interface ClientVehicle {
+  id: string;
+  make: string;
+  model: string;
+  vin?: string;
+  plate?: string;
+  year?: string;
+  color?: string;
+  /** Активное авто подставляется в новые заказы. */
+  active?: boolean;
+}
+
 export interface Client {
   id: string;
   name: string;
@@ -330,10 +377,22 @@ export interface Client {
   color?: string;
   carMake?: string;
   carModel?: string;
+  /** Гараж: несколько авто. Поля car/vin сверху — активное. */
+  vehicles?: ClientVehicle[];
+  /** Адреса доставки (address-book). */
+  addresses?: ClientAddress[];
   ownerUserId?: string;
   organizationId?: string;
   issuedByUserId?: string;
   maxMarkup?: number;
+}
+
+/** Событие смены статуса позиции (как order_status_logs в PS). */
+export interface OrderLineStatusEvent {
+  at: string;
+  status: OrderStatus;
+  userId?: string;
+  note?: string;
 }
 
 export interface OrderLine {
@@ -356,6 +415,9 @@ export interface OrderLine {
   snapshotStock?: number;
   snapshotAt?: string;
   fulfillFrom?: "supplier" | "own";
+  /** Статус позиции; в черновике обычно нет. */
+  status?: OrderStatus;
+  statusLog?: OrderLineStatusEvent[];
 }
 
 export interface Order {
@@ -380,6 +442,13 @@ export interface Order {
   createdByUserId?: string;
   organizationId?: string;
   postedAt?: string;
+  /** Когда выдали клиенту (статус vydano). */
+  issuedAt?: string;
+  /** Отгрузка клиенту (ТК / курьер). */
+  shippedAt?: string;
+  shipmentCarrier?: string;
+  shipmentTracking?: string;
+  shipmentAddressId?: string;
 }
 
 export interface PriceBand {
@@ -387,6 +456,25 @@ export interface PriceBand {
   min: number;
   max: number | null;
   markupPercent: number;
+}
+
+/** Тестовый конструктор витрины (костяк, без чужих шаблонов PS). */
+export interface SiteConfig {
+  enabled: boolean;
+  brandName: string;
+  tagline: string;
+  phone: string;
+  email: string;
+  address: string;
+  heroTitle: string;
+  heroText: string;
+  accent: string;
+  showQuote: boolean;
+  showCart: boolean;
+  showOrders: boolean;
+  showGarage: boolean;
+  /** Привязка к организации (опционально). */
+  organizationId?: string;
 }
 
 export interface AppSettings {
@@ -410,6 +498,8 @@ export interface AppSettings {
   priceMailboxImapPort: number;
   priceMailboxImapUser: string;
   priceMailboxImapPass: string;
+  /** Витрина (тест). */
+  site?: SiteConfig;
 }
 
 export interface PublicSettings {
@@ -434,6 +524,7 @@ export interface PublicSettings {
   priceMailboxImapHost?: string;
   priceMailboxImapPort?: number;
   priceMailboxImapUser?: string;
+  site?: SiteConfig;
 }
 
 export interface MoneyMovement {

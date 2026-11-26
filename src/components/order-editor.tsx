@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Search, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,12 +20,23 @@ import {
 } from "@/components/ui/table";
 import { PriceFormula } from "@/components/price-formula";
 import { RepriceBanner, useRepriceCheck } from "@/components/reprice-banner";
+import { useAuth } from "@/hooks/use-auth";
 import { useAvtoPrice } from "@/hooks/use-avtoprice";
 import { useViewerPricing } from "@/hooks/use-viewer-pricing";
-import { formatDays, formatMoney } from "@/lib/format";
+import { formatDays, formatDateTime, formatMoney } from "@/lib/format";
 import { copyClientVehicle } from "@/lib/order";
 import { clientPriceBreakdown } from "@/lib/pricing";
 import { priceOrder } from "@/lib/order-price";
+import {
+  LINE_STATUS_FILTERS,
+  ORDER_PIPELINE_CODES,
+  isDraftStatus,
+  lineMatchesFilter,
+  orderStatusLabel,
+  resolveLineStatus,
+  type LineStatusFilterId,
+} from "@/lib/order-status";
+import { isDeskRole } from "@/lib/scope";
 import { ownQty } from "@/lib/warehouse";
 import { cn } from "@/lib/utils";
 import type { FulfillFrom, Order } from "@/lib/types";
@@ -43,9 +55,14 @@ export function OrderEditor({
   onReturnedToCart?: (order: Order) => void;
   listHref?: string;
 }) {
-  const { suppliers, clients, settings, upsertOrder, removeOrder, warehouseLots } = useAvtoPrice();
+  const { user } = useAuth();
+  const { suppliers, clients, settings, upsertOrder, removeOrder, warehouseLots, refresh } =
+    useAvtoPrice();
   const viewer = useViewerPricing(order.clientId);
+  const desk = isDeskRole(user?.role);
   const [markupOverride, setMarkupOverride] = useState("");
+  const [lineFilter, setLineFilter] = useState<LineStatusFilterId>("all");
+  const [statusBusy, setStatusBusy] = useState<string | null>(null);
   const client = viewer.client ?? clients.find((item) => item.id === order.clientId);
   const useBands = markupOverride.trim() === "";
   const markup = useBands ? null : Number.parseFloat(markupOverride.replace(",", ".")) || 0;
@@ -62,6 +79,25 @@ export function OrderEditor({
     () => new Set(reprice.problems.map((item) => item.line.sku.replace(/\s+/g, "").toUpperCase())),
     [reprice.problems],
   );
+  const visibleLines = useMemo(
+    () =>
+      order.lines.filter((line) =>
+        lineMatchesFilter(line.status, order.status, lineFilter),
+      ),
+    [order.lines, order.status, lineFilter],
+  );
+  const filterCounts = useMemo(() => {
+    const map = new Map<LineStatusFilterId, number>();
+    for (const filter of LINE_STATUS_FILTERS) {
+      map.set(
+        filter.id,
+        order.lines.filter((line) =>
+          lineMatchesFilter(line.status, order.status, filter.id),
+        ).length,
+      );
+    }
+    return map;
+  }, [order.lines, order.status]);
 
   async function persist(next: Order) {
     await upsertOrder({
@@ -71,8 +107,28 @@ export function OrderEditor({
     });
   }
 
+  async function setLineStatus(lineId: string, status: string) {
+    setStatusBusy(lineId);
+    try {
+      const response = await fetch(`/api/orders/${order.id}/line-status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lineIds: [lineId], status }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) throw new Error(data.error || "Не сменить статус");
+      toast.success(`Статус: ${orderStatusLabel(status)}`);
+      await refresh();
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Ошибка");
+    } finally {
+      setStatusBusy(null);
+    }
+  }
+
   const title =
     order.status === "draft" ? `Черновик ${order.number}` : `Заказ ${order.number}`;
+  const showLineStatus = !isDraftStatus(order.status);
 
   return (
     <Card className="min-w-0 w-full overflow-visible">
@@ -184,12 +240,40 @@ export function OrderEditor({
             Позиций нет. Откройте проценку и нажмите «В заказ».
           </p>
         ) : (
+          <>
+          {showLineStatus ? (
+            <div className="flex flex-wrap gap-1.5">
+              {LINE_STATUS_FILTERS.map((filter) => {
+                const count = filterCounts.get(filter.id) ?? 0;
+                if (filter.id !== "all" && count === 0) return null;
+                const active = lineFilter === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    onClick={() => setLineFilter(filter.id)}
+                    className={cn(
+                      "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                      active
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-transparent text-muted-foreground hover:bg-muted/40",
+                    )}
+                  >
+                    {filter.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
           <div className="min-w-0 w-full overflow-x-auto rounded-lg border">
           <Table className="w-full min-w-[56rem] table-auto">
             <TableHeader>
               <TableRow>
                 <TableHead className="min-w-[12rem] whitespace-normal">Артикул</TableHead>
                 <TableHead className="min-w-[7rem] whitespace-normal">OEM</TableHead>
+                {showLineStatus ? (
+                  <TableHead className="min-w-[9rem] whitespace-normal">Статус</TableHead>
+                ) : null}
                 {viewer.locked ? null : (
                   <TableHead className="min-w-[8rem] whitespace-normal">Поставщик</TableHead>
                 )}
@@ -204,7 +288,17 @@ export function OrderEditor({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {order.lines.map((line) => {
+              {visibleLines.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={viewer.locked ? (showLineStatus ? 7 : 6) : showLineStatus ? 9 : 8}
+                    className="py-8 text-center text-sm text-muted-foreground"
+                  >
+                    Нет позиций в этом фильтре
+                  </TableCell>
+                </TableRow>
+              ) : null}
+              {visibleLines.map((line) => {
                 const pricedLine = priced.lines.find((item) => item.id === line.id);
                 const breakdown = pricedLine?.breakdown ?? clientPriceBreakdown(
                   line.buyPrice,
@@ -228,6 +322,51 @@ export function OrderEditor({
                     <TableCell className="min-w-[7rem] whitespace-normal font-mono text-xs align-top">
                       {line.oem || "—"}
                     </TableCell>
+                    {showLineStatus ? (
+                      <TableCell className="min-w-[9rem] whitespace-normal align-top">
+                        {(() => {
+                          const resolved = resolveLineStatus(line.status, order.status);
+                          const last = line.statusLog?.[line.statusLog.length - 1];
+                          if (desk) {
+                            return (
+                              <div className="grid gap-1">
+                                <select
+                                  className="h-8 w-full max-w-[11rem] rounded-lg border bg-transparent px-2 text-xs"
+                                  disabled={statusBusy === line.id}
+                                  value={resolved}
+                                  onChange={(event) => {
+                                    void setLineStatus(line.id, event.target.value);
+                                  }}
+                                >
+                                  {ORDER_PIPELINE_CODES.map((code) => (
+                                    <option key={code} value={code}>
+                                      {orderStatusLabel(code)}
+                                    </option>
+                                  ))}
+                                </select>
+                                {last ? (
+                                  <p className="text-[10px] text-muted-foreground" title={last.note}>
+                                    {formatDateTime(last.at)}
+                                  </p>
+                                ) : null}
+                              </div>
+                            );
+                          }
+                          return (
+                            <div className="grid gap-1">
+                              <Badge variant="secondary" className="w-fit font-medium">
+                                {orderStatusLabel(resolved)}
+                              </Badge>
+                              {last ? (
+                                <p className="text-[10px] text-muted-foreground">
+                                  {formatDateTime(last.at)}
+                                </p>
+                              ) : null}
+                            </div>
+                          );
+                        })()}
+                      </TableCell>
+                    ) : null}
                     {viewer.locked ? null : (
                     <TableCell className="min-w-[8rem] whitespace-normal align-top">
                       {names.get(line.supplierId) ?? "—"}
@@ -330,6 +469,7 @@ export function OrderEditor({
             </TableBody>
           </Table>
           </div>
+          </>
         )}
 
         <label className="grid gap-1.5">

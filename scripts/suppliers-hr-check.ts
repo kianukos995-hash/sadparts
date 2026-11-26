@@ -195,15 +195,19 @@ function main() {
   const filtered = filterOffersForActor(offers, [locked, own, privateAdmin], org);
   assert(filtered.length === 2, "org offers include all suppliers");
 
-  const hidden = sanitizeSupplierForActor(locked, admin, orgs);
-  assert(hidden.apiKey === "••••" && !hidden.apiKey.includes("rk_"), "admin response hides key");
+  // Редакторы видят боевой ключ в форме; остальные — ASCII-маску **** (не • — ломает Headers).
+  const forAdmin = sanitizeSupplierForActor(locked, admin, orgs);
+  assert(forAdmin.apiKey === "rk_live", "admin editor sees live key");
+  const forOrgLocked = sanitizeSupplierForActor(locked, org, orgs);
+  assert(forOrgLocked.apiKey === "****" && !forOrgLocked.apiKey.includes("rk_"), "non-editor gets mask");
   const orgView = sanitizeSupplierForActor(own, org, orgs);
-  assert(orgView.apiKey === "••••" && String(orgView.apiKey) !== "org-secret", "org response hides key");
+  assert(orgView.apiKey === "org-secret", "org editor sees live key on own supplier");
 
-  assert(looksMaskedSecret("••••"), "mask");
+  assert(looksMaskedSecret("••••"), "unicode mask");
+  assert(looksMaskedSecret("****"), "ascii mask");
   assert(!looksMaskedSecret("live-key"), "live");
   const resolved = resolveSupplierSecrets(
-    { ...own, apiKey: "••••", apiKey2: "new-two" },
+    { ...own, apiKey: "****", apiKey2: "new-two" },
     own,
   );
   assert(resolved.apiKey === "org-secret", "keep masked");

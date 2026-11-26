@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 import { RoleGate } from "@/components/role-gate";
@@ -52,6 +53,7 @@ export default function ClientsPage() {
 }
 
 function ClientsInner() {
+  const router = useRouter();
   const { user } = useAuth();
   const { ready, clients, organizations, settings, upsertClient, removeClient } = useAvtoPrice();
   const [open, setOpen] = useState(false);
@@ -123,6 +125,7 @@ function ClientsInner() {
                     bands={settings.priceBands}
                     fallback={settings.markupPercent}
                     showCost={Boolean(user && (user.role === "admin" || user.seeCost))}
+                    onOpen={() => router.push(`/clients/${client.id}`)}
                     onEdit={() => {
                       setDraft(client);
                       setOpen(true);
@@ -380,6 +383,7 @@ function ClientsInner() {
                 }).then(() => {
                   toast.success("Клиент сохранён");
                   setOpen(false);
+                  router.push(`/clients/${draft.id}`);
                 });
               }}
             >
@@ -397,6 +401,7 @@ function ClientSectionsCard({
   bands,
   fallback,
   showCost,
+  onOpen,
   onEdit,
   onRemove,
 }: {
@@ -404,6 +409,7 @@ function ClientSectionsCard({
   bands: PriceBand[];
   fallback: number;
   showCost: boolean;
+  onOpen: () => void;
   onEdit: () => void;
   onRemove: () => void;
 }) {
@@ -412,12 +418,19 @@ function ClientSectionsCard({
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-3">
         <div>
-          <CardTitle className="text-base">{client.name}</CardTitle>
+          <CardTitle className="text-base">
+            <button type="button" className="text-left hover:underline" onClick={onOpen}>
+              {client.name}
+            </button>
+          </CardTitle>
           <CardDescription>{client.fio || client.email || "без ФИО"}</CardDescription>
         </div>
         <div className="flex gap-1">
+          <Button size="sm" onClick={onOpen}>
+            Карточка
+          </Button>
           <Button size="sm" variant="outline" onClick={onEdit}>
-            Открыть
+            Правка
           </Button>
           <Button size="icon-sm" variant="ghost" onClick={onRemove}>
             <Trash2 />

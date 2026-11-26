@@ -54,6 +54,21 @@ export async function GET(request: NextRequest) {
   const offers = result.offers
     .map((offer) => publicOffer(offer, ctx))
     .map((offer) => (hideSuppliersFor(user.role) ? anonymizeOffer(offer) : offer));
+  if (query.trim()) {
+    const { logActivity } = await import("@/lib/activity");
+    void logActivity({
+      userId: user.id,
+      email: user.email,
+      role: user.role,
+      clientId: user.clientId,
+      organizationId: user.organizationId,
+      issuedByUserId: user.issuedByUserId,
+      action: "search",
+      detail: `Поиск «${query.trim()}», найдено ${result.total}`,
+      path: "/api/search",
+      sku: query.trim(),
+    });
+  }
   return Response.json({
     offers,
     total: result.total,

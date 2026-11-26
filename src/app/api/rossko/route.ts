@@ -151,16 +151,27 @@ export async function POST(request: NextRequest) {
         deliveryParts: body.deliveryParts ?? true,
         parts: orderLinesToRosskoParts(resolved),
       });
+      const mergedLines = order.lines.map(
+        (line) => resolved.find((item) => item.id === line.id) ?? line,
+      );
+      const { stampLineStatuses } = await import("@/lib/order-status");
+      const lineIds = resolved.map((line) => line.id);
+      const stamped = result.success
+        ? stampLineStatuses(mergedLines, lineIds, "supplier-commit", {
+            userId: user.id,
+            note: `rossko:${result.orderIds.join(",")}`,
+          })
+        : mergedLines;
       const updated: Order = {
         ...order,
-        lines: order.lines.map((line) => resolved.find((item) => item.id === line.id) ?? line),
-        status: result.success ? "sent" : order.status,
+        lines: stamped,
+        status: result.success ? "supplier-commit" : order.status,
         externalIds: result.orderIds,
-        externalStatus: result.success ? "отправлен в Росско" : "ошибка Росско",
+        externalStatus: result.success ? "supplier-commit" : "ошибка Росско",
         externalMessage: result.message || result.errors.map((item) => item.message).join("; "),
         updatedAt: new Date().toISOString(),
       };
-      await upsertOrder(updated);
+      await upsertOrder(updated, user);
       return Response.json({ result, order: updated });
     }
     if (body.action === "orders") {

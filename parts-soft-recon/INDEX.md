@@ -20,5 +20,5 @@
 
 ## Следующий шаг разработки
 1. Вшить `OrderStatusCode` enum  
-2. P0: гость/клиент → готовый заказ → уведомление админу  
+2. ~~P0–P2 (кроме ABCP Orders V2)~~ — см. NOTES.md; ABCP нужен orders-host  
 3. P1: create_order + statusMap для autoeuro/rossko/abcp  

@@ -383,3 +383,13 @@ export async function abcpSearch(
     };
   }
 }
+
+/**
+ * ABCP Orders V2 (класс PS `AbcpTheSklad`) — отдельный host/контур от Public Search.
+ * Без конкретного orders-host и контракта V2 в карточке поставщика заказ не шлём.
+ */
+export async function abcpCreateOrderUnsupported(_supplier: unknown): Promise<never> {
+  throw new Error(
+    "ABCP Orders V2: нужен отдельный host заказов (как AbcpTheSklad в Parts Soft), не *.public.api.abcp.ru search. Укажите statusMap вручную; create_order — после появления orders-host в карточке.",
+  );
+}

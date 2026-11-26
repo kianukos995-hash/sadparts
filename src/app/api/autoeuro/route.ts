@@ -14,11 +14,12 @@ import {
   isAutoeuroSupplier,
 } from "@/lib/autoeuro";
 import { fail, requireUser } from "@/lib/session";
-import { readStore, upsertSupplier } from "@/lib/server-store";
+import { stampLineStatuses } from "@/lib/order-status";
+import { readStore, upsertOrder, upsertSupplier } from "@/lib/server-store";
 import { canEditSupplier, supplierVisibleTo } from "@/lib/suppliers-scope";
 import { classifyFetchError } from "@/lib/supplier-debug-log";
 import { isDeskRole } from "@/lib/scope";
-import type { PublicUser, Supplier } from "@/lib/types";
+import type { Order, PublicUser, Supplier } from "@/lib/types";
 
 /**
  * АвтоЕвро JSON API v2 — https://api.autoeuro.ru/api/v2/json
@@ -36,6 +37,7 @@ export async function POST(request: NextRequest) {
   let body: {
     action?: string;
     supplierId?: string;
+    orderId?: string;
     query?: string;
     deliveryKey?: string;
     payerKey?: string;
@@ -131,7 +133,19 @@ export async function POST(request: NextRequest) {
       });
     }
     if (body.action === "statuses") {
-      return Response.json({ statuses: await autoeuroGetStatuses(supplier) });
+      const { mapSupplierStatus, effectiveStatusMap } = await import("@/lib/supplier-status-map");
+      const raw = await autoeuroGetStatuses(supplier);
+      const statuses = raw.map((row) => {
+        const code = String(row.status_id ?? row.id ?? row.code ?? row.status ?? "");
+        const name = String(row.name ?? row.status_name ?? row.title ?? code);
+        return {
+          ...row,
+          code,
+          name,
+          mapped: mapSupplierStatus(supplier, code || name),
+        };
+      });
+      return Response.json({ statuses, statusMap: effectiveStatusMap(supplier) });
     }
     if (body.action === "search") {
       const ready = await ensureAutoeuroDelivery(supplier);
@@ -141,14 +155,59 @@ export async function POST(request: NextRequest) {
     if (body.action === "create_order") {
       const ready = await ensureAutoeuroPayer(supplier);
       await persistReady(ready);
+      let items = body.items ?? [];
+      let order: Order | undefined;
+      let lineIds: string[] = [];
+      if (body.orderId) {
+        order = store.orders.find((item) => item.id === body.orderId);
+        if (!order) return Response.json({ error: "Заказ не найден" }, { status: 404 });
+        const aeLines = order.lines.filter(
+          (line) =>
+            line.supplierId === ready.id &&
+            (line.fulfillFrom ?? "supplier") === "supplier" &&
+            (line.stockId || line.guid),
+        );
+        if (!aeLines.length) {
+          return Response.json(
+            { error: "Нет позиций АвтоЕвро с offer_key (stockId)" },
+            { status: 400 },
+          );
+        }
+        lineIds = aeLines.map((line) => line.id);
+        items = aeLines.map((line) => ({
+          offer_key: String(line.stockId || line.guid),
+          quantity: line.qty,
+          price: line.buyPrice,
+        }));
+      }
       const result = await autoeuroCreateOrder(ready, {
         deliveryKey: body.deliveryKey || ready.deliveryKey || "",
         payerKey: body.payerKey || ready.payerKey || "",
-        items: body.items ?? [],
+        items,
         waitAllGoods: body.waitAllGoods,
-        comment: body.comment,
+        comment: body.comment ?? order?.comment,
         deliveryDate: body.deliveryDate,
       });
+      if (order && result.result) {
+        const stamped = stampLineStatuses(order.lines, lineIds, "supplier-commit", {
+          userId: user.id,
+          note: `autoeuro:${result.orderId ?? "ok"}`,
+        });
+        const externalId = result.orderId != null ? String(result.orderId) : "";
+        const updated: Order = {
+          ...order,
+          lines: stamped,
+          status: order.status === "draft" ? "v-zakaze" : "supplier-commit",
+          externalIds: externalId
+            ? [...new Set([...(order.externalIds ?? []), externalId])]
+            : order.externalIds,
+          externalStatus: "supplier-commit",
+          externalMessage: result.description || "АвтоЕвро create_order OK",
+          updatedAt: new Date().toISOString(),
+        };
+        await upsertOrder(updated, user);
+        return Response.json({ result, supplier: ready, order: updated });
+      }
       return Response.json({ result, supplier: ready });
     }
     if (body.action === "orders") {

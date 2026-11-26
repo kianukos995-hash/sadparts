@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { OrderEditor } from "@/components/order-editor";
 import { OrderActionsSidebar } from "@/components/order-actions";
+import { AutoeuroCheckout } from "@/components/autoeuro-checkout";
 import { RosskoCheckout } from "@/components/rossko-checkout";
 import { useAvtoPrice } from "@/hooks/use-avtoprice";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,7 @@ export default function OrderDetailPage() {
             onReturnedToCart={() => router.push(`/cart?id=${order.id}`)}
           />
           <RosskoCheckout order={order} />
+          <AutoeuroCheckout order={order} />
         </div>
         <div className="min-w-0 xl:sticky xl:top-20">
           <OrderActionsSidebar

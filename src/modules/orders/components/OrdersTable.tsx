@@ -8,7 +8,16 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 import { priceOrder } from "@/lib/order-price";
 import { STATUS_CONFIG, type OrdersTableProps } from "../types";
 
-export function OrdersTable({ orders, clients, settings, onOpen, onDelete }: OrdersTableProps) {
+export function OrdersTable({
+  orders,
+  clients,
+  settings,
+  onOpen,
+  onDelete,
+  onAccept,
+  onReady,
+  onIssue,
+}: OrdersTableProps) {
   if (orders.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/80 bg-card/40 py-16 text-center shadow-xs">
@@ -69,6 +78,24 @@ export function OrdersTable({ orders, clients, settings, onOpen, onDelete }: Ord
                 </td>
                 <td className="px-5 py-4 text-right">
                   <div className="flex items-center justify-end gap-2">
+                    {onAccept && order.status === "processing" ? (
+                      <Button size="sm" onClick={() => onAccept(order)}>
+                        В работу
+                      </Button>
+                    ) : null}
+                    {onReady &&
+                    order.status !== "draft" &&
+                    order.status !== "prishlo" &&
+                    order.status !== "vydano" ? (
+                      <Button size="sm" variant="secondary" onClick={() => onReady(order)}>
+                        К выдаче
+                      </Button>
+                    ) : null}
+                    {onIssue && (order.status === "prishlo" || order.status === "commit") ? (
+                      <Button size="sm" onClick={() => onIssue(order)}>
+                        Выдать
+                      </Button>
+                    ) : null}
                     <Button size="sm" variant="outline" onClick={() => onOpen(order)}>
                       Открыть
                     </Button>

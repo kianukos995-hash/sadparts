@@ -6,14 +6,18 @@ import { useRouter } from "next/navigation";
 import {
   Car,
   CircleDot,
+  ClipboardList,
   Cog,
   Droplets,
   Filter,
   Gauge,
+  MapPin,
   Package,
   Search,
   Settings2,
+  ShoppingCart,
   Snowflake,
+  UserRound,
   Wrench,
   Zap,
 } from "lucide-react";
@@ -22,6 +26,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
+import { useAvtoPrice } from "@/hooks/use-avtoprice";
+import { activeVehicle, vehiclesOf } from "@/lib/client-garage";
+import { isDraftStatus, isPostedStatus, orderStatusLabel } from "@/lib/order-status";
 import { CATEGORIES, type Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -44,14 +51,38 @@ const CATEGORY_CARDS: {
 
 export function ClientHome() {
   const { user } = useAuth();
+  const { clients, orders, drafts } = useAvtoPrice();
   const router = useRouter();
   const [sku, setSku] = useState("");
   const [name, setName] = useState("");
   const guest = user?.role === "guest";
+  const client = clients.find((item) => item.id === user?.clientId);
   const greeting = useMemo(() => {
     const who = user?.fio || user?.name || (guest ? "гость" : "клиент");
     return guest ? `Здравствуйте, ${who}` : `Здравствуйте, ${who}`;
   }, [guest, user?.fio, user?.name]);
+
+  const dash = useMemo(() => {
+    const mine = user?.clientId
+      ? orders.filter((order) => order.clientId === user.clientId)
+      : orders;
+    const cart = drafts.filter((order) =>
+      user?.clientId ? order.clientId === user.clientId : isDraftStatus(order.status),
+    );
+    const posted = mine.filter((order) => isPostedStatus(order.status));
+    const recent = posted
+      .slice()
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .slice(0, 5);
+    const vehicle = activeVehicle(client);
+    return {
+      cartCount: cart.length,
+      orderCount: posted.length,
+      garageCount: vehiclesOf(client).length,
+      vehicle,
+      recent,
+    };
+  }, [client, drafts, orders, user?.clientId]);
 
   function goQuote(extra?: { category?: string }) {
     const params = new URLSearchParams();
@@ -77,6 +108,82 @@ export function ClientHome() {
           Открыть проценку
         </Link>
       </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {[
+          {
+            href: "/cart",
+            label: "Корзина",
+            value: String(dash.cartCount),
+            icon: ShoppingCart,
+          },
+          {
+            href: "/orders",
+            label: "Заказы",
+            value: String(dash.orderCount),
+            icon: ClipboardList,
+          },
+          {
+            href: "/garage",
+            label: "Гараж",
+            value: dash.vehicle
+              ? [dash.vehicle.make, dash.vehicle.model].filter(Boolean).join(" ") ||
+                `${dash.garageCount}`
+              : String(dash.garageCount),
+            icon: Car,
+          },
+          {
+            href: "/addresses",
+            label: "Адреса",
+            value: "Доставка",
+            icon: MapPin,
+          },
+          {
+            href: "/profile",
+            label: "Профиль",
+            value: user?.fio || user?.name || "—",
+            icon: UserRound,
+          },
+        ].map((tile) => {
+          const Icon = tile.icon;
+          return (
+            <Link
+              key={tile.href}
+              href={tile.href}
+              className="flex items-start gap-3 rounded-xl border bg-card p-4 transition hover:border-primary/40 hover:bg-muted/30"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+                <Icon className="size-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs text-muted-foreground">{tile.label}</span>
+                <span className="mt-0.5 block truncate text-sm font-semibold">{tile.value}</span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
+      {dash.recent.length ? (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Недавние заказы</CardTitle>
+            <CardDescription>Последние проведённые по вашей карточке.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-2 text-sm">
+            {dash.recent.map((order) => (
+              <Link
+                key={order.id}
+                href={`/orders/${order.id}`}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 hover:bg-muted/40"
+              >
+                <span className="font-mono font-semibold text-primary">{order.number}</span>
+                <span className="text-muted-foreground">{orderStatusLabel(order.status)}</span>
+              </Link>
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader>

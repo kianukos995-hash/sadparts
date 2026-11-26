@@ -113,7 +113,14 @@ export function RosskoCheckout({ order }: { order: Order }) {
           ? rows.map((item) => `#${item.id} ${item.paymentStatus} ${item.totalPrice}`).join("\n")
           : data.message || "GetOrders: пусто",
       );
-      toast.success(`GetOrders: ${rows.length}`);
+      const sync = await fetch(`/api/orders/${order.id}/sync-statuses`, { method: "POST" });
+      const syncData = (await sync.json().catch(() => ({}))) as { updated?: number };
+      await refresh();
+      toast.success(
+        syncData.updated
+          ? `GetOrders: ${rows.length}, обновлено позиций: ${syncData.updated}`
+          : `GetOrders: ${rows.length}`,
+      );
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Ошибка");
     } finally {

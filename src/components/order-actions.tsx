@@ -7,10 +7,18 @@ import { FileSpreadsheet, MessageCircle, Printer, Save, Send, Share2 } from "luc
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/hooks/use-auth";
 import { useAvtoPrice } from "@/hooks/use-avtoprice";
 import { invoiceTitle } from "@/lib/money-words";
 import { priceOrder } from "@/lib/order-price";
 import { whatsappOrderUrl } from "@/lib/order";
+import {
+  STATUS_AFTER_CLIENT_SUBMIT,
+  STATUS_ISSUED,
+  STATUS_READY_FOR_PICKUP,
+  STATUS_SHIPPED,
+} from "@/lib/order-status";
+import { isDeskRole } from "@/lib/scope";
 import type { Order } from "@/lib/types";
 
 function invoiceText(order: Order, clientName: string, lines: string[], total: string) {
@@ -28,7 +36,9 @@ export function OrderActionsSidebar({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { user } = useAuth();
   const { clients, settings, upsertOrder, refresh } = useAvtoPrice();
+  const desk = isDeskRole(user?.role);
   const client = clients.find((item) => item.id === order.clientId);
   const priced = priceOrder(
     order,
@@ -39,6 +49,8 @@ export function OrderActionsSidebar({
   const [chatId, setChatId] = useState(
     client?.telegramChatId || settings.telegramNotifyChatId || settings.telegramChats?.[0]?.id || "",
   );
+  const [carrier, setCarrier] = useState(order.shipmentCarrier || "");
+  const [tracking, setTracking] = useState(order.shipmentTracking || "");
   const [busy, setBusy] = useState(false);
   const disabled = order.lines.length === 0;
   const text = invoiceText(
@@ -101,14 +113,27 @@ export function OrderActionsSidebar({
           disabled={disabled || busy || posted}
           onClick={() => {
             setBusy(true);
-            void persist({
-              ...order,
-              status: "processing",
-              postedAt: new Date().toISOString(),
-            })
-              .then(() => {
-                toast.success(`Заказ ${order.number} в обработке`);
-                onPosted?.({ ...order, status: "processing" });
+            void fetch(`/api/orders/${order.id}/submit`, { method: "POST" })
+              .then(async (response) => {
+                const data = (await response.json().catch(() => ({}))) as {
+                  error?: string;
+                  order?: Order;
+                  notify?: { sent?: boolean; reason?: string };
+                };
+                if (!response.ok) throw new Error(data.error || "Не провести заказ");
+                const next = data.order ?? {
+                  ...order,
+                  status: "processing" as const,
+                  postedAt: new Date().toISOString(),
+                };
+                toast.success(
+                  data.notify?.sent
+                    ? `Заказ ${next.number} в обработке, админ уведомлён`
+                    : `Заказ ${next.number} в обработке`,
+                );
+                onPosted?.(next);
+                await refresh();
+                return next;
               })
               .catch((error: unknown) =>
                 toast.error(error instanceof Error ? error.message : "Ошибка"),
@@ -118,7 +143,141 @@ export function OrderActionsSidebar({
         >
           Провести заказ
         </Button>
+        {desk && order.status === STATUS_AFTER_CLIENT_SUBMIT ? (
+          <Button
+            disabled={busy}
+            variant="secondary"
+            onClick={() => {
+              setBusy(true);
+              void fetch(`/api/orders/${order.id}/accept`, { method: "POST" })
+                .then(async (response) => {
+                  const data = (await response.json().catch(() => ({}))) as {
+                    error?: string;
+                    order?: Order;
+                  };
+                  if (!response.ok) throw new Error(data.error || "Не принять заказ");
+                  const next = data.order ?? { ...order, status: "commit" as const };
+                  toast.success(`Заказ ${next.number} в работе`);
+                  onPosted?.(next);
+                  await refresh();
+                })
+                .catch((error: unknown) =>
+                  toast.error(error instanceof Error ? error.message : "Ошибка"),
+                )
+                .finally(() => setBusy(false));
+            }}
+          >
+            В работу
+          </Button>
+        ) : null}
+        {desk &&
+        posted &&
+        order.status !== STATUS_SHIPPED &&
+        order.status !== STATUS_READY_FOR_PICKUP &&
+        order.status !== STATUS_ISSUED ? (
+          <Button
+            disabled={busy}
+            variant="outline"
+            onClick={() => {
+              setBusy(true);
+              void fetch(`/api/orders/${order.id}/ship`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ carrier, tracking }),
+              })
+                .then(async (response) => {
+                  const data = (await response.json().catch(() => ({}))) as {
+                    error?: string;
+                    order?: Order;
+                  };
+                  if (!response.ok) throw new Error(data.error || "Не отгрузить");
+                  const next = data.order ?? { ...order, status: STATUS_SHIPPED };
+                  toast.success(`Заказ ${next.number} отгружен`);
+                  onPosted?.(next);
+                  await refresh();
+                })
+                .catch((error: unknown) =>
+                  toast.error(error instanceof Error ? error.message : "Ошибка"),
+                )
+                .finally(() => setBusy(false));
+            }}
+          >
+            Отгрузить
+          </Button>
+        ) : null}
+        {desk &&
+        posted &&
+        order.status !== STATUS_READY_FOR_PICKUP &&
+        order.status !== STATUS_ISSUED ? (
+          <Button
+            disabled={busy}
+            variant="outline"
+            onClick={() => {
+              setBusy(true);
+              void fetch(`/api/orders/${order.id}/ready`, { method: "POST" })
+                .then(async (response) => {
+                  const data = (await response.json().catch(() => ({}))) as {
+                    error?: string;
+                    order?: Order;
+                  };
+                  if (!response.ok) throw new Error(data.error || "Не отметить к выдаче");
+                  const next = data.order ?? { ...order, status: STATUS_READY_FOR_PICKUP };
+                  toast.success(`Заказ ${next.number} готов к выдаче`);
+                  onPosted?.(next);
+                  await refresh();
+                })
+                .catch((error: unknown) =>
+                  toast.error(error instanceof Error ? error.message : "Ошибка"),
+                )
+                .finally(() => setBusy(false));
+            }}
+          >
+            К выдаче
+          </Button>
+        ) : null}
+        {desk && order.status === STATUS_READY_FOR_PICKUP ? (
+          <Button
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              void fetch(`/api/orders/${order.id}/issue`, { method: "POST" })
+                .then(async (response) => {
+                  const data = (await response.json().catch(() => ({}))) as {
+                    error?: string;
+                    order?: Order;
+                  };
+                  if (!response.ok) throw new Error(data.error || "Не выдать");
+                  const next = data.order ?? { ...order, status: STATUS_ISSUED };
+                  toast.success(`Заказ ${next.number} выдан`);
+                  onPosted?.(next);
+                  await refresh();
+                })
+                .catch((error: unknown) =>
+                  toast.error(error instanceof Error ? error.message : "Ошибка"),
+                )
+                .finally(() => setBusy(false));
+            }}
+          >
+            Выдать клиенту
+          </Button>
+        ) : null}
       </div>
+      {desk && posted && order.status !== STATUS_ISSUED ? (
+        <div className="grid gap-2 border-t pt-3">
+          <p className="text-xs font-medium text-muted-foreground">Отгрузка</p>
+          <Input
+            placeholder="ТК / курьер"
+            value={carrier}
+            onChange={(event) => setCarrier(event.target.value)}
+          />
+          <Input
+            placeholder="Трек-номер"
+            className="font-mono"
+            value={tracking}
+            onChange={(event) => setTracking(event.target.value)}
+          />
+        </div>
+      ) : null}
       <div className="flex flex-wrap gap-2 border-t pt-3 2xl:grid 2xl:gap-2">
         <Button
           variant="outline"

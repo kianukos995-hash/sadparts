@@ -1,6 +1,6 @@
 import type { Order, Client, PublicSettings, OrderStatus } from "@/lib/types";
 
-export type OrdersTabType = "drafts" | "posted" | "paid";
+export type OrdersTabType = "incoming" | "ready" | "drafts" | "posted" | "paid";
 
 export interface OrdersTableProps {
   orders: Order[];
@@ -8,6 +8,9 @@ export interface OrdersTableProps {
   settings: PublicSettings;
   onOpen: (order: Order) => void;
   onDelete: (orderId: string, number: string) => void;
+  onAccept?: (order: Order) => void;
+  onReady?: (order: Order) => void;
+  onIssue?: (order: Order) => void;
 }
 
 export const STATUS_CONFIG: Record<OrderStatus, { label: string; variant: "default" | "secondary" | "success" }> = {

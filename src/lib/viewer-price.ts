@@ -190,6 +190,7 @@ export function publicSettingsFor(
     priceMailboxImapHost: role === "admin" ? pinned.priceMailboxImapHost : "",
     priceMailboxImapPort: role === "admin" ? pinned.priceMailboxImapPort : 993,
     priceMailboxImapUser: role === "admin" ? pinned.priceMailboxImapUser : "",
+    site: settings.site,
   };
   if (role === "admin") {
     return {
