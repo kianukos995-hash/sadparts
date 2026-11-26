@@ -27,7 +27,22 @@ export type SupplierApiKind =
   | "berg-json"
   | "abcp-json";
 export type SyncStatus = "ok" | "error";
-export type OrderStatus = "draft" | "assembled" | "sent";
+/** @see order-status.ts — legacy draft/assembled/sent + pipeline Parts Soft */
+export type OrderStatus =
+  | "draft"
+  | "assembled"
+  | "sent"
+  | "processing"
+  | "commit"
+  | "v-zakaze"
+  | "supplier-commit"
+  | "transit"
+  | "supplier-accept"
+  | "prishlo"
+  | "vydano"
+  | "otkaz"
+  | "snyat"
+  | "vozvrat";
 export type PaymentMethod = "cash" | "card" | "cashless";
 export type MoneyDirection = "income" | "expense";
 export type MoneyPurpose = "sale" | "purchase" | "salary" | "inventory" | "company" | "other";

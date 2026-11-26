@@ -88,7 +88,10 @@ export function OrderEditor({
         </CardDescription>
       </CardHeader>
       <CardContent className="grid min-w-0 gap-4">
-        {order.status === "draft" || order.status === "assembled" ? (
+        {order.status === "draft" ||
+        order.status === "assembled" ||
+        order.status === "processing" ||
+        order.status === "commit" ? (
           <RepriceBanner orderId={order.id} clientId={order.clientId} />
         ) : null}
         <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(14rem,1.4fr)_minmax(11rem,0.7fr)_minmax(8rem,0.5fr)]">

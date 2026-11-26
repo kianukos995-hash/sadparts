@@ -333,9 +333,7 @@ export function reverseOrderWarehouseOut(store: StoreSnapshot, order: Order): St
   };
 }
 
-export function isPostedStatus(status: Order["status"]) {
-  return status === "assembled" || status === "sent";
-}
+export { isPostedStatus } from "@/lib/order-status";
 
 export function adminInvoiceOrders<T extends { organizationId?: string }>(items: T[]) {
   return items.filter((item) => !item.organizationId);

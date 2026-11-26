@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAvtoPrice } from "@/hooks/use-avtoprice";
 import { useAuth } from "@/hooks/use-auth";
 import { emptyDraft } from "@/lib/order";
+import { isDraftStatus, isPostedStatus } from "@/lib/order-status";
 import { OrdersTable } from "@/modules/orders/components/OrdersTable";
 import type { OrdersTabType } from "@/modules/orders/types";
 
@@ -19,8 +20,8 @@ export default function OrdersPage() {
   const [tab, setTab] = useState<OrdersTabType>("posted");
 
   const groups = useMemo(() => {
-    const drafts = orders.filter((order) => order.status === "draft");
-    const posted = orders.filter((order) => order.status === "assembled" || order.status === "sent");
+    const drafts = orders.filter((order) => isDraftStatus(order.status));
+    const posted = orders.filter((order) => isPostedStatus(order.status));
     const paid = orders.filter((order) => (order.paidAmount ?? 0) > 0);
     return { drafts, posted, paid };
   }, [orders]);

@@ -101,10 +101,14 @@ export function OrderActionsSidebar({
           disabled={disabled || busy || posted}
           onClick={() => {
             setBusy(true);
-            void persist({ ...order, status: "assembled", postedAt: new Date().toISOString() })
+            void persist({
+              ...order,
+              status: "processing",
+              postedAt: new Date().toISOString(),
+            })
               .then(() => {
-                toast.success(`Заказ ${order.number} проведён`);
-                onPosted?.({ ...order, status: "assembled" });
+                toast.success(`Заказ ${order.number} в обработке`);
+                onPosted?.({ ...order, status: "processing" });
               })
               .catch((error: unknown) =>
                 toast.error(error instanceof Error ? error.message : "Ошибка"),

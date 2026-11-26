@@ -22,7 +22,13 @@
 ## Сложность
 L5 SaaS (логин, API, роли, заказы). Полный клон нецелесообразен; берём процессы и модели подключений.
 
-## Следующий шаг разработки (предложение)
-1. P0: гость/клиент → заказ → уведомление админу
-2. P1: унификация web_service-карточки + статусы + create_order
+## Прогресс в коде SadParts
+- `src/lib/order-status.ts` — enum статусов PS + helpers
+- `src/lib/supplier-adapters-map.ts` — WebService::* → adapter
+- Проведение заказа → `processing`; Telegram send → `commit`
+- Списки заказов/накладных учитывают все posted-статусы
+
+## Следующий шаг
+1. P0: авто-уведомление админу при `processing` от клиента/гостя
+2. P1: create_order + statusMap для autoeuro/rossko/abcp
 3. P2: дашборд ЛК + гараж

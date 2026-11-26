@@ -46,7 +46,7 @@ function InvoicesInner() {
   const [draft, setDraft] = useState<PurchaseOrder | null>(null);
 
   const sales = useMemo(() => {
-    const posted = orders.filter((order) => order.status === "assembled" || order.status === "sent");
+    const posted = orders.filter((order) => order.status !== "draft");
     if (admin) return posted.filter((order) => !order.organizationId);
     return posted.filter((order) => order.organizationId === user?.organizationId);
   }, [orders, admin, user?.organizationId]);

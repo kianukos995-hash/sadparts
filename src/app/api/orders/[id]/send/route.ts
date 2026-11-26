@@ -42,7 +42,7 @@ export async function POST(
   await sendTelegramDocument(token, chatId, invoice.buffer, invoice.filename, invoice.caption);
   const next = {
     ...order,
-    status: order.status === "draft" ? "assembled" : "sent",
+    status: order.status === "draft" ? "processing" : "commit",
     updatedAt: new Date().toISOString(),
     externalMessage: `Telegram ${chatId}`,
   } as typeof order;
